@@ -61,6 +61,7 @@ Future<({MockOrdersRepository orders})> pumpScreen(
   MockOrdersRepository? orders,
   LocationService? location,
   List<Override> overrides = const [],
+  List<String> stubPaths = const [],
 }) async {
   await initializeDateFormatting('tr_TR');
   tester.view.physicalSize = const Size(1080, 2400);
@@ -70,7 +71,11 @@ Future<({MockOrdersRepository orders})> pumpScreen(
   final repo = orders ?? MockOrdersRepository(latency: Duration.zero, clock: () => todayAt(18));
   final router = GoRouter(
     initialLocation: initialLocation ?? path,
-    routes: [GoRoute(path: path, builder: (_, s) => builder(s))],
+    routes: [
+      GoRoute(path: path, builder: (_, s) => builder(s)),
+      // Yığın davranışı (go + push, geri) sınanacaksa hedefler gerçek rota olmalı.
+      for (final p in stubPaths) GoRoute(path: p, builder: (_, s) => Scaffold(body: Text('nav:${s.uri}'))),
+    ],
     errorBuilder: (_, s) => Scaffold(body: Text('nav:${s.uri}')),
   );
   addTearDown(router.dispose);

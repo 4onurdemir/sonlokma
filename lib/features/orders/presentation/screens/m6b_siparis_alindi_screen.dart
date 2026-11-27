@@ -70,7 +70,13 @@ class M6bSiparisAlindiScreen extends ConsumerWidget {
                       ].join(' '),
                     ),
                     const Spacer(),
-                    AppButton(label: 'Siparişi gör', onPressed: () => context.go(AppRoutes.order(o.id))),
+                    AppButton(
+                      label: 'Siparişi gör',
+                      // Önce Siparişlerim: detaydan geri dönülebilsin (yalnız `go` yığını boşaltır, geri tuşu uygulamayı kapatır).
+                      onPressed: () => GoRouter.of(context)
+                        ..go(AppRoutes.orders)
+                        ..push(AppRoutes.order(o.id)),
+                    ),
                     const SizedBox(height: 8),
                     AppButton.text(
                       label: 'Keşfete dön',

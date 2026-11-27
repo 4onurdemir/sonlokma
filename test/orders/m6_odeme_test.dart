@@ -128,11 +128,17 @@ void main() {
       path: '/siparis/:id/alindi',
       initialLocation: '/siparis/${MockIds.order}/alindi',
       builder: (s) => M6bSiparisAlindiScreen(orderId: s.pathParameters['id']!),
+      stubPaths: const ['/siparislerim', '/siparis/:id'],
     );
     expect(find.text('Siparişin alındı!'), findsOneWidget);
     expect(find.text('#GS-7K2M'), findsOneWidget);
     await tester.tap(find.text('Siparişi gör'));
     await settle(tester);
     expect(find.text('nav:/siparis/${MockIds.order}'), findsOneWidget);
+    // Geri: uygulama kapanmaz, Siparişlerim'e dönülür.
+    final handled = await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(handled, isTrue);
+    expect(find.text('nav:/siparislerim'), findsOneWidget);
   });
 }
