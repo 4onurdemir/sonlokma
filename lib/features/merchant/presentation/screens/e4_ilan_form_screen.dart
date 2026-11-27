@@ -5,12 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/api/api_exception.dart';
-import '../../../../core/mock/mock_data.dart';
 import '../../../../core/models/domain.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../discover/providers/discover_providers.dart' show categoriesProvider;
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_listing_actions.dart';
 import '../widgets/merchant_widgets.dart';
@@ -58,6 +58,9 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
 
   bool _prefilled = false;
   MerchantListing? _source;
+
+  /// "Kopyala ve yeni ilan aç": yeni fotoğraf seçilmezse sunucu bu ilanın fotoğraflarını kopyalar.
+  String? _copySourceId;
   String _type = 'product';
   String? _branchId;
   List<String> _remotePhotos = [];
@@ -89,6 +92,8 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
     if (start.hour >= 23 || start.day != now.day) start = DateTime(now.year, now.month, now.day + 1, 20);
     _start = widget.initialStart ?? start;
     _end = widget.initialEnd ?? _start.add(const Duration(hours: 1));
+    // Kategoriler önceki açılışta yüklenemediyse (ağ) yeniden dene.
+    if (ref.read(categoriesProvider).hasError) Future.microtask(() => ref.invalidate(categoriesProvider));
     if (!_isEdit) {
       final copy = ref.read(listingCopySourceProvider);
       if (copy != null) {
@@ -109,7 +114,11 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
 
   void _prefill(MerchantListing m, {bool copy = false}) {
     final l = m.listing;
-    if (!copy) _source = m;
+    if (copy) {
+      _copySourceId = m.id;
+    } else {
+      _source = m;
+    }
     _type = l.type.value == 'surprise' ? 'surprise' : 'product';
     _branchId = l.branch?.id;
     _remotePhotos = [...l.photos];
@@ -247,6 +256,7 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
     containsPackaged: _stt,
     sttConfirmed: _stt,
     description: _desc.text,
+    sourceListingId: _localPhotos.isEmpty ? _copySourceId : null,
     lockPricing: _locked,
     lockPickup: _pickupLocked,
   );
@@ -398,6 +408,7 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
     }
 
     final branches = ref.watch(ownBusinessProvider).value?.branches ?? const <Branch>[];
+    final categories = ref.watch(categoriesProvider).value ?? const <FoodCategory>[];
     final surprise = _type == 'surprise';
     final price = parseMoney(_price.text);
     final oldPrice = parseMoney(_oldPrice.text);
@@ -545,6 +556,7 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                 _dirty = true;
                 _errors = Map.of(_errors)..remove('stock');
               }),
+              categories: categories,
               category: _category,
               onCategory: (id) => setState(() {
                 _category = _category == id ? null : id;
@@ -817,6 +829,7 @@ class _MoreInfo extends StatelessWidget {
     required this.stock,
     required this.minStock,
     required this.onStock,
+    required this.categories,
     required this.category,
     required this.onCategory,
     required this.allergens,
@@ -844,6 +857,7 @@ class _MoreInfo extends StatelessWidget {
   final int stock;
   final int minStock;
   final ValueChanged<int> onStock;
+  final List<FoodCategory> categories;
   final String? category;
   final ValueChanged<String> onCategory;
   final Set<String> allergens;
@@ -922,7 +936,7 @@ class _MoreInfo extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final c in MockData.categories)
+                        for (final c in categories)
                           AppChip(
                             label: c.name.replaceAll(' / ', '/'),
                             selected: category == c.id,

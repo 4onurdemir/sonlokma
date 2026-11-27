@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gunsonu/core/mock/mock_data.dart';
 import 'package:gunsonu/core/router/routes.dart';
 import 'package:gunsonu/core/theme/app_theme.dart';
 import 'package:gunsonu/core/widgets/app_snackbar.dart';
+import 'package:gunsonu/features/discover/providers/discover_providers.dart' show categoriesProvider;
 import 'package:gunsonu/features/merchant/data/merchant_mock_repository.dart';
 import 'package:gunsonu/features/merchant/presentation/screens/e1_isletme_kaydi_screen.dart';
 import 'package:gunsonu/features/merchant/presentation/screens/e1a_sube_form_screen.dart';
@@ -106,6 +108,7 @@ Future<void> pumpMerchant(
         qrScannerEnabledProvider.overrideWithValue(false),
         mapTilesEnabledProvider.overrideWithValue(false),
         photoPickerProvider.overrideWithValue(const FakePhotoPicker()),
+        categoriesProvider.overrideWith((ref) => MockData.categories),
         ...overrides,
       ],
       child: MaterialApp.router(

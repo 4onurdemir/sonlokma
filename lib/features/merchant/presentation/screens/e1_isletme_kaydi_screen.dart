@@ -162,15 +162,16 @@ class _E1IsletmeKaydiScreenState extends ConsumerState<E1IsletmeKaydiScreen> {
     try {
       if (d.editingExisting) {
         await repo.updateBusiness(d.toRegistration());
-        for (final id in d.removedBranchIds) {
-          await repo.deleteBranch(id);
-        }
+        // Önce ekle/güncelle, sonra sil: tek şube değiştirilirken sunucu `last_branch` (409) dönmesin.
         for (final b in d.branches) {
           if (b.serverId == null) {
             await repo.createBranch(b);
           } else {
             await repo.updateBranch(b.serverId!, b);
           }
+        }
+        for (final id in d.removedBranchIds) {
+          await repo.deleteBranch(id);
         }
       } else {
         await repo.registerBusiness(d.toRegistration());

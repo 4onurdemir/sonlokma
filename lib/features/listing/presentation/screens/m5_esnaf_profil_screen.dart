@@ -526,16 +526,21 @@ class _PastSales extends ConsumerWidget {
               child: EmptyState(compact: true, icon: Icons.history_rounded, title: 'Henüz satış yapılmadı.'),
             );
           }
-          return AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var i = 0; i < page.items.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _PastSaleRow(sale: page.items[i]),
-                ],
-              ],
-            ),
+          return Column(
+            children: [
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < page.items.length; i++) ...[
+                      if (i > 0) const Divider(height: 1),
+                      _PastSaleRow(sale: page.items[i]),
+                    ],
+                  ],
+                ),
+              ),
+              if (page.hasMore) _LoadMoreButton(onLoad: ref.read(pastSalesProvider(businessId).notifier).loadMore),
+            ],
           );
         },
       ),
@@ -644,8 +649,39 @@ class _AllReviews extends ConsumerWidget {
           : Column(
               children: [
                 for (final r in page.items) ...[ReviewCard(review: r), const SizedBox(height: 10)],
+                if (page.hasMore) _LoadMoreButton(onLoad: ref.read(reviewsProvider(businessId).notifier).loadMore),
               ],
             ),
+    );
+  }
+}
+
+/// Sayfalı listenin sonu: dokununca sonraki sayfa eklenir (istek sürerken düğme yükleniyor gösterir).
+class _LoadMoreButton extends StatefulWidget {
+  const _LoadMoreButton({required this.onLoad});
+  final Future<void> Function() onLoad;
+
+  @override
+  State<_LoadMoreButton> createState() => _LoadMoreButtonState();
+}
+
+class _LoadMoreButtonState extends State<_LoadMoreButton> {
+  bool _loading = false;
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    await widget.onLoad();
+    if (mounted) setState(() => _loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: 'Daha fazla göster',
+      variant: AppButtonVariant.text,
+      size: AppButtonSize.medium,
+      loading: _loading,
+      onPressed: _load,
     );
   }
 }

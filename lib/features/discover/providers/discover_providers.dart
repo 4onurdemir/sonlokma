@@ -245,19 +245,71 @@ class RouteFiltersNotifier extends Notifier<DiscoverFilters> {
 final routeFiltersProvider = NotifierProvider<RouteFiltersNotifier, DiscoverFilters>(RouteFiltersNotifier.new);
 
 /// Koridordaki ilanlar; nokta eksik ya da aynıysa null (ekran yönlendirme kartı gösterir).
-final routeListingsProvider = FutureProvider.autoDispose<ListingSearchResult?>((ref) async {
-  final e = ref.watch(routeEndpointsProvider);
-  final filters = ref.watch(routeFiltersProvider);
-  if (!e.complete || e.same) return null;
-  return ref
-      .read(discoverRepositoryProvider)
-      .routeListings(
-        RouteQuery(
-          fromLat: e.from!.point.latitude,
-          fromLng: e.from!.point.longitude,
-          toLat: e.to!.point.latitude,
-          toLng: e.to!.point.longitude,
-          filters: filters,
+/// Sonraki sayfalar [loadMore] ile eklenir (aynı anda tek istek).
+class RouteListingsNotifier extends AsyncNotifier<ListingSearchResult?> {
+  RouteQuery? _query;
+  bool _loadingMore = false;
+
+  @override
+  Future<ListingSearchResult?> build() {
+    final e = ref.watch(routeEndpointsProvider);
+    final filters = ref.watch(routeFiltersProvider);
+    if (!e.complete || e.same) {
+      _query = null;
+      return Future.value();
+    }
+    final q = _query = RouteQuery(
+      fromLat: e.from!.point.latitude,
+      fromLng: e.from!.point.longitude,
+      toLat: e.to!.point.latitude,
+      toLng: e.to!.point.longitude,
+      filters: filters,
+    );
+    return ref.read(discoverRepositoryProvider).routeListings(q);
+  }
+
+  Future<void> loadMore() async {
+    final cur = state.value;
+    final q = _query;
+    if (cur == null || q == null || !cur.page.hasMore || _loadingMore || state.isLoading) return;
+    _loadingMore = true;
+    try {
+      final r = await ref
+          .read(discoverRepositoryProvider)
+          .routeListings(
+            RouteQuery(
+              fromLat: q.fromLat,
+              fromLng: q.fromLng,
+              toLat: q.toLat,
+              toLng: q.toLng,
+              corridorM: q.corridorM,
+              filters: q.filters,
+              page: cur.page.currentPage + 1,
+              perPage: q.perPage,
+            ),
+          );
+      if (!ref.mounted || !identical(q, _query)) return; // ekran kapandı ya da rota/süzgeç değişti
+      state = AsyncData(
+        ListingSearchResult(
+          page: Paginated(
+            items: [...cur.page.items, ...r.page.items],
+            currentPage: r.page.currentPage,
+            lastPage: r.page.lastPage,
+            perPage: r.page.perPage,
+            total: r.page.total,
+          ),
+          priceMin: cur.priceMin,
+          priceMax: cur.priceMax,
         ),
       );
-});
+    } catch (_) {
+      // Sonraki sayfa alınamadı: eldeki liste kalır, kaydırınca yeniden denenir.
+    } finally {
+      _loadingMore = false;
+    }
+  }
+}
+
+final routeListingsProvider = AsyncNotifierProvider.autoDispose<RouteListingsNotifier, ListingSearchResult?>(
+  RouteListingsNotifier.new,
+);

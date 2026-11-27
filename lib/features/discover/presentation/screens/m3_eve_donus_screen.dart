@@ -27,9 +27,21 @@ class M3EveDonusScreen extends ConsumerStatefulWidget {
 class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
   static const _corridorM = 1000;
 
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    // Sona yaklaşınca sonraki sayfa (sözleşme `meta`; notifier aynı anda tek istek atar).
+    _scroll.addListener(() {
+      if (_scroll.position.extentAfter < 400) ref.read(routeListingsProvider.notifier).loadMore();
+    });
     // Varsayılanlar: Nereden = şu anki konum, Nereye = kayıtlı Ev (yalnız boşsa doldur).
     ref.listenManual(discoverOriginProvider, (_, next) {
       final o = next.value;
@@ -92,6 +104,7 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
           await ref.read(routeListingsProvider.future).catchError((_) => null);
         },
         child: CustomScrollView(
+          controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(

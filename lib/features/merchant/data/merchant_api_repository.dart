@@ -98,7 +98,7 @@ class ApiMerchantRepository implements MerchantRepository {
 
   @override
   Future<ListingPreview> previewListing(ListingDraft draft) async {
-    final body = await _api.postJson('/merchant/listings/preview', body: draft.fields());
+    final body = await _api.postJson('/merchant/listings/preview', body: draft.fields(preview: true));
     final data = asJsonOrNull(body['data']) ?? const {};
     final meta = asJsonOrNull(body['meta']) ?? const {};
     return ListingPreview(

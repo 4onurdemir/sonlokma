@@ -31,7 +31,10 @@ class ApiException implements Exception {
   bool get isNetwork => code == ApiErrorCode.network || code == ApiErrorCode.timeout;
   bool get isValidation => code == ApiErrorCode.validationFailed || (statusCode == 422 && fieldErrors.isNotEmpty);
   bool get isUnauthenticated => statusCode == 401;
-  bool get isBlocked => code == ApiErrorCode.accountSuspended || code == ApiErrorCode.accountBanned;
+  bool get isBlocked =>
+      code == ApiErrorCode.accountSuspended ||
+      code == ApiErrorCode.accountBanned ||
+      code == ApiErrorCode.accountInactive;
 
   String? field(String name) => fieldErrors[name];
 
@@ -109,8 +112,11 @@ class ApiException implements Exception {
     // 5xx'te sunucunun ham mesajını gösterme.
     final useServerMessage = serverMessage != null && serverMessage.isNotEmpty && (status ?? 500) < 500;
 
+    // Laravel 422 üst mesajına "(and 2 more errors)" ekler; kullanıcıya ilk alan hatasını göster.
+    final validationMessage = status == 422 && fieldErrors.isNotEmpty ? fieldErrors.values.first : null;
+
     return ApiException(
-      message: useServerMessage ? serverMessage : fallbackMessage(),
+      message: validationMessage ?? (useServerMessage ? serverMessage : fallbackMessage()),
       code: serverCode ?? fallbackCode(),
       statusCode: status,
       fieldErrors: fieldErrors,
@@ -134,6 +140,7 @@ abstract final class ApiErrorCode {
   static const serverError = 'server_error';
   static const accountSuspended = 'account_suspended';
   static const accountBanned = 'account_banned';
+  static const accountInactive = 'account_inactive'; // kit: kullanıcı devre dışı → O6
 
   // İstemci
   static const network = 'network';

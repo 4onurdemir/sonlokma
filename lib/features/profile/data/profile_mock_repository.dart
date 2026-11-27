@@ -36,10 +36,10 @@ class MockProfileRepository implements ProfileRepository {
     return List.unmodifiable(_store);
   }
 
-  Address _build(String id, AddressInput i) => Address(
+  Address _build(String id, AddressInput i, {String? keepTitle}) => Address(
     id: id,
     label: LabeledValue(i.label, AddressLabels.name(i.label)),
-    title: (i.title == null || i.title!.isEmpty) ? AddressLabels.name(i.label) : i.title!,
+    title: (i.title == null || i.title!.isEmpty) ? (keepTitle ?? AddressLabels.name(i.label)) : i.title!,
     lat: i.lat,
     lng: i.lng,
     addressText: i.addressText,
@@ -65,7 +65,7 @@ class MockProfileRepository implements ProfileRepository {
     await _wait();
     final i = _store.indexWhere((a) => a.id == id);
     if (i < 0) throw const ApiException(message: 'Aradığınız kayıt bulunamadı.', code: 'not_found', statusCode: 404);
-    final a = _build(id, input);
+    final a = _build(id, input, keepTitle: _store[i].title); // PATCH: gönderilmeyen başlık korunur
     _store[i] = a;
     return a;
   }

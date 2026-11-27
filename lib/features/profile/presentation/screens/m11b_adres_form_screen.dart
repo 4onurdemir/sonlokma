@@ -174,7 +174,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
       label: _label!,
       lat: double.parse(_center.latitude.toStringAsFixed(7)),
       lng: double.parse(_center.longitude.toStringAsFixed(7)),
-      title: name,
+      title: _isEdit ? null : name, // düzenlemede sunucudaki başlık korunur (PATCH alanları isteğe bağlı)
       addressText: _addressText,
     );
     final repo = ref.read(profileRepositoryProvider);

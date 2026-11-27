@@ -55,7 +55,10 @@ class AuthState {
   BlockedInfo? get effectiveBlocked {
     if (blocked != null) return blocked;
     final s = session;
-    if (s != null && s.isBlocked) return BlockedInfo(banned: s.isBanned, reason: s.profile.suspendedReason);
+    if (s == null) return null;
+    if (s.isBlocked) return BlockedInfo(banned: s.isBanned, reason: s.profile.suspendedReason);
+    // Sözleşme §4: işletmesi askıdaki esnaf da O6'ya gider (profil `active` kalır).
+    if (s.business?.status.value == BusinessStatus.suspended) return const BlockedInfo(banned: false);
     return null;
   }
 

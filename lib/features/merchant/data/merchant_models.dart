@@ -266,16 +266,17 @@ class ListingDraft {
   bool get isEdit => listingId != null;
   int get photoCount => localPhotos.length + remotePhotos.length;
 
-  /// Fotoğraf dışındaki alanlar (multipart ve önizleme JSON'u).
-  Map<String, dynamic> fields() => {
-    if (!lockPricing) 'type': type,
-    if (!lockPricing) 'branch_id': ?branchId,
+  /// Fotoğraf dışındaki alanlar (multipart ve önizleme JSON'u). Önizleme ucu oluşturma kurallarıyla
+  /// çalışır (tip, fiyat, aralık zorunlu) → [preview] kilitli alanları da gönderir.
+  Map<String, dynamic> fields({bool preview = false}) => {
+    if (preview || !lockPricing) 'type': type,
+    if (preview || !lockPricing) 'branch_id': ?branchId,
     'title': title.trim(),
-    if (!lockPricing) 'price': ?price,
+    if (preview || !lockPricing) 'price': ?price,
     'old_price': ?oldPrice,
     'stock': stock,
-    if (!lockPickup) 'pickup_start': isoWithOffset(pickupStart),
-    if (!lockPickup) 'pickup_end': isoWithOffset(pickupEnd),
+    if (preview || !lockPickup) 'pickup_start': isoWithOffset(pickupStart),
+    if (preview || !lockPickup) 'pickup_end': isoWithOffset(pickupEnd),
     'category': ?category,
     if (allergens.isNotEmpty) 'allergens': allergens,
     if (expiresOn != null) 'expires_on': ymd(expiresOn!),
