@@ -108,10 +108,12 @@ class _M2ListeScreenState extends ConsumerState<M2ListeScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           child: Center(
+                            // Gösterge yalnız yükleme sürerken: bu sliver tembel değil, ekran dışındayken de
+                            // animasyon çalışır ve liste boştayken sürekli kare üretir.
                             child: f.hasMore
-                                ? const SizedBox.square(
+                                ? SizedBox.square(
                                     dimension: 24,
-                                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                                    child: f.loadingMore ? const CircularProgressIndicator(strokeWidth: 2.5) : null,
                                   )
                                 : const Text('Hepsi bu kadar.', style: AppTextStyles.caption),
                           ),
