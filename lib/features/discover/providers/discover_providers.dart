@@ -5,6 +5,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/config/env.dart';
 import '../../../core/models/domain.dart';
 import '../../../core/utils/location_service.dart';
+import '../../auth/providers/auth_providers.dart' show sessionProvider;
 import '../data/discover_api_repository.dart';
 import '../data/discover_mock_repository.dart';
 import '../data/discover_repository.dart';
@@ -50,7 +51,12 @@ void refreshDiscoverLocation(WidgetRef ref) {
 
 class DiscoverFiltersNotifier extends Notifier<DiscoverFilters> {
   @override
-  DiscoverFilters build() => const DiscoverFilters();
+  DiscoverFilters build() {
+    // Hesap değişince (çıkış, oturum düşmesi, başka hesapla giriş) arama ve süzgeçler sıfırlanır;
+    // sekmeler arası gezinmede oturum aynı kaldığı için korunur.
+    ref.watch(sessionProvider.select((s) => s?.user.id));
+    return const DiscoverFilters();
+  }
 
   void set(DiscoverFilters f) => state = f;
   void clear() => state = state.cleared();

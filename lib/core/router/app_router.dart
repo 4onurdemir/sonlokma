@@ -207,7 +207,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'puanla',
-            builder: (_, s) => E7MusteriyiPuanlaScreen(orderId: s.pathParameters['id']!),
+            // Alttan panel: opak sayfa olursa arkadaki ekran çizilmez ve yarı saydam perde siyah görünür.
+            pageBuilder: (_, s) => CustomTransitionPage<void>(
+              key: s.pageKey,
+              opaque: false,
+              transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+              child: E7MusteriyiPuanlaScreen(orderId: s.pathParameters['id']!),
+            ),
           ),
         ],
       ),
