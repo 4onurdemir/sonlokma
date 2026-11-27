@@ -86,8 +86,10 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
       if (!mounted) return;
       if (delivered != null) {
         ref.read(deliverPreselectProvider.notifier).set(null);
-        _clearCode();
-        setState(() => _mode = _Mode.qr);
+        // Mod aynı kalır: kodla teslimden sonra QR'a dönmek, E5.b'nin altında kamerayı (ve izin penceresini) açıyordu.
+        // Klavye E5.b'nin üstünde kalmasın: kutu yeniden kurulmaz (otomatik odak yok), odak bırakılır.
+        _code.clear();
+        FocusManager.instance.primaryFocus?.unfocus();
         refreshMerchantData(ref);
         context.push(AppRoutes.merchantDelivered(delivered.id));
       } else if (_mode == _Mode.code) {

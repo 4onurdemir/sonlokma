@@ -37,7 +37,8 @@ final orderProvider = FutureProvider.autoDispose.family<CustomerOrder, String>((
 void cacheOrder(CustomerOrder o) => _orderCache[o.id] = o;
 
 /// Alt menüde "Siparişlerim" rozeti. Hata olursa rozet gösterilmez.
-final activeOrderCountProvider = FutureProvider<int>((ref) async {
+/// autoDispose: çıkışta kabukla birlikte düşer; sonraki hesap öncekinin sayısını görmez.
+final activeOrderCountProvider = FutureProvider.autoDispose<int>((ref) async {
   try {
     final page = await ref.read(ordersRepositoryProvider).myOrders(active: true);
     return page.total;

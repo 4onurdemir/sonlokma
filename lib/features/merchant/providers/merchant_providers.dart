@@ -110,7 +110,7 @@ final ownBusinessProvider = FutureProvider.autoDispose<OwnBusiness>(
 );
 
 /// Bekleyen sipariş sayısı (alt menü "Siparişler" rozeti).
-final pendingMerchantOrderCountProvider = FutureProvider<int>((ref) async {
+final pendingMerchantOrderCountProvider = FutureProvider.autoDispose<int>((ref) async {
   try {
     final page = await ref.read(merchantRepositoryProvider).orders(tab: 'pending');
     return page.counts['pending'] ?? page.page.total;
