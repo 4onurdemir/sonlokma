@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gunsonu/core/mock/mock_data.dart';
+import 'package:gunsonu/features/listing/presentation/screens/m5_esnaf_profil_screen.dart';
+
+import '../orders/test_harness.dart';
+
+void main() {
+  testWidgets('M5 açılır; Geçmişte sattıkları sekmesi', (tester) async {
+    await pumpScreen(
+      tester,
+      path: '/isletme/:id',
+      initialLocation: '/isletme/${MockIds.business}',
+      builder: (s) => M5EsnafProfilScreen(businessId: s.pathParameters['id']!),
+    );
+    expect(find.text('Lale Pastanesi'), findsOneWidget);
+    expect(find.text('Onaylı işletme'), findsOneWidget);
+    expect(find.text('124 kg'), findsOneWidget);
+    expect(find.text('Ara'), findsOneWidget);
+    expect(find.text('Çikolatalı yaş pasta (8 kişilik)'), findsOneWidget);
+
+    await tester.drag(find.text('124 kg'), const Offset(0, -400));
+    await settle(tester);
+    await tester.tap(find.text('Geçmişte sattıkları'));
+    await settle(tester);
+    expect(find.text('Tereyağlı kurabiye (500 g)'), findsOneWidget);
+  });
+
+  testWidgets('M5 ⋯ → Esnafı raporla sheet', (tester) async {
+    await pumpScreen(
+      tester,
+      path: '/isletme/:id',
+      initialLocation: '/isletme/${MockIds.business}',
+      builder: (s) => M5EsnafProfilScreen(businessId: s.pathParameters['id']!),
+    );
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await settle(tester);
+    await tester.tap(find.text('Esnafı raporla'));
+    await settle(tester);
+    expect(find.text('Teslim etmedi / QR okutmadı'), findsOneWidget);
+  });
+}

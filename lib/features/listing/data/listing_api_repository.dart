@@ -6,10 +6,19 @@ class ApiListingRepository implements ListingRepository {
   ApiListingRepository(this._api);
   final ApiClient _api;
 
-  // TODO(sözleşme §5): yolları doğrula.
   @override
-  Future<Listing> listing(String id) => _api.getData('/listings/$id', Listing.fromJson);
+  Future<Listing> listing(String id, {double? lat, double? lng}) =>
+      _api.getData('/listings/$id', Listing.fromJson, query: {'lat': lat, 'lng': lng});
 
   @override
-  Future<Business> business(String id) => _api.getData('/businesses/$id', Business.fromJson);
+  Future<BusinessProfile> businessProfile(String id, {double? lat, double? lng}) =>
+      _api.getData('/businesses/$id', BusinessProfile.fromJson, query: {'lat': lat, 'lng': lng});
+
+  @override
+  Future<Paginated<PastSale>> pastSales(String businessId, {int page = 1}) =>
+      _api.getPage('/businesses/$businessId/past-sales', PastSale.fromJson, page: page);
+
+  @override
+  Future<Paginated<Review>> reviews(String businessId, {int page = 1}) =>
+      _api.getPage('/businesses/$businessId/reviews', Review.fromJson, page: page);
 }
