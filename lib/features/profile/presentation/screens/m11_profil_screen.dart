@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/config/app_info.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -127,8 +128,8 @@ class M11ProfilScreen extends ConsumerWidget {
     showAppSheet<void>(
       context,
       title: 'Kullanım koşulları / KVKK',
-      child: const Text(
-        'Gün Sonu, işletmelerin gün sonunda kalan yemeklerini indirimli satmasına aracılık eder. Ödeme platformda '
+      child: Text(
+        '${AppInfo.name}, işletmelerin gün sonunda kalan yemeklerini indirimli satmasına aracılık eder. Ödeme platformda '
         'emanette tutulur, teslimde işletmeye aktarılır. Konumun yalnız yakındaki ilanları göstermek ve teslim '
         'noktasında check-in için kullanılır. Kişisel verilerin 6698 sayılı KVKK kapsamında işlenir; hesabını '
         'silmek ya da verilerini istemek için ${AppEnv.supportEmail} adresine yazabilirsin.',

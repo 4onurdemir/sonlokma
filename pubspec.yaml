@@ -1,5 +1,5 @@
 name: gunsonu
-description: "Gün Sonu - gün sonu yemeklerini kurtar"
+description: "Son Dilim - gün sonu yemeklerini kurtar"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -24,6 +24,9 @@ dependencies:
   intl: ^0.20.2
   cached_network_image: ^3.4.1
   url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
+  open_filex: ^5.0.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

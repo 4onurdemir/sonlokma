@@ -1,4 +1,4 @@
-# sonlokma (Gün Sonu) — Flutter uygulaması
+# sonlokma (Son Dilim) — Flutter uygulaması
 
 Müşteri + esnaf rolü olan mobil uygulama (Android hedefli). Backend ve dokümanlar: sonlokma-backend reposu.
 

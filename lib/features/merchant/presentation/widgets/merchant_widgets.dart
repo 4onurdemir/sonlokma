@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
+import '../../../../core/config/env.dart';
 import '../../../../core/models/domain.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -15,7 +16,6 @@ import '../../providers/merchant_providers.dart';
 
 /// Esnaf ekranlarının ortak parçaları (tasarım sınıfları: .ph, .avatar, .kv, .seg, .tabs, .chp, .stars, .sec-h).
 
-const kOsmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const kUserAgentPackage = 'dev.onurdemir.gunsonu';
 
 /// Kategoriye göre yer tutucu ikon.
@@ -703,7 +703,7 @@ class MapPreview extends ConsumerWidget {
                   initialZoom: zoom,
                   interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
                 ),
-                children: [TileLayer(urlTemplate: kOsmTileUrl, userAgentPackageName: kUserAgentPackage)],
+                children: [TileLayer(urlTemplate: AppEnv.osmTileUrl, userAgentPackageName: kUserAgentPackage)],
               ),
             )
           else

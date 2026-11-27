@@ -1,4 +1,4 @@
-# Gün Sonu — Flutter mimarisi
+# Son Dilim — Flutter mimarisi
 
 Ekran yazan her ajan bunu okur. Kaynaklar: tasarım `araştırma/hackathon/tasarim/mobil-ekranlar.html` (BİREBİR),
 şartname `sonlokma-backend/docs/ekran-sartnamesi.md` (başındaki GÜNCEL KARARLAR eski satırları ezer),
@@ -11,14 +11,23 @@ flutter pub get
 flutter run --dart-define=MOCK=true                                # backend'siz, bellekte sahte veri
 flutter run --dart-define=API_BASE=http://10.0.2.2:8000            # emülatör → Mac'te `php artisan serve`
 flutter run --dart-define=API_BASE=http://192.168.1.20:8000        # gerçek telefon → aynı Wi-Fi'deki Mac
-flutter run --dart-define=API_BASE=https://gunsonu.onurdemir.dev   # canlı
-flutter build apk --release --dart-define=API_BASE=https://gunsonu.onurdemir.dev
+flutter run                                                        # canlı (varsayılan https://sondilim.com)
+flutter build apk --release                                        # canlıya bağlanan release (imza: android/key.properties)
 flutter analyze && flutter test                                    # teslimden önce ikisi de temiz
 ```
 
 - `API_BASE` kök alan adı ya da `/api/v1/app` ile biten tam adres olabilir (`core/config/env.dart`). Varsayılan
-  `https://sonlokma-backend.test` (Herd) emülatörden çözülmez; yerelde `php artisan serve --host 0.0.0.0` + IP kullan.
-- Düz HTTP yalnız **debug** derlemede açık (`android/app/src/debug/AndroidManifest.xml`). Release HTTPS ister.
+  canlı: `https://sondilim.com`. Yerelde `php artisan serve --host 0.0.0.0` + IP kullan.
+- Düz HTTP yalnız **debug** derlemede açık (`android/app/build.gradle.kts`, `usesCleartextTraffic`). Release HTTPS
+  ister; yerel release denemesi için `ALLOW_HTTP=1 flutter build apk --release --dart-define=API_BASE=http://...`.
+- Görünen ad TEK yerde: `android/app/src/main/res/values/strings.xml` → `app_name`. Kod `AppInfo.name` okur
+  (`core/config/app_info.dart`, `main`'de bir kez yüklenir); ekrana ad yazma. iOS adı ayrıca `ios/Runner/Info.plist`.
+- Dış adresler (API, güncelleme, OSM karo, Nominatim, destek e-postası) yalnız `core/config/env.dart`.
+- Uygulama içi güncelleme (`features/update/`): açılışta ve öne gelişte, en çok saatte bir `AppEnv.updateUrl`
+  (`<API kökü>/downloads/version.json`) okunur; build numarası küçükse "Yeni sürüm var" diyaloğu, `min_version_code`
+  altındaysa zorunlu. Yayın: `sonlokma-backend/deploy/release-apk.sh` (sürümü artırır, APK + version.json üretir).
+- İmza: `android/key.properties` (git'e girmez; anahtar `~/Backups/server-secrets/gunsonu-keystore/`). Yoksa release
+  debug anahtarıyla imzalanır ve gradle uyarır. `applicationId` ve anahtar DEĞİŞMEZ (güncelleme zinciri kopar).
 - Mock hesapları (şifre `12345678`, her kod `123456`): `musteri@gunsonu.test`, `esnaf@gunsonu.test` (onaylı, Lale
   Pastanesi), `yeniesnaf@` (işletme yok → E1), `bekleyen@` (→ E2), `askida@` (→ O6), `dogrulanmamis@` (→ O4).
 
@@ -28,7 +37,7 @@ flutter analyze && flutter test                                    # teslimden �
 lib/
   main.dart, app.dart            # ProviderScope, MaterialApp.router, tr yerel ayarı
   core/
-    config/env.dart              # MOCK, API_BASE
+    config/env.dart              # MOCK, API_BASE, UPDATE_URL, dış adresler · app_info.dart: ad + build no
     theme/                       # AppColors, AppTextStyles, AppSpacing, AppRadius, AppTheme
     api/                         # ApiClient (dio), ApiException, AuthInterceptor, TokenStorage
     router/                      # routes.dart (yollar), app_router.dart, auth_redirect.dart, shells.dart

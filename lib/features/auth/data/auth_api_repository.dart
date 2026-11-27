@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import '../../../core/config/app_info.dart';
 import '../../../core/api/api_client.dart';
 import 'auth_models.dart';
 import 'auth_repository.dart';
@@ -8,7 +9,7 @@ class ApiAuthRepository implements AuthRepository {
   ApiAuthRepository(this._api);
   final ApiClient _api;
 
-  static String get _deviceName => 'Gün Sonu ${Platform.isAndroid ? 'Android' : Platform.operatingSystem}';
+  static String get _deviceName => '${AppInfo.name} ${Platform.isAndroid ? 'Android' : Platform.operatingSystem}';
 
   @override
   Future<CodeSentResult> register(RegisterInput input) async {
