@@ -121,7 +121,12 @@ class _Body extends StatelessWidget {
           children: [
             StatTile(label: 'Satış adedi', value: '${data.salesCount}'),
             StatTile(label: 'Kazanç (net)', value: Fmt.money(data.net), note: 'Brüt ${Fmt.money(data.gross)}'),
-            StatTile(label: 'Ödenen komisyon (%${data.commissionPercent})', value: Fmt.money(data.commission)),
+            StatTile(
+              label: data.commissionPercent == null
+                  ? 'Ödenen komisyon'
+                  : 'Ödenen komisyon (%${data.commissionPercent})',
+              value: Fmt.money(data.commission),
+            ),
             StatTile(label: 'Kurtarılan', value: Fmt.kg(data.savedKg), highlight: true),
             StatTile(
               label: 'Ortalama puan',

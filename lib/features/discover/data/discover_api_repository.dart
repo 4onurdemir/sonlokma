@@ -21,6 +21,9 @@ class ApiDiscoverRepository implements DiscoverRepository {
   Future<List<FoodCategory>> categories() => _api.getList('/categories', FoodCategory.fromJson);
 
   @override
+  Future<BusinessRules> businessRules() => _api.getData(AppEnv.businessRulesUrl, BusinessRules.fromJson);
+
+  @override
   Future<ListingSearchResult> nearbyListings(NearbyQuery query) async =>
       ListingSearchResult.fromJson(await _api.getJson('/listings', query: query.toQuery()));
 

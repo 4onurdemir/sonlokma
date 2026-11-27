@@ -219,6 +219,9 @@ abstract interface class DiscoverRepository {
   /// GET `/categories`
   Future<List<FoodCategory>> categories();
 
+  /// Sunucudaki iş kuralları (komisyon oranı, iptal penceresi, en uzun teslim aralığı). Kimlik gerektirmez.
+  Future<BusinessRules> businessRules();
+
   /// GET `/listings`
   Future<ListingSearchResult> nearbyListings(NearbyQuery query);
 

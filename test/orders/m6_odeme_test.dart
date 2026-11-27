@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/api/api_exception.dart';
 import 'package:gunsonu/core/mock/mock_data.dart';
+import 'package:gunsonu/core/models/domain.dart' show BusinessRules;
 import 'package:gunsonu/features/orders/data/card_validation.dart';
 import 'package:gunsonu/features/orders/data/orders_mock_repository.dart';
 import 'package:gunsonu/features/orders/data/uuid.dart';
@@ -81,6 +82,21 @@ void main() {
       expect(a.order.total, 495);
       expect(a.qrToken, isNull); // aralık 20:00'de başlıyor, saat 18:00
     });
+  });
+
+  testWidgets('M6: iptal süresi geçmişse "iptal edilemez" yazar, saatli iade vaadi yazmaz', (tester) async {
+    await pumpScreen(
+      tester,
+      path: '/odeme/:listingId',
+      initialLocation: '/odeme/${MockIds.listing}',
+      builder: (s) => M6OdemeScreen(listingId: s.pathParameters['listingId']!),
+      // Pencere çok geniş → son iptal anı kesin geçmişte (test saatinden bağımsız).
+      rules: const BusinessRules(commissionRate: 12, cancelWindowMinutes: 60 * 24 * 30, maxPickupHours: 3),
+    );
+    final line = find.textContaining('Bu sipariş iptal edilemez.', findRichText: true);
+    await tester.scrollUntilVisible(line, 200, scrollable: find.byType(Scrollable).first);
+    expect(line, findsOneWidget);
+    expect(find.textContaining('paranın tamamı iade edilir', findRichText: true), findsNothing);
   });
 
   testWidgets('M6 özet açılır, Öde → M6.a; boş formda hatalar', (tester) async {

@@ -12,6 +12,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../discover/presentation/widgets/listing_card.dart' show ListingPhoto;
+import '../../../discover/providers/discover_providers.dart' show businessRulesProvider;
 import '../../../listing/providers/listing_providers.dart';
 import '../../data/card_validation.dart';
 import '../../data/uuid.dart';
@@ -231,7 +232,7 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
 }
 
 /// M6 Sipariş özeti.
-class _SummaryView extends StatelessWidget {
+class _SummaryView extends ConsumerWidget {
   const _SummaryView({required this.listing, required this.draft, required this.total, required this.onPay});
   final Listing listing;
   final CheckoutDraft draft;
@@ -239,9 +240,11 @@ class _SummaryView extends StatelessWidget {
   final VoidCallback onPay;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = listing;
-    final deadline = l.pickupStart.subtract(const Duration(hours: 1));
+    // İptal penceresi sunucu ayarı; yüklenene kadar iptal satırı gösterilmez (sahte saat yazılmaz).
+    final rules = ref.watch(businessRulesProvider).value;
+    final deadline = rules == null ? null : l.pickupStart.subtract(rules.cancelWindow);
     final container = draft.bringsContainer && l.hasContainerDiscount;
     final business = l.business?.displayName;
     final branch = l.branch?.name;
@@ -312,19 +315,24 @@ class _SummaryView extends StatelessWidget {
                     text: 'Ödemen, siparişi teslim alana kadar güvenli şekilde bekletilir; teslimde esnafa geçer.',
                   ),
                 ),
-                _InfoLine(
-                  icon: Icons.event_busy_rounded,
-                  text: TextSpan(
-                    children: [
-                      const TextSpan(text: 'Teslim aralığı başlamadan '),
-                      TextSpan(
-                        text: '1 saat öncesine kadar (${Fmt.time(deadline)})',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      const TextSpan(text: ' iptal edersen paranın tamamı iade edilir. Sonrasında iptal yapılamaz.'),
-                    ],
+                if (rules != null && deadline != null)
+                  _InfoLine(
+                    icon: Icons.event_busy_rounded,
+                    text: DateTime.now().isBefore(deadline)
+                        ? TextSpan(
+                            children: [
+                              const TextSpan(text: 'Teslim aralığı başlamadan '),
+                              TextSpan(
+                                text: '${rules.cancelWindowLabel} öncesine kadar (${Fmt.time(deadline)})',
+                                style: const TextStyle(fontWeight: FontWeight.w800),
+                              ),
+                              const TextSpan(
+                                text: ' iptal edersen paranın tamamı iade edilir. Sonrasında iptal yapılamaz.',
+                              ),
+                            ],
+                          )
+                        : TextSpan(text: 'İptal süresi doldu (${Fmt.time(deadline)}). Bu sipariş iptal edilemez.'),
                   ),
-                ),
                 const _InfoLine(
                   icon: Icons.person_off_rounded,
                   color: AppColors.err,

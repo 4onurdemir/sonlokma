@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/providers/auth_providers.dart';
+import '../../../discover/providers/discover_providers.dart' show businessRulesProvider;
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_widgets.dart';
 
@@ -273,13 +274,18 @@ class _HelpText extends StatelessWidget {
   );
 }
 
-class _TermsText extends StatelessWidget {
+class _TermsText extends ConsumerWidget {
   const _TermsText();
 
   @override
-  Widget build(BuildContext context) => const Text(
-    'Her satıştan %12 komisyon kesilir. Teslim aralığında gelmeyen müşterinin ödemesi sana aktarılır. '
-    'Alerjen ve son tüketim bilgisini doğru girmek senin sorumluluğunda.',
-    style: AppTextStyles.body,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Oran sunucu ayarı; yüklenmediyse yüzde yazılmaz.
+    final rate = ref.watch(businessRulesProvider.select((v) => v.value?.commissionRate));
+    return Text(
+      'Her satıştan ${rate == null ? '' : '${Fmt.percent(rate)} '}komisyon kesilir. '
+      'Teslim aralığında gelmeyen müşterinin ödemesi sana aktarılır. '
+      'Alerjen ve son tüketim bilgisini doğru girmek senin sorumluluğunda.',
+      style: AppTextStyles.body,
+    );
+  }
 }

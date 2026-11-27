@@ -57,8 +57,8 @@ class MerchantAnalytics {
 
   bool get isEmpty => salesCount == 0 && ordersCount == 0;
 
-  /// Komisyon yüzdesi (sözleşmede ayrı alan yok; brütten türetilir, veri yoksa demo %12).
-  int get commissionPercent => gross > 0 ? (commission / gross * 100).round() : 12;
+  /// Gerçekleşen komisyon yüzdesi (sözleşmede ayrı alan yok; brütten türetilir). Satış yoksa `null`.
+  int? get commissionPercent => gross > 0 ? (commission / gross * 100).round() : null;
 
   factory MerchantAnalytics.fromJson(Json j) {
     final top = asJsonOrNull(j['top_product']);

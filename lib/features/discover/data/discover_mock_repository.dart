@@ -16,6 +16,12 @@ class MockDiscoverRepository implements DiscoverRepository {
   }
 
   @override
+  Future<BusinessRules> businessRules() async {
+    await Future<void>.delayed(latency);
+    return const BusinessRules(commissionRate: 12, cancelWindowMinutes: 60, maxPickupHours: 3);
+  }
+
+  @override
   Future<ListingSearchResult> nearbyListings(NearbyQuery query) async {
     await Future<void>.delayed(latency);
     final f = query.filters;

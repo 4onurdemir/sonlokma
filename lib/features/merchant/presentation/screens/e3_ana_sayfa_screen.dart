@@ -10,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/providers/auth_providers.dart';
+import '../../../discover/providers/discover_providers.dart' show businessRulesProvider;
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_order_widgets.dart';
 import '../widgets/merchant_widgets.dart';
@@ -122,7 +123,10 @@ class _Body extends ConsumerWidget {
         (v) => {for (final m in v.value?.items ?? const <MerchantListing>[]) m.id: (m.committedQuantity, m.totalStock)},
       ),
     );
-    final rate = s.gross > 0 ? (s.commission / s.gross * 100).round() : 12;
+    // Satış varsa gerçekleşen oran; yoksa sunucu ayarı (yüklenmediyse yüzde gösterilmez).
+    final rate = s.gross > 0
+        ? (s.commission / s.gross * 100).round()
+        : ref.watch(businessRulesProvider.select((v) => v.value?.commissionRate.round()));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -158,7 +162,7 @@ class _Body extends ConsumerWidget {
                 const Text('BUGÜNKÜ KAZANÇ (NET)', style: AppTextStyles.overline),
                 Text(Fmt.money(s.net), style: AppTextStyles.priceNew.copyWith(fontSize: 30)),
                 Text(
-                  'Brüt ${Fmt.money(s.gross)} · Komisyon (%$rate) ${Fmt.money(s.commission)}',
+                  'Brüt ${Fmt.money(s.gross)} · Komisyon${rate == null ? '' : ' (%$rate)'} ${Fmt.money(s.commission)}',
                   style: AppTextStyles.tiny,
                 ),
                 const SizedBox(height: 12),

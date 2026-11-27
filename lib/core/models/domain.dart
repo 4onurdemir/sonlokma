@@ -265,3 +265,32 @@ class Order {
     pinCode: j['pin_code'] as String?,
   );
 }
+
+/// Sunucudaki iş kuralları (`GET /api/v1/settings/gun_sonu` → `data.values`). İstemci bu sayıları sabit yazmaz.
+class BusinessRules {
+  const BusinessRules({required this.commissionRate, required this.cancelWindowMinutes, required this.maxPickupHours});
+
+  /// Komisyon yüzdesi (ör. 12).
+  final double commissionRate;
+
+  /// Ücretsiz iptal, teslim başlangıcından bu kadar dakika öncesine kadar.
+  final int cancelWindowMinutes;
+
+  /// Teslim aralığının en uzun süresi (saat).
+  final int maxPickupHours;
+
+  Duration get cancelWindow => Duration(minutes: cancelWindowMinutes);
+
+  /// İptal penceresinin okunur hâli: 60 → "1 saat", 90 → "90 dakika".
+  String get cancelWindowLabel =>
+      cancelWindowMinutes % 60 == 0 ? '${cancelWindowMinutes ~/ 60} saat' : '$cancelWindowMinutes dakika';
+
+  factory BusinessRules.fromJson(Json j) {
+    final v = asJsonOrNull(j['values']) ?? j;
+    return BusinessRules(
+      commissionRate: asDouble(v['commission_rate']),
+      cancelWindowMinutes: asInt(v['cancel_window_minutes']),
+      maxPickupHours: asInt(v['max_pickup_hours']),
+    );
+  }
+}

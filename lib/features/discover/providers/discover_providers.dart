@@ -22,6 +22,11 @@ final categoriesProvider = FutureProvider<List<FoodCategory>>(
   (ref) => ref.read(discoverRepositoryProvider).categories(),
 );
 
+/// İş kuralları (komisyon %, iptal penceresi, en uzun teslim aralığı). Uygulama ömrünce bir kez çekilir.
+final businessRulesProvider = FutureProvider<BusinessRules>(
+  (ref) => ref.read(discoverRepositoryProvider).businessRules(),
+);
+
 /// Kullanıcı konumu (izin yoksa null → konumsuz mod). Testte override edilir.
 final discoverOriginProvider = FutureProvider<LatLng?>((ref) async {
   final p = await ref.watch(currentPositionProvider.future);

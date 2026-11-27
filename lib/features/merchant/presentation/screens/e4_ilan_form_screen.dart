@@ -10,12 +10,12 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../discover/providers/discover_providers.dart' show categoriesProvider;
+import '../../../discover/providers/discover_providers.dart' show businessRulesProvider, categoriesProvider;
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_listing_actions.dart';
 import '../widgets/merchant_widgets.dart';
 
-/// E4 · İlan oluştur / düzenle. Zorunlu: fotoğraf, ad, fiyat, teslim aralığı (en fazla 3 saat).
+/// E4 · İlan oluştur / düzenle. Zorunlu: fotoğraf, ad, fiyat, teslim aralığı (en uzun süre sunucu ayarı).
 /// İsteğe bağlı alanlar "Daha fazla bilgi ekle" akordeonunda. E4.a önizleme, E4.b yayından kaldır.
 class E4IlanFormScreen extends ConsumerStatefulWidget {
   const E4IlanFormScreen({super.key, this.listingId, this.initialStart, this.initialEnd});
@@ -293,8 +293,12 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
         e['pickup_end'] = 'Bitiş saati başlangıçtan sonra olmalı.';
       } else if (_end.isBefore(DateTime.now())) {
         e['pickup_end'] = 'Teslim aralığı geçmiş bir saat olamaz.';
-      } else if (_end.difference(_start) > const Duration(hours: 3)) {
-        e['pickup_end'] = 'Teslim aralığı en fazla 3 saat olabilir.';
+      } else {
+        // Sınır sunucu ayarı; henüz yüklenmediyse kontrolü sunucu yapar (422 → pickup_end).
+        final maxHours = ref.read(businessRulesProvider).value?.maxPickupHours;
+        if (maxHours != null && _end.difference(_start) > Duration(hours: maxHours)) {
+          e['pickup_end'] = 'Teslim aralığı en fazla $maxHours saat olabilir.';
+        }
       }
     }
     if (_containerOn) {
@@ -412,7 +416,10 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
     final surprise = _type == 'surprise';
     final price = parseMoney(_price.text);
     final oldPrice = parseMoney(_oldPrice.text);
-    final rate = _source?.pricing?.commissionRate ?? 12;
+    final rules = ref.watch(businessRulesProvider).value;
+    final rate = _source?.pricing?.commissionRate ?? rules?.commissionRate;
+    final cancelDeadline =
+        _source?.pricing?.cancelDeadline?.toLocal() ?? (rules == null ? null : _start.subtract(rules.cancelWindow));
     final untilStart = _start.difference(DateTime.now());
 
     return PopScope(
@@ -517,7 +524,7 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                   errorText: _errors['price'],
                   onChanged: (_) => setState(() => _dirty = true),
                 ),
-                if (price != null && price > 0 && _errors['price'] == null) ...[
+                if (rate != null && price != null && price > 0 && _errors['price'] == null) ...[
                   const SizedBox(height: 6),
                   _CommissionHint(price: price, rate: rate),
                 ],
@@ -533,8 +540,15 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
               error: _errors['pickup_end'] ?? _errors['pickup_start'],
               hint: _pickupLocked
                   ? 'Bekleyen siparişi olan ilanın teslim aralığı değiştirilemez.'
-                  : 'En fazla 3 saat. Müşteri ${locativeTimeShort(_source?.pricing?.cancelDeadline?.toLocal() ?? _start.subtract(const Duration(hours: 1)))} kadar iptal edebilir.',
-              showShortWarning: !_pickupLocked && untilStart.inMinutes < 60 && _end.isAfter(DateTime.now()),
+                  : [
+                      if (rules != null) 'En fazla ${rules.maxPickupHours} saat.',
+                      if (cancelDeadline != null) 'Müşteri ${locativeTimeShort(cancelDeadline)} kadar iptal edebilir.',
+                    ].join(' '),
+              showShortWarning:
+                  !_pickupLocked &&
+                  rules != null &&
+                  untilStart.inMinutes < rules.cancelWindowMinutes &&
+                  _end.isAfter(DateTime.now()),
               onDay: _setDay,
               onPickTime: (start) => _pickTime(start: start),
             ),

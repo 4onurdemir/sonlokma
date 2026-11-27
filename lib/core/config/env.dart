@@ -28,9 +28,17 @@ abstract final class AppEnv {
   /// `<API kökü>/downloads/version.json` ([override] doluysa o).
   static String resolveUpdateUrl(String override, String apiBase) {
     if (override.isNotEmpty) return override;
-    final root = apiBase.endsWith(_apiSuffix) ? apiBase.substring(0, apiBase.length - _apiSuffix.length) : apiBase;
-    return '$root/downloads/version.json';
+    return '${_root(apiBase)}/downloads/version.json';
   }
+
+  /// Herkese açık iş kuralları (komisyon, iptal penceresi, en uzun teslim aralığı). Uç `/api/v1/app` altında
+  /// değil, kökte: `<API kökü>/api/v1/settings/gun_sonu` (sözleşme "Adres ve kimlik").
+  static String get businessRulesUrl => resolveBusinessRulesUrl(apiBase);
+
+  static String resolveBusinessRulesUrl(String apiBase) => '${_root(apiBase)}/api/v1/settings/gun_sonu';
+
+  static String _root(String apiBase) =>
+      apiBase.endsWith(_apiSuffix) ? apiBase.substring(0, apiBase.length - _apiSuffix.length) : apiBase;
 
   /// Harita karoları (flutter_map `urlTemplate`).
   static const String osmTileUrl = String.fromEnvironment(
