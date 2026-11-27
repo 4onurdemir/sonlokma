@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/config/env.dart';
 import '../../../core/models/domain.dart';
+import '../../../core/utils/location_service.dart';
 import '../data/discover_api_repository.dart';
 import '../data/discover_mock_repository.dart';
 import '../data/discover_repository.dart';
@@ -13,6 +15,225 @@ final discoverRepositoryProvider = Provider<DiscoverRepository>(
   (ref) => AppEnv.useMock ? MockDiscoverRepository() : ApiDiscoverRepository(ref.read(apiClientProvider)),
 );
 
+/// Harita karoları açık mı (testte `false` ile override: ağ yok).
+final discoverMapTilesProvider = Provider<bool>((ref) => true);
+
 final categoriesProvider = FutureProvider<List<FoodCategory>>(
   (ref) => ref.read(discoverRepositoryProvider).categories(),
 );
+
+/// Kullanıcı konumu (izin yoksa null → konumsuz mod). Testte override edilir.
+final discoverOriginProvider = FutureProvider<LatLng?>((ref) async {
+  final p = await ref.watch(currentPositionProvider.future);
+  return p == null ? null : LatLng(p.latitude, p.longitude);
+});
+
+/// Konum satırındaki yer adı ("Avcılar, Cihangir").
+final discoverPlaceNameProvider = FutureProvider<String?>((ref) async {
+  final o = await ref.watch(discoverOriginProvider.future);
+  if (o == null) return null;
+  return ref.read(discoverRepositoryProvider).placeName(o.latitude, o.longitude);
+});
+
+/// Konumu yeniden al (konum satırı, "Konumuma dön").
+void refreshDiscoverLocation(WidgetRef ref) {
+  ref.invalidate(currentPositionProvider);
+  ref.invalidate(discoverOriginProvider);
+}
+
+// ---------------- Süzgeçler (M1 + M2 ortak) ----------------
+
+class DiscoverFiltersNotifier extends Notifier<DiscoverFilters> {
+  @override
+  DiscoverFilters build() => const DiscoverFilters();
+
+  void set(DiscoverFilters f) => state = f;
+  void clear() => state = state.cleared();
+  void setSort(String sort) => state = state.copyWith(sort: sort);
+  void setSearch(String? q) => state = state.copyWith(search: () => (q == null || q.trim().isEmpty) ? null : q.trim());
+  void toggleSurprise() => state = state.copyWith(type: () => state.type == 'surprise' ? null : 'surprise');
+  void toggleContainer() => state = state.copyWith(containerDiscountOnly: !state.containerDiscountOnly);
+}
+
+final discoverFiltersProvider = NotifierProvider<DiscoverFiltersNotifier, DiscoverFilters>(DiscoverFiltersNotifier.new);
+
+// ---------------- M2 Liste (sonsuz kaydırma) ----------------
+
+class ListingFeed {
+  const ListingFeed({
+    required this.items,
+    required this.page,
+    required this.lastPage,
+    required this.total,
+    this.priceMin,
+    this.priceMax,
+    this.loadingMore = false,
+  });
+
+  final List<Listing> items;
+  final int page;
+  final int lastPage;
+  final int total;
+  final double? priceMin;
+  final double? priceMax;
+  final bool loadingMore;
+
+  bool get hasMore => page < lastPage;
+
+  ListingFeed copyWith({List<Listing>? items, int? page, int? lastPage, int? total, bool? loadingMore}) => ListingFeed(
+    items: items ?? this.items,
+    page: page ?? this.page,
+    lastPage: lastPage ?? this.lastPage,
+    total: total ?? this.total,
+    priceMin: priceMin,
+    priceMax: priceMax,
+    loadingMore: loadingMore ?? this.loadingMore,
+  );
+}
+
+class DiscoverListNotifier extends AsyncNotifier<ListingFeed> {
+  static const perPage = 20;
+  NearbyQuery? _query;
+
+  @override
+  Future<ListingFeed> build() async {
+    final filters = ref.watch(discoverFiltersProvider);
+    final origin = await ref.watch(discoverOriginProvider.future);
+    final q = NearbyQuery(lat: origin?.latitude, lng: origin?.longitude, filters: filters, perPage: perPage);
+    _query = q;
+    final r = await ref.read(discoverRepositoryProvider).nearbyListings(q);
+    return ListingFeed(
+      items: r.page.items,
+      page: r.page.currentPage,
+      lastPage: r.page.lastPage,
+      total: r.page.total,
+      priceMin: r.priceMin,
+      priceMax: r.priceMax,
+    );
+  }
+
+  Future<void> loadMore() async {
+    final cur = state.value;
+    final q = _query;
+    if (cur == null || q == null || !cur.hasMore || cur.loadingMore || state.isLoading) return;
+    state = AsyncData(cur.copyWith(loadingMore: true));
+    try {
+      final r = await ref
+          .read(discoverRepositoryProvider)
+          .nearbyListings(
+            NearbyQuery(lat: q.lat, lng: q.lng, filters: q.filters, page: cur.page + 1, perPage: perPage),
+          );
+      if (!identical(q, _query)) return; // süzgeç değişti, eski sayfa gelmesin
+      state = AsyncData(
+        cur.copyWith(
+          items: [...cur.items, ...r.page.items],
+          page: r.page.currentPage,
+          lastPage: r.page.lastPage,
+          total: r.page.total,
+          loadingMore: false,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData(cur.copyWith(loadingMore: false));
+    }
+  }
+}
+
+final discoverListProvider = AsyncNotifierProvider<DiscoverListNotifier, ListingFeed>(DiscoverListNotifier.new);
+
+/// Filtre sheet'inde "Uygula (18 ilan)" sayısı + fiyat aralığı: aynı uç `per_page=1`.
+final filterPreviewProvider = FutureProvider.autoDispose.family<ListingSearchResult, DiscoverFilters>((ref, f) async {
+  final origin = await ref.watch(discoverOriginProvider.future);
+  return ref
+      .read(discoverRepositoryProvider)
+      .nearbyListings(NearbyQuery(lat: origin?.latitude, lng: origin?.longitude, filters: f, perPage: 1));
+});
+
+// ---------------- M1 Harita ----------------
+
+/// "Bu bölgede ara" ile seçilen merkez (null → kullanıcı konumu ya da varsayılan merkez).
+class MapSearchCenterNotifier extends Notifier<LatLng?> {
+  @override
+  LatLng? build() => null;
+  void set(LatLng? c) => state = c;
+}
+
+final mapSearchCenterProvider = NotifierProvider<MapSearchCenterNotifier, LatLng?>(MapSearchCenterNotifier.new);
+
+final mapPinsProvider = FutureProvider<MapPinsResult>((ref) async {
+  final filters = ref.watch(discoverFiltersProvider);
+  final searchCenter = ref.watch(mapSearchCenterProvider);
+  final origin = await ref.watch(discoverOriginProvider.future);
+  final c = searchCenter ?? origin ?? const LatLng(kDefaultCenterLat, kDefaultCenterLng);
+  // Konumsuz modda uzaklık süzgeci pasif → şehir merkezinde geniş yarıçap.
+  final radius = origin == null && searchCenter == null ? 10.0 : filters.radiusKm;
+  return ref
+      .read(discoverRepositoryProvider)
+      .mapPins(lat: c.latitude, lng: c.longitude, radiusKm: radius, filters: filters);
+});
+
+// ---------------- M3 Eve dönüş ----------------
+
+enum RoutePointKind { current, home, work, map }
+
+class RoutePoint {
+  const RoutePoint({required this.kind, required this.title, this.subtitle, required this.point});
+  final RoutePointKind kind;
+  final String title; // "Şu anki konumum", "Ev", "İş", "Haritadan seçilen nokta"
+  final String? subtitle;
+  final LatLng point;
+
+  /// Kartta görünen tek satır: "Ev · Denizköşkler, Gümüş Sk. 7".
+  String get display => subtitle == null || kind == RoutePointKind.current ? title : '$title · $subtitle';
+}
+
+class RouteEndpoints {
+  const RouteEndpoints({this.from, this.to});
+  final RoutePoint? from;
+  final RoutePoint? to;
+
+  bool get complete => from != null && to != null;
+
+  /// İki nokta 50 m'den yakın → "Başlangıç ve varış aynı olamaz."
+  bool get same => complete && const Distance().as(LengthUnit.Meter, from!.point, to!.point) < 50;
+}
+
+class RouteEndpointsNotifier extends Notifier<RouteEndpoints> {
+  @override
+  RouteEndpoints build() => const RouteEndpoints();
+
+  void setFrom(RoutePoint? p) => state = RouteEndpoints(from: p, to: state.to);
+  void setTo(RoutePoint? p) => state = RouteEndpoints(from: state.from, to: p);
+  void swap() => state = RouteEndpoints(from: state.to, to: state.from);
+  void set(RoutePoint? from, RoutePoint? to) => state = RouteEndpoints(from: from, to: to);
+  void reset() => state = const RouteEndpoints();
+}
+
+final routeEndpointsProvider = NotifierProvider<RouteEndpointsNotifier, RouteEndpoints>(RouteEndpointsNotifier.new);
+
+/// M3 süzgeçleri (uzaklık alanı bu modda gizli; sıralama `route`).
+class RouteFiltersNotifier extends Notifier<DiscoverFilters> {
+  @override
+  DiscoverFilters build() => const DiscoverFilters(sort: 'route');
+  void set(DiscoverFilters f) => state = f;
+}
+
+final routeFiltersProvider = NotifierProvider<RouteFiltersNotifier, DiscoverFilters>(RouteFiltersNotifier.new);
+
+/// Koridordaki ilanlar; nokta eksik ya da aynıysa null (ekran yönlendirme kartı gösterir).
+final routeListingsProvider = FutureProvider<ListingSearchResult?>((ref) async {
+  final e = ref.watch(routeEndpointsProvider);
+  final filters = ref.watch(routeFiltersProvider);
+  if (!e.complete || e.same) return null;
+  return ref
+      .read(discoverRepositoryProvider)
+      .routeListings(
+        RouteQuery(
+          fromLat: e.from!.point.latitude,
+          fromLng: e.from!.point.longitude,
+          toLat: e.to!.point.latitude,
+          toLng: e.to!.point.longitude,
+          filters: filters,
+        ),
+      );
+});

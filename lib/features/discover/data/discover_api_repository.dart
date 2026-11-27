@@ -1,18 +1,66 @@
+import 'package:dio/dio.dart';
+
 import '../../../core/api/api_client.dart';
 import '../../../core/models/domain.dart';
 import 'discover_repository.dart';
 
+/// Sözleşme §5 CATALOG (müşteri) uçları.
 class ApiDiscoverRepository implements DiscoverRepository {
-  ApiDiscoverRepository(this._api);
+  ApiDiscoverRepository(this._api, {Dio? geocoder}) : _geo = geocoder;
   final ApiClient _api;
+  final Dio? _geo;
 
-  // TODO(sözleşme §5): CATALOG bölümü yazılınca yolları ve sorgu adlarını doğrula.
   @override
   Future<List<FoodCategory>> categories() => _api.getList('/categories', FoodCategory.fromJson);
 
   @override
-  Future<Paginated<Listing>> nearbyListings(NearbyQuery query) async {
-    final body = await _api.getJson('/listings', query: query.toQuery());
-    return Paginated.fromJson(body, Listing.fromJson);
+  Future<ListingSearchResult> nearbyListings(NearbyQuery query) async =>
+      ListingSearchResult.fromJson(await _api.getJson('/listings', query: query.toQuery()));
+
+  @override
+  Future<MapPinsResult> mapPins({
+    required double lat,
+    required double lng,
+    double radiusKm = DiscoverFilters.defaultRadiusKm,
+    DiscoverFilters filters = const DiscoverFilters(),
+  }) async {
+    final body = await _api.getJson(
+      '/map/pins',
+      query: {'lat': lat, 'lng': lng, 'radius_km': radiusKm, ...filters.filterQuery()},
+    );
+    return MapPinsResult.fromJson(body);
+  }
+
+  @override
+  Future<ListingSearchResult> routeListings(RouteQuery query) async =>
+      ListingSearchResult.fromJson(await _api.getJson('/listings/route', query: query.toQuery()));
+
+  /// Ters coğrafi kodlama: OSM Nominatim (API anahtarsız). Hata/boşta null — ekran "Konum açık" gösterir.
+  @override
+  Future<String?> placeName(double lat, double lng) async {
+    final dio =
+        _geo ??
+        Dio(
+          BaseOptions(
+            connectTimeout: const Duration(seconds: 6),
+            receiveTimeout: const Duration(seconds: 6),
+            headers: const {'User-Agent': 'dev.onurdemir.gunsonu', 'Accept-Language': 'tr'},
+          ),
+        );
+    try {
+      final res = await dio.get<Object?>(
+        'https://nominatim.openstreetmap.org/reverse',
+        queryParameters: {'format': 'jsonv2', 'lat': lat, 'lon': lng, 'zoom': 16},
+      );
+      final addr = asJsonOrNull(asJsonOrNull(res.data)?['address']);
+      if (addr == null) return null;
+      final district = addr['town'] ?? addr['city_district'] ?? addr['county'] ?? addr['city'];
+      final hood = addr['suburb'] ?? addr['neighbourhood'] ?? addr['quarter'];
+      final parts = [district, hood].whereType<String>().where((s) => s.isNotEmpty).toList();
+      if (parts.isEmpty) return null;
+      return parts.join(', ').replaceAll(' Mahallesi', '');
+    } catch (_) {
+      return null;
+    }
   }
 }

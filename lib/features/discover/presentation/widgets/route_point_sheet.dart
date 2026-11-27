@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../profile/providers/profile_providers.dart';
+import '../../providers/discover_providers.dart';
+import 'map_widgets.dart';
+
+/// Kayıtlı adresten eve dönüş noktası.
+RoutePoint routePointFromAddress(Address a) {
+  final isHome = a.label.value == 'home';
+  return RoutePoint(
+    kind: isHome ? RoutePointKind.home : RoutePointKind.work,
+    title: a.title.isNotEmpty ? a.title : (isHome ? 'Ev' : 'İş'),
+    subtitle: a.addressText,
+    point: LatLng(a.lat, a.lng),
+  );
+}
+
+Address? addressOf(List<Address> list, String label) => list.where((a) => a.label.value == label).firstOrNull;
+
+/// M3.a Nokta seç sheet'i: tek dokunuşla seçilir ve kapanır. [isFrom] → "Nereden?", değilse "Nereye?".
+Future<RoutePoint?> showRoutePointSheet(BuildContext context, {required bool isFrom, RoutePoint? current}) {
+  return showAppSheet<RoutePoint>(
+    context,
+    title: isFrom ? 'Nereden?' : 'Nereye?',
+    showClose: false,
+    child: _RoutePointOptions(current: current),
+  );
+}
+
+class _RoutePointOptions extends ConsumerWidget {
+  const _RoutePointOptions({this.current});
+  final RoutePoint? current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final origin = ref.watch(discoverOriginProvider).value;
+    final place = ref.watch(discoverPlaceNameProvider).value;
+    final addresses = ref.watch(addressesProvider).value ?? const <Address>[];
+    final home = addressOf(addresses, 'home');
+    final work = addressOf(addresses, 'work');
+
+    Widget savedRow(Address? a, String label, IconData icon, RoutePointKind kind) {
+      if (a == null) {
+        return _OptionRow(
+          icon: icon,
+          title: label,
+          subtitle: '$label adresi ekle',
+          trailing: const Icon(Icons.add_rounded, color: AppColors.secondary),
+          onTap: () {
+            Navigator.of(context).pop();
+            context.push(AppRoutes.addressNew);
+          },
+        );
+      }
+      final p = routePointFromAddress(a);
+      return _OptionRow(
+        icon: icon,
+        title: label,
+        subtitle: a.addressText,
+        selected: current?.kind == kind,
+        onTap: () => Navigator.of(context).pop(p),
+      );
+    }
+
+    return Column(
+      children: [
+        _OptionRow(
+          icon: Icons.my_location_rounded,
+          iconColor: AppColors.user,
+          title: 'Şu anki konumum',
+          subtitle: origin == null ? 'Konum kapalı' : (place ?? 'Konum açık'),
+          selected: current?.kind == RoutePointKind.current,
+          trailing: origin == null
+              ? TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    context.push(AppRoutes.locationPermission);
+                  },
+                  child: const Text('Konumu aç'),
+                )
+              : null,
+          enabled: origin != null,
+          onTap: () => Navigator.of(
+            context,
+          ).pop(RoutePoint(kind: RoutePointKind.current, title: 'Şu anki konumum', subtitle: place, point: origin!)),
+        ),
+        savedRow(home, 'Ev', Icons.home_rounded, RoutePointKind.home),
+        savedRow(work, 'İş', Icons.work_outline_rounded, RoutePointKind.work),
+        _OptionRow(
+          icon: Icons.pin_drop_outlined,
+          title: 'Haritadan seç',
+          subtitle: 'Haritayı kaydırıp bir nokta seç',
+          trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
+          onTap: () async {
+            final nav = Navigator.of(context);
+            final picked = await nav.push<LatLng>(
+              MaterialPageRoute(
+                fullscreenDialog: true,
+                builder: (_) => MapPointPickerPage(initial: current?.point ?? origin),
+              ),
+            );
+            if (picked != null) {
+              nav.pop(RoutePoint(kind: RoutePointKind.map, title: 'Haritadan seçilen nokta', point: picked));
+            }
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _OptionRow extends StatelessWidget {
+  const _OptionRow({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.iconColor = AppColors.primary,
+    this.selected = false,
+    this.enabled = true,
+    this.trailing,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final bool selected;
+  final bool enabled;
+  final Widget? trailing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.line)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: enabled ? iconColor : AppColors.disabledFg),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: enabled ? AppColors.ink : AppColors.disabledFg,
+                    ),
+                  ),
+                  if (subtitle != null) Text(subtitle!, style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+            if (trailing != null)
+              trailing!
+            else if (selected)
+              const Icon(Icons.check_circle_rounded, color: AppColors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Haritadan seç" tam ekran modalı: ortada sabit iğne, altta "Bu noktayı seç".
+class MapPointPickerPage extends ConsumerStatefulWidget {
+  const MapPointPickerPage({super.key, this.initial});
+  final LatLng? initial;
+
+  @override
+  ConsumerState<MapPointPickerPage> createState() => _MapPointPickerPageState();
+}
+
+class _MapPointPickerPageState extends ConsumerState<MapPointPickerPage> {
+  late LatLng _center = widget.initial ?? const LatLng(kDefaultCenterLat, kDefaultCenterLng);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Haritadan seç')),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: FlutterMap(
+              options: MapOptions(
+                initialCenter: _center,
+                initialZoom: 15,
+                backgroundColor: AppColors.segmentBg,
+                interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+                onPositionChanged: (camera, _) => _center = camera.center,
+              ),
+              children: const [DiscoverTileLayer()],
+            ),
+          ),
+          const IgnorePointer(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 40),
+                child: Icon(Icons.location_on_rounded, size: 44, color: AppColors.primary),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+            child: AppButton(label: 'Bu noktayı seç', onPressed: () => Navigator.of(context).pop(_center)),
+          ),
+        ],
+      ),
+    );
+  }
+}

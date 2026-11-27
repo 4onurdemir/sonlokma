@@ -1,28 +1,152 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/routes.dart';
-import '../../../../core/mock/mock_data.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../providers/discover_providers.dart';
+import '../widgets/discover_sheets.dart';
+import '../widgets/discover_top_bar.dart';
+import '../widgets/listing_card.dart';
 
-/// M2 · Keşfet · Liste — YER TUTUCU. Şartname: ekran-sartnamesi.md, tasarım: mobil-ekranlar.html #m2.
-class M2ListeScreen extends StatelessWidget {
+/// M2 · Keşfet · Liste: ortak üst çubuk, sonuç satırı, 2 sütunlu ilan ızgarası, sonsuz kaydırma.
+class M2ListeScreen extends ConsumerStatefulWidget {
   const M2ListeScreen({super.key});
 
   @override
+  ConsumerState<M2ListeScreen> createState() => _M2ListeScreenState();
+}
+
+class _M2ListeScreenState extends ConsumerState<M2ListeScreen> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) {
+        ref.read(discoverListProvider.notifier).loadMore();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    ref.invalidate(discoverListProvider);
+    await ref
+        .read(discoverListProvider.future)
+        .catchError((_) => const ListingFeed(items: [], page: 1, lastPage: 1, total: 0));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return PlaceholderScreen(
-      code: 'M2',
-      title: 'Keşfet · Liste',
-      description: '2 sütunlu ilan ızgarası, filtre (M2.a) ve sıralama (M2.b) sheet\'leri.',
-      showAppBar: true,
+    final feed = ref.watch(discoverListProvider);
+    final filters = ref.watch(discoverFiltersProvider);
+    final hasLocation = ref.watch(discoverOriginProvider).value != null;
+    final sortName = sortLabel(!hasLocation && filters.sort == 'distance' ? 'newest' : filters.sort);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          const DiscoverTopBar(view: DiscoverView.list),
+          Expanded(
+            child: AsyncView<ListingFeed>(
+              value: feed,
+              onRetry: () => ref.invalidate(discoverListProvider),
+              loading: const SkeletonListingGrid(),
+              data: (f) {
+                if (f.items.isEmpty) {
+                  return RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: LayoutBuilder(
+                      builder: (context, c) => SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(height: c.maxHeight, child: const DiscoverEmptyList()),
+                      ),
+                    ),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                        sliver: SliverToBoxAdapter(
+                          child: Text(
+                            '${f.total} ilan · $sortName',
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverGrid.builder(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                            mainAxisExtent: kListingCardExtent,
+                          ),
+                          itemCount: f.items.length,
+                          itemBuilder: (context, i) => ListingCard(
+                            listing: f.items[i],
+                            onTap: () => context.push(AppRoutes.listing(f.items[i].id)),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Center(
+                            child: f.hasMore
+                                ? const SizedBox.square(
+                                    dimension: 24,
+                                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                                  )
+                                : const Text('Hepsi bu kadar.', style: AppTextStyles.caption),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// M2 boş durum (haritada da aynı metin alt kartta).
+class DiscoverEmptyList extends ConsumerWidget {
+  const DiscoverEmptyList({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasLocation = ref.watch(discoverOriginProvider).value != null;
+    return EmptyState(
+      icon: Icons.search_off_rounded,
+      title: 'Filtrelerine uyan ilan yok.',
+      message:
+          'Uzaklığı artırmayı ya da filtreleri temizlemeyi dene. Esnaflar ilanlarını genelde 18:00\'den sonra açıyor.',
       actions: [
+        AppButton(label: 'Filtreleri temizle', onPressed: () => ref.read(discoverFiltersProvider.notifier).clear()),
         AppButton(
-          label: 'İlan (örnek)',
-          size: AppButtonSize.small,
-          expand: false,
-          variant: AppButtonVariant.tonal,
-          onPressed: () => context.push(AppRoutes.listing(MockIds.listing)),
+          label: 'Uzaklığı artır',
+          variant: AppButtonVariant.outline,
+          onPressed: hasLocation ? () => showFilterSheet(context, ref) : null,
         ),
       ],
     );
