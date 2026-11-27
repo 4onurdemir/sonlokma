@@ -11,6 +11,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/stat_widgets.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../auth/presentation/widgets/legal_texts.dart';
 import '../../../auth/providers/auth_providers.dart';
 import '../../providers/profile_providers.dart';
 
@@ -128,12 +129,31 @@ class M11ProfilScreen extends ConsumerWidget {
     showAppSheet<void>(
       context,
       title: 'Kullanım koşulları / KVKK',
-      child: Text(
-        '${AppInfo.name}, işletmelerin gün sonunda kalan yemeklerini indirimli satmasına aracılık eder. Ödeme platformda '
-        'emanette tutulur, teslimde işletmeye aktarılır. Konumun yalnız yakındaki ilanları göstermek ve teslim '
-        'noktasında check-in için kullanılır. Kişisel verilerin 6698 sayılı KVKK kapsamında işlenir; hesabını '
-        'silmek ya da verilerini istemek için ${AppEnv.supportEmail} adresine yazabilirsin.',
-        style: AppTextStyles.body,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${AppInfo.name} bir hackathon demosudur; işletmelerin gün sonunda kalan yemeklerini indirimli satmasına '
+            'aracılık eder. Ödeme taklittir ve teslime kadar emanette tutulur. Konumun yalnız yakındaki ilanları göstermek '
+            've teslim noktasında check-in için kullanılır. Kişisel verilerin 6698 sayılı KVKK kapsamında işlenir; hesabını '
+            'silmek ya da verilerini istemek için ${AppEnv.supportEmail} adresine yazabilirsin.',
+            style: AppTextStyles.body,
+          ),
+          const SizedBox(height: 16),
+          AppButton(
+            label: 'KVKK aydınlatma metni',
+            icon: Icons.privacy_tip_outlined,
+            variant: AppButtonVariant.tonal,
+            onPressed: () => showLegalSheet(context, LegalDoc.kvkk),
+          ),
+          const SizedBox(height: 8),
+          AppButton(
+            label: 'Kullanım koşulları',
+            icon: Icons.description_outlined,
+            variant: AppButtonVariant.tonal,
+            onPressed: () => showLegalSheet(context, LegalDoc.terms),
+          ),
+        ],
       ),
     );
   }

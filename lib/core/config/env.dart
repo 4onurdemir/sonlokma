@@ -52,5 +52,5 @@ abstract final class AppEnv {
     defaultValue: 'https://nominatim.openstreetmap.org',
   );
 
-  static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'gunsonu@onurdemir.dev');
+  static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'destek@sondilim.com');
 }
