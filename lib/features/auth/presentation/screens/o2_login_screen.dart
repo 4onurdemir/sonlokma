@@ -85,7 +85,7 @@ class _O2LoginScreenState extends ConsumerState<O2LoginScreen> {
         ],
       ),
       children: [
-        const AppLogo(size: 54),
+        const GunSonuLogo(size: 54),
         const AuthHeading(title: 'Giriş yap', titleSize: 32, subtitle: 'Gün sonu yemeklerini kurtarmaya devam et.'),
         if (_formError != null)
           NoteBox(variant: NoteVariant.error, title: _formError, text: 'Bilgilerini kontrol edip tekrar dene.'),

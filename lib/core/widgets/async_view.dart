@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'error_state.dart';
+import 'gun_sonu_logo.dart';
 
 /// `AsyncValue` için standart yükleniyor / hata / veri görünümü.
 ///
@@ -22,7 +23,7 @@ class AsyncView<T> extends StatelessWidget {
     return value.when(
       skipLoadingOnRefresh: true,
       data: data,
-      loading: () => loading ?? const Center(child: CircularProgressIndicator()),
+      loading: () => loading ?? const Center(child: GunSonuLoader()),
       error: (e, _) => ErrorState(error: e, onRetry: onRetry),
     );
   }

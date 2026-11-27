@@ -481,15 +481,7 @@ class _VerifyingView extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(
-                    width: 84,
-                    height: 84,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 6,
-                      color: AppColors.accent,
-                      backgroundColor: AppColors.accentSoft,
-                    ),
-                  ),
+                  const GunSonuLoader(size: 84),
                   const SizedBox(height: 26),
                   const Text('Ödemen doğrulanıyor…', style: AppTextStyles.h2, textAlign: TextAlign.center),
                   const SizedBox(height: 16),

@@ -47,7 +47,7 @@ class _O1SplashScreenState extends ConsumerState<O1SplashScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const AppLogo(size: 108),
+                      GunSonuLogo(size: 108, animated: !showError),
                       const SizedBox(height: 16),
                       const Text('Gün Sonu', style: AppTextStyles.display),
                       const SizedBox(height: 16),
@@ -75,11 +75,8 @@ class _O1SplashScreenState extends ConsumerState<O1SplashScreen> {
                           onPressed: _boot,
                         ),
                       ] else
-                        const SizedBox(
-                          width: 30,
-                          height: 30,
-                          child: CircularProgressIndicator(strokeWidth: 3.5, strokeCap: StrokeCap.round),
-                        ),
+                        // Yükleniyor: animasyonlu logo gösterir; yer korunur.
+                        const SizedBox(height: 30),
                     ],
                   ),
                 ),
