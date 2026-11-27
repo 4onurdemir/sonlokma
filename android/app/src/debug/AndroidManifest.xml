@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+   >
+    <!-- Flutter araçları (hot reload) için gerekli. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Yalnız debug: yerel backend'e (http://10.0.2.2:8000, LAN IP) düz HTTP ile bağlanabilmek için. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

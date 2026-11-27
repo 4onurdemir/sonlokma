@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gün Sonu logosu (tasarım #logo), uyarlanabilir simge ön planı. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="16" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:fillColor="#D69A63" android:pathData="M13,28 A11,11 0 0,1 35,28 Z" />
+        <path android:fillColor="#F8F0E7" android:pathData="M10.3,27.2 h27.4 a1.3,1.3 0 0 1 0,2.6 h-27.4 a1.3,1.3 0 0 1 0,-2.6 z" />
+        <path android:fillColor="#A8693F" android:pathData="M15.2,33 h17.6 a1.2,1.2 0 0 1 0,2.4 h-17.6 a1.2,1.2 0 0 1 0,-2.4 z" />
+        <path android:fillColor="#A8693F" android:fillAlpha="0.7" android:pathData="M20.2,38 h7.6 a1.2,1.2 0 0 1 0,2.4 h-7.6 a1.2,1.2 0 0 1 0,-2.4 z" />
+        <path android:strokeColor="#D69A63" android:strokeWidth="2.4" android:strokeLineCap="round"
+            android:pathData="M24,9.5 v3.4 M12.8,14.2 l2.3,2.4 M35.2,14.2 l-2.3,2.4" />
+    </group>
+</vector>

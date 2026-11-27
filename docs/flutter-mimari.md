@@ -1,0 +1,95 @@
+# Gün Sonu — Flutter mimarisi
+
+Ekran yazan her ajan bunu okur. Kaynaklar: tasarım `araştırma/hackathon/tasarim/mobil-ekranlar.html` (BİREBİR),
+şartname `sonlokma-backend/docs/ekran-sartnamesi.md` (başındaki GÜNCEL KARARLAR eski satırları ezer),
+API `sonlokma-backend/docs/api-sozlesmesi.md`.
+
+## Çalıştırma
+
+```bash
+flutter pub get
+flutter run --dart-define=MOCK=true                                # backend'siz, bellekte sahte veri
+flutter run --dart-define=API_BASE=http://10.0.2.2:8000            # emülatör → Mac'te `php artisan serve`
+flutter run --dart-define=API_BASE=http://192.168.1.20:8000        # gerçek telefon → aynı Wi-Fi'deki Mac
+flutter run --dart-define=API_BASE=https://gunsonu.onurdemir.dev   # canlı
+flutter build apk --release --dart-define=API_BASE=https://gunsonu.onurdemir.dev
+flutter analyze && flutter test                                    # teslimden önce ikisi de temiz
+```
+
+- `API_BASE` kök alan adı ya da `/api/v1/app` ile biten tam adres olabilir (`core/config/env.dart`). Varsayılan
+  `https://sonlokma-backend.test` (Herd) emülatörden çözülmez; yerelde `php artisan serve --host 0.0.0.0` + IP kullan.
+- Düz HTTP yalnız **debug** derlemede açık (`android/app/src/debug/AndroidManifest.xml`). Release HTTPS ister.
+- Mock hesapları (şifre `12345678`, her kod `123456`): `musteri@gunsonu.test`, `esnaf@gunsonu.test` (onaylı, Lale
+  Pastanesi), `yeniesnaf@` (işletme yok → E1), `bekleyen@` (→ E2), `askida@` (→ O6), `dogrulanmamis@` (→ O4).
+
+## Klasör yapısı (feature-first)
+
+```
+lib/
+  main.dart, app.dart            # ProviderScope, MaterialApp.router, tr yerel ayarı
+  core/
+    config/env.dart              # MOCK, API_BASE
+    theme/                       # AppColors, AppTextStyles, AppSpacing, AppRadius, AppTheme
+    api/                         # ApiClient (dio), ApiException, AuthInterceptor, TokenStorage
+    router/                      # routes.dart (yollar), app_router.dart, auth_redirect.dart, shells.dart
+    models/                      # domain.dart: Listing, Business, Branch, Order, FoodCategory, LabeledValue, Paginated
+    mock/mock_data.dart          # mock örnek veri + MockIds (Lale Pastanesi, Avcılar)
+    utils/                       # formatters.dart (Fmt), validators.dart, location_service.dart
+    widgets/                     # ortak bileşenler; tek import: core/widgets/widgets.dart
+  features/<auth|discover|listing|orders|profile|merchant>/
+    data/        <x>_repository.dart (arayüz) · <x>_api_repository.dart · <x>_mock_repository.dart · modeller
+    providers/   <x>_providers.dart (repository seçimi + FutureProvider'lar)
+    presentation/screens/  <kod>_<ad>_screen.dart  ·  presentation/widgets/
+```
+
+Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10 · `orders` M6–M9 · `profile` M11 · `merchant` E1–E9.
+
+## Yeni ekran ekleme kuralı
+
+1. Rota zaten tanımlı ve yer tutucu var (`PlaceholderScreen`). **Aynı dosyayı ve sınıf adını** (`M4IlanDetayScreen`)
+   koruyarak içini yaz. Yeni alt ekran gerekiyorsa: `routes.dart`'a yol + `app_router.dart`'a `GoRoute`, dosya adı
+   ekran koduyla (`m7b_checkin_screen.dart`, sınıf `M7bCheckinScreen`).
+2. Yol dizesi yazma: `context.push(AppRoutes.listing(id))`. Sekme kökleri arasında `context.go(...)`, detaylara `push`.
+   Sheet/dialog ekranları (M2.a, M3.a, M7.c, E5.a, E4.b) rota değildir: `showAppSheet` / `showConfirmDialog`.
+3. Alt menülü ekranlar (sekme kökleri, M3, M11.a, E3.a) shell içinde; diğerleri tam ekran (alt menü yok) — tasarımla aynı.
+4. Veri: ekran repository'yi değil provider'ı izler (`ref.watch(orderProvider(id))`). Yeni uç → önce arayüze yöntem,
+   sonra **hem API hem mock** uygulaması (mock olmadan derleme kırılır, bu kasıtlı). Yanıt şekli sözleşme §1:
+   `getData` (`{"data":{}}`), `getList`, `getPage` (sayfalı), `getJson/postJson` (sarmalanmamış).
+5. Hata: repository `ApiException` fırlatır. Form → `e.field('alan')` alanın altına, `e.message` Snackbar/NoteBox.
+   401 ve askı 403'ü interceptor yakalar (girişe / O6'ya yönlendirir); ekranda ayrıca ele alma.
+6. Durumlar (şartname "Genel durum davranışları"): yükleniyor → `Skeleton*`, hata → `ErrorState(onRetry:)`,
+   boş → `EmptyState`. `AsyncView(value:, data:)` üçünü birden yapar.
+7. Metinler şartnamedekiyle birebir, Türkçe. Para `Fmt.money`, uzaklık `Fmt.distance`, saat `Fmt.pickupWindow`.
+
+## Tema kullanımı
+
+- Renk sabiti yazma: `AppColors.primary` (espresso), `secondary` (bakır), `accent` (latte, ana buton),
+  `background`, `surface`, `ink`, `mute`, `line`, `line2`, durum `ok/warn/err` + `*Soft` zeminler.
+- Yazı: `AppTextStyles.h1/h2/h3` (Bricolage, başlık), `body`, `bodyMute`, `small`, `caption`, `label`, `overline`,
+  `link`, `priceNew/priceOld`. Fontlar `assets/fonts` altında gömülü (internetsiz çalışır).
+- Ölçü: `AppSpacing.page` (16 yan boşluk), `AppRadius.card` (16), `button` (14), `md` (12, input), `sheet` (28).
+- İkon: Material Symbols Rounded → `Icons.<ad>_rounded` (dolu); boş hâli gerekiyorsa `_outlined`.
+
+## Ortak bileşenler (`core/widgets/widgets.dart`)
+
+`AppButton` (primary/secondary/outline/tonal/text/danger/success; large/medium/small; `loading`) · `AppCard`,
+`AppListCard` + `AppListTile` · `PriceRow` + `DiscountTag` · `AppBadge` (+ `AppBadge.orderStatus`) · `NoteBox` ·
+`EmptyState` · `ErrorState` + `OfflineBanner` · `Skeleton`, `SkeletonListingGrid`, `SkeletonList` · `AppSnack.show`
+(context gerekmez) · `showAppSheet` / `AppSheet` · `showConfirmDialog` · `CodeInput.six()` / `CodeInput.four()` ·
+`AppTextField` (şifre gözü otomatik, `errorText` sunucu hatası) · `AppLogo` · `IllustrationIcon` · `TabHeader`
+(koyu sekme başlığı) · `AppBottomNav` · `AsyncView` · `PlaceholderScreen`.
+
+## Oturum ve yönlendirme
+
+- `authControllerProvider` (Notifier) tek kaynak: `status`, `session` (`me`), `locationPrompted`, `blocked`.
+  `sessionProvider` kısayol. Çıkış: `ref.read(authControllerProvider.notifier).logout()`; oturum tazele: `refreshSession()`.
+- `core/router/auth_redirect.dart` şartname §0.1'i uygular: O1 → giriş / O4 / O6 / müşteri (ilk kez O5) → Keşfet /
+  esnaf → E1 (işletme yok) · E2 (bekliyor/reddedildi) · E3 (onaylı). Esnaf `/esnaf/...` dışına, müşteri içine giremez.
+- Müşteri shell: Keşfet · Vitrin · Siparişlerim (aktif sipariş rozeti) · Profil. Esnaf shell: Ana sayfa · Siparişler ·
+  **Teslim et** (öne çıkan) · Analitik · İşletmem. Her sekme kendi yığını; aynı sekmeye ikinci dokunuş köke döner.
+
+## Mock / gerçek geçişi
+
+Her `<x>RepositoryProvider` `AppEnv.useMock`'a bakar. Mock veriler `core/mock/mock_data.dart` (bugünün tarihiyle
+teslim aralıkları). Gerçek uç yolları sözleşmenin AUTH bölümü dışında **tahmindir** ve `TODO(sözleşme §5/§6)` ile
+işaretli: CATALOG/ORDERS bölümleri yazılınca doğrula.
