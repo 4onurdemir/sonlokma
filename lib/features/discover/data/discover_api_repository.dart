@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/models/domain.dart';
 import 'discover_repository.dart';
@@ -70,7 +71,7 @@ class ApiDiscoverRepository implements DiscoverRepository {
     );
     try {
       final res = await dio.get<Object?>(
-        'https://nominatim.openstreetmap.org/reverse',
+        '${AppEnv.nominatimBase}/reverse',
         queryParameters: {'format': 'jsonv2', 'lat': lat, 'lon': lng, 'zoom': 16},
       );
       final addr = asJsonOrNull(asJsonOrNull(res.data)?['address']);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import 'core/config/app_info.dart';
 import 'app.dart';
 import 'core/config/env.dart';
 
@@ -20,6 +21,7 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-  debugPrint('Gün Sonu · API ${AppEnv.apiBase} · MOCK=${AppEnv.useMock}');
+  await AppInfo.load();
+  debugPrint('${AppInfo.name} ${AppInfo.buildNumber} · API ${AppEnv.apiBase} · MOCK=${AppEnv.useMock}');
   runApp(const ProviderScope(child: GunSonuApp()));
 }

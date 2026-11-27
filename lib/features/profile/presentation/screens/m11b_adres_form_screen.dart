@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/config/env.dart';
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/mock/mock_data.dart';
 import '../../../../core/router/routes.dart';
@@ -248,11 +249,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                     onPositionChanged: _onMoved,
                   ),
                   children: [
-                    if (tiles)
-                      TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'dev.onurdemir.gunsonu',
-                      ),
+                    if (tiles) TileLayer(urlTemplate: AppEnv.osmTileUrl, userAgentPackageName: 'dev.onurdemir.gunsonu'),
                   ],
                 ),
               ),

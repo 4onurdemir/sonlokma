@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/config/app_info.dart';
 import '../../../../core/models/domain.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -463,8 +464,8 @@ class _AllergenCard extends StatelessWidget {
               children: [for (final a in l.allergens) AppBadge(a.label, variant: BadgeVariant.warn, big: true)],
             ),
           const SizedBox(height: 8),
-          const Text(
-            'Alerjen ve içerik bilgisini esnaf verir. Gün Sonu bu bilginin doğruluğunu garanti etmez. '
+          Text(
+            'Alerjen ve içerik bilgisini esnaf verir. ${AppInfo.name} bu bilginin doğruluğunu garanti etmez. '
             'Alerjin varsa teslim alırken esnafa sor.',
             style: AppTextStyles.caption,
           ),

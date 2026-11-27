@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/config/env.dart';
 import '../../../../core/models/domain.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -20,11 +21,7 @@ class DiscoverTileLayer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(discoverMapTilesProvider)) return const SizedBox.shrink();
-    return TileLayer(
-      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      userAgentPackageName: 'dev.onurdemir.gunsonu',
-      maxNativeZoom: 19,
-    );
+    return TileLayer(urlTemplate: AppEnv.osmTileUrl, userAgentPackageName: 'dev.onurdemir.gunsonu', maxNativeZoom: 19);
   }
 }
 

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/config/env.dart';
+
 /// Haritadan seçilen noktanın adres özeti (M11.b). Başarısızsa `null`; ekran koordinatla devam eder.
 abstract interface class ReverseGeocoder {
   /// [cancelToken] ekran kapanınca ya da yeni nokta seçilince bekleyen isteği iptal eder.
@@ -13,7 +15,7 @@ class NominatimReverseGeocoder implements ReverseGeocoder {
           dio ??
           Dio(
             BaseOptions(
-              baseUrl: 'https://nominatim.openstreetmap.org',
+              baseUrl: AppEnv.nominatimBase,
               connectTimeout: const Duration(seconds: 6),
               receiveTimeout: const Duration(seconds: 8),
               headers: const {'User-Agent': 'dev.onurdemir.gunsonu', 'Accept-Language': 'tr'},

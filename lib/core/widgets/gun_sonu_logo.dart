@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// Gün Sonu marka logosu: dönen üç ok + servis kapaklı tabak.
+import '../config/app_info.dart';
+
+/// Marka logosu: dönen üç ok + servis kapaklı tabak.
 ///
 /// Geometri `hackathon/marka/logo/gun-sonu-logo.svg` ile birebir (1024×1024 viewBox). Statik hâl = kapalı kapak.
 /// `animated: true` → [GunSonuLoader] ile aynı döngü.
@@ -13,14 +15,17 @@ import 'package:flutter/material.dart';
 /// const GunSonuLogo(size: 120, animated: true)
 /// ```
 class GunSonuLogo extends StatelessWidget {
-  const GunSonuLogo({super.key, this.size = 96, this.animated = false, this.semanticLabel = 'Gün Sonu'});
+  const GunSonuLogo({super.key, this.size = 96, this.animated = false, this.semanticLabel});
 
   final double size;
   final bool animated;
-  final String semanticLabel;
+
+  /// Verilmezse uygulamanın görünen adı ([AppInfo.name]).
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
+    final semanticLabel = this.semanticLabel ?? AppInfo.name;
     if (animated) return GunSonuLoader(size: size, semanticLabel: semanticLabel);
     return Semantics(
       label: semanticLabel,

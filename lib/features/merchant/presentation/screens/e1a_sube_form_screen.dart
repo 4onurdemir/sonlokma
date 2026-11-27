@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
+import '../../../../core/config/env.dart';
 import '../../../../core/mock/mock_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/location_service.dart';
@@ -26,7 +27,7 @@ Future<({String address, String? district})?> _reverseGeocode(LatLng p, CancelTo
             headers: const {'User-Agent': kUserAgentPackage, 'Accept-Language': 'tr'},
           ),
         ).get<Map<String, dynamic>>(
-          'https://nominatim.openstreetmap.org/reverse',
+          '${AppEnv.nominatimBase}/reverse',
           queryParameters: {'format': 'jsonv2', 'lat': p.latitude, 'lon': p.longitude, 'zoom': 18},
           cancelToken: token,
         );
@@ -245,7 +246,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                   ),
                   children: [
                     if (tiles)
-                      TileLayer(urlTemplate: kOsmTileUrl, userAgentPackageName: kUserAgentPackage)
+                      TileLayer(urlTemplate: AppEnv.osmTileUrl, userAgentPackageName: kUserAgentPackage)
                     else
                       const ColoredBox(color: AppColors.muteSoft, child: SizedBox.expand()),
                   ],

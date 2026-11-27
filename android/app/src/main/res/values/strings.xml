@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Uygulamanın görünen adının TEK kaynağı (Android etiketi; Flutter tarafı AppInfo.name ile buradan okur). -->
+    <string name="app_name">Son Dilim</string>
+</resources>

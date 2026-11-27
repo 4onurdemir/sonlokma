@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/app_info.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../providers/auth_providers.dart';
@@ -49,12 +50,12 @@ class _O1SplashScreenState extends ConsumerState<O1SplashScreen> {
                     children: [
                       GunSonuLogo(size: 108, animated: !showError),
                       const SizedBox(height: 16),
-                      const Text('Gün Sonu', style: AppTextStyles.display),
+                      Text(AppInfo.name, style: AppTextStyles.display),
                       const SizedBox(height: 16),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 230),
+                        constraints: const BoxConstraints(maxWidth: 280),
                         child: Text(
-                          'Gün sonu yemekleri, yakınındaki esnaftan yarı fiyatına.',
+                          AppInfo.slogan,
                           style: AppTextStyles.bodyLg.copyWith(color: AppColors.mute),
                           textAlign: TextAlign.center,
                         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/config/app_info.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -11,7 +12,7 @@ Future<void> showLegalSheet(BuildContext context, LegalDoc doc) {
   final (title, body) = switch (doc) {
     LegalDoc.terms => (
       'Kullanım koşulları',
-      'Gün Sonu, esnafın gün sonunda kalan ürünlerini indirimli ilan etmesini ve müşterinin bu ürünleri '
+      '${AppInfo.name}, esnafın gün sonunda kalan ürünlerini indirimli ilan etmesini ve müşterinin bu ürünleri '
           'uygulama üzerinden satın alıp dükkândan teslim almasını sağlar.\n\n'
           '• Ödeme teslim onayına kadar platformda emanette bekler.\n'
           '• Teslim aralığında gelmeyen müşterinin ödemesi esnafa aktarılır.\n'

@@ -1,4 +1,4 @@
-# sonlokma — Gün Sonu Flutter uygulaması
+# sonlokma — Son Dilim Flutter uygulaması
 
 Önce `docs/flutter-mimari.md` oku (klasör yapısı, yeni ekran kuralı, tema, mock/gerçek geçişi, komutlar).
 
@@ -9,7 +9,10 @@
 - Renk/yazı/ölçü yalnız `core/theme` tokenlarından; ortak bileşen `core/widgets/widgets.dart`. Metinler şartnameyle aynı.
 - Repository yöntemi eklerken API + mock ikisini de yaz. Ekran provider izler; hata `ApiException`.
 - Bitirmeden: `flutter analyze` temiz, `flutter test` yeşil, mock modda emülatörde (`Pixel_9_API_36`) dene.
-- Çalıştır: `flutter run --dart-define=MOCK=true` · gerçek: `--dart-define=API_BASE=http://10.0.2.2:8000`.
+- Çalıştır: `flutter run --dart-define=MOCK=true` · yerel backend: `--dart-define=API_BASE=http://10.0.2.2:8000` ·
+  `API_BASE` verilmezse canlı (`https://sondilim.com`).
+- Görünen ad tek yerde: `android/app/src/main/res/values/strings.xml` (`app_name`); kodda `AppInfo.name`. Dış adresler
+  yalnız `core/config/env.dart`. Yayın: `sonlokma-backend/deploy/release-apk.sh` (imza `android/key.properties`).
 - Backend reposuna (`sonlokma-backend`) yazma; uyuşmazlığı raporla.
 
 ## Sadelik
@@ -37,5 +40,6 @@
 8. Animasyon: yükleme animasyonu (`GunSonuLoader`) `RepaintBoundary` içinde; görünmezken (TickerMode) durur.
 9. Ölçüm: ekranlar bitince `flutter run --profile` + DevTools: kaydırma/harita jank'siz mi, ekranlar arası gidip
    gelince bellek geri iniyor mu.
-10. Release: `flutter build apk --release --split-per-abi` (arm64, indirme sayfası) + universal APK. Gereksiz asset yok;
+10. Release: `sonlokma-backend/deploy/release-apk.sh` (universal + arm64 APK). `--split-per-abi` KULLANMA: versionCode'u
+    ABI'ye göre kaydırır (arm64 → 2000+N), güncelleme zinciri bozulur; arm64 için `--target-platform android-arm64`. Gereksiz asset yok;
     fontlar yalnız kullanılan ağırlıklar.
