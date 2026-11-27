@@ -25,11 +25,8 @@ class _O1SplashScreenState extends ConsumerState<O1SplashScreen> {
 
   Future<void> _boot() async {
     setState(() => _busy = true);
-    // Marka bir an görünsün.
-    await Future.wait([
-      ref.read(authControllerProvider.notifier).bootstrap(),
-      Future<void>.delayed(const Duration(milliseconds: 900)),
-    ]);
+    // En az görünme süresi bootstrap'in içinde (yönlendirme oradaki durum değişimine bağlı).
+    await ref.read(authControllerProvider.notifier).bootstrap();
     if (mounted) setState(() => _busy = false);
   }
 

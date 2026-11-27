@@ -19,6 +19,9 @@ final authRepositoryProvider = Provider<AuthRepository>(
 /// Oturum durumu ve yönlendirme kararının tek kaynağı. Router bunu dinler (core/router).
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
+/// Açılış ekranının (O1) en az görünme süresi; ad ve slogan okunabilsin. Testte kısaltılabilir.
+final splashMinDurationProvider = Provider<Duration>((_) => const Duration(milliseconds: 1000));
+
 /// Kısayol: giriş yapmış kullanıcının oturumu (yoksa null).
 final sessionProvider = Provider<AppSession?>((ref) => ref.watch(authControllerProvider).session);
 
@@ -89,25 +92,31 @@ class AuthController extends Notifier<AuthState> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
   TokenStorage get _storage => ref.read(tokenStorageProvider);
 
-  /// O1: kayıtlı token varsa `me` ile oturumu kur.
+  /// O1: kayıtlı token varsa `me` ile oturumu kur. Açılış ekranı en az [splashMinDurationProvider] kadar görünür:
+  /// süre oturum yüklemesiyle AYNI ANDA başlar (yükleme daha uzun sürerse ek bekleme olmaz).
   Future<void> bootstrap() async {
     state = state.copyWith(status: AuthStatus.unknown, clearBootError: true);
+    final minShown = Future<void>.delayed(ref.read(splashMinDurationProvider));
+    final next = await _loadSession();
+    await minShown;
+    state = next;
+  }
+
+  Future<AuthState> _loadSession() async {
     final prompted = await _storage.readFlag(_locationPromptedKey);
     final token = await _storage.read();
     if (token == null || token.isEmpty) {
-      state = AuthState(status: AuthStatus.unauthenticated, locationPrompted: prompted);
-      return;
+      return AuthState(status: AuthStatus.unauthenticated, locationPrompted: prompted);
     }
     try {
       final session = await _repo.me();
-      state = AuthState(status: AuthStatus.authenticated, session: session, locationPrompted: prompted);
+      return AuthState(status: AuthStatus.authenticated, session: session, locationPrompted: prompted);
     } on ApiException catch (e) {
       if (e.isUnauthenticated) {
         await _storage.clear();
-        state = AuthState(status: AuthStatus.unauthenticated, locationPrompted: prompted);
-      } else {
-        state = AuthState(locationPrompted: prompted, bootError: e); // O1 "Tekrar dene"
+        return AuthState(status: AuthStatus.unauthenticated, locationPrompted: prompted);
       }
+      return AuthState(locationPrompted: prompted, bootError: e); // O1 "Tekrar dene"
     }
   }
 
