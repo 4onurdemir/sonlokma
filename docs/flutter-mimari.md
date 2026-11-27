@@ -100,5 +100,8 @@ Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10
 ## Mock / gerçek geçişi
 
 Her `<x>RepositoryProvider` `AppEnv.useMock`'a bakar. Mock veriler `core/mock/mock_data.dart` (bugünün tarihiyle
-teslim aralıkları). Gerçek uç yolları sözleşmenin AUTH bölümü dışında **tahmindir** ve `TODO(sözleşme §5/§6)` ile
-işaretli: CATALOG/ORDERS bölümleri yazılınca doğrula.
+teslim aralıkları). Gerçek uç yolları sözleşmeyle (`api-sozlesmesi.md`) doğrulandı; yeni uç eklerken yolu sözleşmeden al.
+
+İş kuralları (komisyon %, iptal penceresi, en uzun teslim aralığı) istemcide sabit DEĞİL: `businessRulesProvider`
+(`discover_providers.dart`) `<API kökü>/api/v1/settings/gun_sonu` ucunu uygulama ömründe bir kez okur
+(`AppEnv.businessRulesUrl`). Yüklenmediyse ekran sayıyı/yüzdeyi göstermez; sahte varsayılan yazma.
