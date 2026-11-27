@@ -178,7 +178,11 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
           if (downloading) ...[const SizedBox(height: AppSpacing.lg), _DownloadProgress(progress: _progress)],
           if (downloading || _stage == _Stage.downloaded) ...[
             const SizedBox(height: AppSpacing.md),
-            const NoteBox(text: 'Android izin isterse “Bu kaynaktan izin ver”i açıp geri dön; kurulum devam eder.'),
+            // Bazı cihazlarda (Android 16 emülatörü) izin ekranından dönünce yükleyici kendiliğinden açılmıyor.
+            const NoteBox(
+              text:
+                  'Android izin isterse “Bu kaynaktan izin ver”i açıp geri dön. Kurulum başlamazsa yeniden “Güncelle”ye dokun.',
+            ),
           ],
           if (_stage == _Stage.failed) ...[
             const SizedBox(height: AppSpacing.md),
