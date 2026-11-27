@@ -96,6 +96,9 @@ Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10
   esnaf → E1 (işletme yok) · E2 (bekliyor/reddedildi) · E3 (onaylı). Esnaf `/esnaf/...` dışına, müşteri içine giremez.
 - Müşteri shell: Keşfet · Vitrin · Siparişlerim (aktif sipariş rozeti) · Profil. Esnaf shell: Ana sayfa · Siparişler ·
   **Teslim et** (öne çıkan) · Analitik · İşletmem. Her sekme kendi yığını; aynı sekmeye ikinci dokunuş köke döner.
+- Sistem geri tuşu tek yerde: `core/router/back_handler.dart` (`AppBackButtonDispatcher`, `app.dart`'ta bağlı). Önce
+  go_router dener (sheet/dialog, ekranın `PopScope`'u, sekme yığını, `push`). Kimse geri gidemiyorsa: ilk sekme kökünde
+  "Çıkmak için tekrar geri bas" (2 sn), başka her yerde `homeFor`'a döner. Ekrana ayrıca çıkış/ana sayfa `PopScope`'u yazma.
 
 ## Mock / gerçek geçişi
 

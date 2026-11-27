@@ -349,7 +349,7 @@ class _Approved extends StatelessWidget {
               AppButton(
                 label: 'İlan oluştur',
                 icon: Icons.add_rounded,
-                onPressed: () => context.go(AppRoutes.merchantListingNew),
+                onPressed: () => context.push(AppRoutes.merchantListingNew),
               ),
               const SizedBox(height: 8),
               AppButton.text(label: 'Ana sayfaya git', onPressed: () => context.go(AppRoutes.merchantHome)),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/config/app_info.dart';
 import 'core/router/app_router.dart';
+import 'core/router/back_handler.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_snackbar.dart';
 import 'features/update/update_dialog.dart';
@@ -19,7 +20,12 @@ class GunSonuApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       themeMode: ThemeMode.light,
-      routerConfig: router,
+      // routerConfig yerine parçalar: geri tuşu AppBackButtonDispatcher'dan geçsin (core/router/back_handler.dart).
+      routerDelegate: router.routerDelegate,
+      routeInformationParser: router.routeInformationParser,
+      routeInformationProvider: router.routeInformationProvider,
+      backButtonDispatcher: ref.watch(appBackButtonDispatcherProvider),
+      onNavigationNotification: alwaysHandleBack,
       scaffoldMessengerKey: rootMessengerKey,
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],
