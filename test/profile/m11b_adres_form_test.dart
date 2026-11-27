@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/utils/location_service.dart';
@@ -9,7 +10,8 @@ import 'profile_test_harness.dart';
 
 class _FakeGeocoder implements ReverseGeocoder {
   @override
-  Future<String?> lookup(double lat, double lng) async => 'İAÜ Avcılar Kampüsü, Cihangir Mah. Firuzköy Blv.';
+  Future<String?> lookup(double lat, double lng, {CancelToken? cancelToken}) async =>
+      'İAÜ Avcılar Kampüsü, Cihangir Mah. Firuzköy Blv.';
 }
 
 void main() {

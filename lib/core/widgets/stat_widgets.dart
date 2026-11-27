@@ -180,47 +180,60 @@ class SimpleBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final max = data.fold<num>(0, (m, d) => d.value > m ? d.value : m);
     final hi = highlightIndex ?? data.length - 1;
-    return SizedBox(
-      height: height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < data.length; i++) ...[
-            if (i > 0) SizedBox(width: data.length > 8 ? 4 : 8),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final color = i == hi ? AppColors.primary : AppColors.mute;
-                  final style = TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color);
-                  // değer + etiket satırları ~2×15 px + boşluklar.
-                  final barMax = (c.maxHeight - 38).clamp(0, double.infinity).toDouble();
-                  final ratio = max <= 0 ? 0.0 : data[i].value / max;
-                  final barH = data[i].value <= 0 ? 2.0 : (barMax * ratio).clamp(4, barMax).toDouble();
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      FittedBox(child: Text(data[i].valueLabel ?? '${data[i].value}', style: style)),
-                      const SizedBox(height: 4),
-                      Container(
-                        height: barH,
-                        decoration: BoxDecoration(
-                          color: i == hi ? AppColors.primary : AppColors.accent,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(6),
-                            bottom: Radius.circular(3),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      FittedBox(child: Text(data[i].label, style: style)),
-                    ],
-                  );
-                },
+    return RepaintBoundary(
+      child: SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < data.length; i++) ...[
+              if (i > 0) SizedBox(width: data.length > 8 ? 4 : 8),
+              Expanded(
+                child: _Bar(datum: data[i], ratio: max <= 0 ? 0 : data[i].value / max, highlight: i == hi),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.datum, required this.ratio, required this.highlight});
+  final BarDatum datum;
+  final double ratio;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: 10.5,
+      fontWeight: FontWeight.w700,
+      color: highlight ? AppColors.primary : AppColors.mute,
+    );
+    return LayoutBuilder(
+      builder: (context, c) {
+        // değer + etiket satırları ~2×15 px + boşluklar.
+        final barMax = (c.maxHeight - 38).clamp(0, double.infinity).toDouble();
+        final barH = datum.value <= 0 ? 2.0 : (barMax * ratio).clamp(4, barMax).toDouble();
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            FittedBox(child: Text(datum.valueLabel ?? '${datum.value}', style: style)),
+            const SizedBox(height: 4),
+            Container(
+              height: barH,
+              decoration: BoxDecoration(
+                color: highlight ? AppColors.primary : AppColors.accent,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(3)),
               ),
             ),
+            const SizedBox(height: 4),
+            FittedBox(child: Text(datum.label, style: style)),
           ],
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -313,6 +326,7 @@ class BusinessLogo extends StatelessWidget {
           : CachedNetworkImage(
               imageUrl: url!,
               fit: BoxFit.cover,
+              memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
               placeholder: (_, _) => fallback,
               errorWidget: (_, _, _) => fallback,
             ),

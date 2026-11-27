@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,10 +25,26 @@ class DiscoverTopBar extends ConsumerStatefulWidget {
 class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
   late final TextEditingController _search = TextEditingController(text: ref.read(discoverFiltersProvider).search);
 
+  Timer? _debounce;
+
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
+  }
+
+  /// Yazarken 400 ms bekleyip arar (her harfte istek yok).
+  void _onSearchChanged(String q) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) ref.read(discoverFiltersProvider.notifier).setSearch(q);
+    });
+  }
+
+  void _onSearchSubmitted(String q) {
+    _debounce?.cancel();
+    ref.read(discoverFiltersProvider.notifier).setSearch(q);
   }
 
   void _switchTo(DiscoverView v) {
@@ -36,13 +54,14 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
 
   @override
   Widget build(BuildContext context) {
-    final filters = ref.watch(discoverFiltersProvider);
-    final origin = ref.watch(discoverOriginProvider);
-    final place = ref.watch(discoverPlaceNameProvider);
+    final (hasSearch, surprise, container, count) = ref.watch(
+      discoverFiltersProvider.select(
+        (f) => (f.search != null, f.type == 'surprise', f.containerDiscountOnly, f.activeCount),
+      ),
+    );
+    final (locationKnown, hasLocation) = ref.watch(discoverOriginProvider.select((a) => (a.hasValue, a.value != null)));
+    final placeName = ref.watch(discoverPlaceNameProvider.select((a) => a.value));
     final notifier = ref.read(discoverFiltersProvider.notifier);
-    final hasLocation = origin.value != null;
-    final locationKnown = origin.hasValue;
-    final count = filters.activeCount;
     ref.listen(discoverFiltersProvider.select((f) => f.search), (_, s) {
       if ((s ?? '') != _search.text) _search.text = s ?? '';
     });
@@ -50,7 +69,7 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
     final placeText = !locationKnown
         ? 'Konum alınıyor…'
         : hasLocation
-        ? (place.value ?? 'Konum açık')
+        ? (placeName ?? 'Konum açık')
         : null;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -113,7 +132,8 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                   child: TextField(
                     controller: _search,
                     textInputAction: TextInputAction.search,
-                    onSubmitted: notifier.setSearch,
+                    onChanged: _onSearchChanged,
+                    onSubmitted: _onSearchSubmitted,
                     style: AppTextStyles.body,
                     decoration: InputDecoration(
                       hintText: 'Ürün ya da esnaf ara',
@@ -123,12 +143,13 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                         fontWeight: FontWeight.w500,
                       ),
                       prefixIcon: const Icon(Icons.search_rounded, color: AppColors.mute),
-                      suffixIcon: filters.search == null
+                      suffixIcon: !hasSearch
                           ? null
                           : IconButton(
                               tooltip: 'Aramayı temizle',
                               icon: const Icon(Icons.close_rounded, color: AppColors.mute, size: 20),
                               onPressed: () {
+                                _debounce?.cancel();
                                 _search.clear();
                                 notifier.setSearch(null);
                               },
@@ -189,16 +210,8 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                         icon: Icons.route_rounded,
                         onTap: () => context.push(AppRoutes.goingHome),
                       ),
-                      DiscoverChip(
-                        label: 'Sürpriz paket',
-                        selected: filters.type == 'surprise',
-                        onTap: notifier.toggleSurprise,
-                      ),
-                      DiscoverChip(
-                        label: 'Kabını getir',
-                        selected: filters.containerDiscountOnly,
-                        onTap: notifier.toggleContainer,
-                      ),
+                      DiscoverChip(label: 'Sürpriz paket', selected: surprise, onTap: notifier.toggleSurprise),
+                      DiscoverChip(label: 'Kabını getir', selected: container, onTap: notifier.toggleContainer),
                     ],
                   ),
                 ),
@@ -237,38 +250,6 @@ class _DarkSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget part(DiscoverView v, IconData icon, String label) {
-      final on = v == view;
-      return Expanded(
-        child: GestureDetector(
-          onTap: () => onChanged(v),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: on ? AppColors.accent : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: on ? AppColors.onAccent : Colors.white.withValues(alpha: .8)),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: on ? AppColors.onAccent : Colors.white.withValues(alpha: .8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -277,9 +258,56 @@ class _DarkSegment extends StatelessWidget {
       ),
       child: Row(
         children: [
-          part(DiscoverView.map, Icons.map_outlined, 'Harita'),
-          part(DiscoverView.list, Icons.view_agenda_outlined, 'Liste'),
+          _SegmentPart(
+            icon: Icons.map_outlined,
+            label: 'Harita',
+            on: view == DiscoverView.map,
+            onTap: () => onChanged(DiscoverView.map),
+          ),
+          _SegmentPart(
+            icon: Icons.view_agenda_outlined,
+            label: 'Liste',
+            on: view == DiscoverView.list,
+            onTap: () => onChanged(DiscoverView.list),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _SegmentPart extends StatelessWidget {
+  const _SegmentPart({required this.icon, required this.label, required this.on, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = on ? AppColors.onAccent : Colors.white.withValues(alpha: .8);
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: on ? AppColors.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: fg),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

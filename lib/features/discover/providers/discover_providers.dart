@@ -29,7 +29,7 @@ final discoverOriginProvider = FutureProvider<LatLng?>((ref) async {
 });
 
 /// Konum satırındaki yer adı ("Avcılar, Cihangir").
-final discoverPlaceNameProvider = FutureProvider<String?>((ref) async {
+final discoverPlaceNameProvider = FutureProvider.autoDispose<String?>((ref) async {
   final o = await ref.watch(discoverOriginProvider.future);
   if (o == null) return null;
   return ref.read(discoverRepositoryProvider).placeName(o.latitude, o.longitude);
@@ -123,7 +123,7 @@ class DiscoverListNotifier extends AsyncNotifier<ListingFeed> {
           .nearbyListings(
             NearbyQuery(lat: q.lat, lng: q.lng, filters: q.filters, page: cur.page + 1, perPage: perPage),
           );
-      if (!identical(q, _query)) return; // süzgeç değişti, eski sayfa gelmesin
+      if (!ref.mounted || !identical(q, _query)) return; // ekran kapandı ya da süzgeç değişti
       state = AsyncData(
         cur.copyWith(
           items: [...cur.items, ...r.page.items],
@@ -134,12 +134,14 @@ class DiscoverListNotifier extends AsyncNotifier<ListingFeed> {
         ),
       );
     } catch (_) {
-      state = AsyncData(cur.copyWith(loadingMore: false));
+      if (ref.mounted) state = AsyncData(cur.copyWith(loadingMore: false));
     }
   }
 }
 
-final discoverListProvider = AsyncNotifierProvider<DiscoverListNotifier, ListingFeed>(DiscoverListNotifier.new);
+final discoverListProvider = AsyncNotifierProvider.autoDispose<DiscoverListNotifier, ListingFeed>(
+  DiscoverListNotifier.new,
+);
 
 /// Filtre sheet'inde "Uygula (18 ilan)" sayısı + fiyat aralığı: aynı uç `per_page=1`.
 final filterPreviewProvider = FutureProvider.autoDispose.family<ListingSearchResult, DiscoverFilters>((ref, f) async {
@@ -151,25 +153,47 @@ final filterPreviewProvider = FutureProvider.autoDispose.family<ListingSearchRes
 
 // ---------------- M1 Harita ----------------
 
-/// "Bu bölgede ara" ile seçilen merkez (null → kullanıcı konumu ya da varsayılan merkez).
-class MapSearchCenterNotifier extends Notifier<LatLng?> {
-  @override
-  LatLng? build() => null;
-  void set(LatLng? c) => state = c;
+/// Haritada en çok çizilen pin (en yakın N; 2000+ işletmede marker yükünü sınırlar).
+const kMaxMapPins = 60;
+
+/// "Bu bölgede ara" ile seçilen görünür alan: merkez + yarıçap (null → kullanıcı konumu ya da varsayılan merkez).
+class MapSearchArea {
+  const MapSearchArea(this.center, this.radiusKm);
+  final LatLng center;
+  final double radiusKm;
 }
 
-final mapSearchCenterProvider = NotifierProvider<MapSearchCenterNotifier, LatLng?>(MapSearchCenterNotifier.new);
+class MapSearchAreaNotifier extends Notifier<MapSearchArea?> {
+  @override
+  MapSearchArea? build() => null;
+  void set(MapSearchArea? a) => state = a;
+}
 
-final mapPinsProvider = FutureProvider<MapPinsResult>((ref) async {
+final mapSearchAreaProvider = NotifierProvider<MapSearchAreaNotifier, MapSearchArea?>(MapSearchAreaNotifier.new);
+
+/// Pinler yalnız görünür alan (ya da seçili yarıçap) için çekilir; en yakın [kMaxMapPins] tanesi döner.
+final mapPinsProvider = FutureProvider.autoDispose<MapPinsResult>((ref) async {
   final filters = ref.watch(discoverFiltersProvider);
-  final searchCenter = ref.watch(mapSearchCenterProvider);
+  final area = ref.watch(mapSearchAreaProvider);
   final origin = await ref.watch(discoverOriginProvider.future);
-  final c = searchCenter ?? origin ?? const LatLng(kDefaultCenterLat, kDefaultCenterLng);
-  // Konumsuz modda uzaklık süzgeci pasif → şehir merkezinde geniş yarıçap.
-  final radius = origin == null && searchCenter == null ? 10.0 : filters.radiusKm;
-  return ref
+  final c = area?.center ?? origin ?? const LatLng(kDefaultCenterLat, kDefaultCenterLng);
+  final radius = area?.radiusKm ?? (origin == null ? DiscoverFilters.defaultRadiusKm : filters.radiusKm);
+  final r = await ref
       .read(discoverRepositoryProvider)
       .mapPins(lat: c.latitude, lng: c.longitude, radiusKm: radius, filters: filters);
+  if (r.pins.length <= kMaxMapPins) return r;
+  const d = Distance();
+  final sorted = [...r.pins]
+    ..sort(
+      (a, b) => d
+          .as(LengthUnit.Meter, c, LatLng(a.branch.lat, a.branch.lng))
+          .compareTo(d.as(LengthUnit.Meter, c, LatLng(b.branch.lat, b.branch.lng))),
+    );
+  return MapPinsResult(
+    pins: sorted.take(kMaxMapPins).toList(),
+    businessCount: r.businessCount,
+    listingCount: r.listingCount,
+  );
 });
 
 // ---------------- M3 Eve dönüş ----------------
@@ -221,7 +245,7 @@ class RouteFiltersNotifier extends Notifier<DiscoverFilters> {
 final routeFiltersProvider = NotifierProvider<RouteFiltersNotifier, DiscoverFilters>(RouteFiltersNotifier.new);
 
 /// Koridordaki ilanlar; nokta eksik ya da aynıysa null (ekran yönlendirme kartı gösterir).
-final routeListingsProvider = FutureProvider<ListingSearchResult?>((ref) async {
+final routeListingsProvider = FutureProvider.autoDispose<ListingSearchResult?>((ref) async {
   final e = ref.watch(routeEndpointsProvider);
   final filters = ref.watch(routeFiltersProvider);
   if (!e.complete || e.same) return null;

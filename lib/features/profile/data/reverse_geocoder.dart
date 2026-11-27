@@ -2,7 +2,8 @@ import 'package:dio/dio.dart';
 
 /// Haritadan seçilen noktanın adres özeti (M11.b). Başarısızsa `null`; ekran koordinatla devam eder.
 abstract interface class ReverseGeocoder {
-  Future<String?> lookup(double lat, double lng);
+  /// [cancelToken] ekran kapanınca ya da yeni nokta seçilince bekleyen isteği iptal eder.
+  Future<String?> lookup(double lat, double lng, {CancelToken? cancelToken});
 }
 
 /// OSM Nominatim (API anahtarı yok; kullanım koşulu gereği User-Agent gönderilir).
@@ -21,11 +22,12 @@ class NominatimReverseGeocoder implements ReverseGeocoder {
   final Dio _dio;
 
   @override
-  Future<String?> lookup(double lat, double lng) async {
+  Future<String?> lookup(double lat, double lng, {CancelToken? cancelToken}) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
         '/reverse',
         queryParameters: {'format': 'jsonv2', 'lat': lat, 'lon': lng, 'zoom': 18, 'addressdetails': 1},
+        cancelToken: cancelToken,
       );
       final data = res.data;
       if (data == null) return null;

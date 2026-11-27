@@ -62,12 +62,12 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
   @override
   Widget build(BuildContext context) {
     final e = ref.watch(routeEndpointsProvider);
-    final addresses = ref.watch(addressesProvider).value ?? const <Address>[];
+    final addresses = ref.watch(addressesProvider.select((a) => a.value)) ?? const <Address>[];
     final home = addressOf(addresses, 'home');
     final work = addressOf(addresses, 'work');
-    final result = ref.watch(routeListingsProvider);
-    final routeFilters = ref.watch(routeFiltersProvider);
-    final listings = result.value?.page.items ?? const <Listing>[];
+    final total = ref.watch(routeListingsProvider.select((a) => a.hasValue ? (a.value?.page.total ?? 0) : null));
+    final listings = ref.watch(routeListingsProvider.select((a) => a.value?.page.items ?? const <Listing>[]));
+    final filterCount = ref.watch(routeFiltersProvider.select((f) => f.activeCount));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -168,9 +168,7 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              result.hasValue
-                                  ? 'Yolunun üstünde ${result.value?.page.total ?? 0} ilan'
-                                  : 'Yolunun üstündeki ilanlar',
+                              total != null ? 'Yolunun üstünde $total ilan' : 'Yolunun üstündeki ilanlar',
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
                             ),
                             InkWell(
@@ -194,15 +192,15 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
                         margin: EdgeInsets.zero,
                         label: 'Filtrele',
                         icon: Icons.tune_rounded,
-                        selected: routeFilters.activeCount > 0,
-                        count: routeFilters.activeCount,
+                        selected: filterCount > 0,
+                        count: filterCount,
                         onTap: () => showFilterSheet(context, ref, routeMode: true),
                       ),
                     ],
                   ),
                 ),
               ),
-              ..._results(result),
+              const _RouteResults(),
             ] else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -212,61 +210,6 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
         ),
       ),
     );
-  }
-
-  List<Widget> _results(AsyncValue<ListingSearchResult?> result) {
-    if (result.isLoading) {
-      return [const SliverToBoxAdapter(child: SizedBox(height: 540, child: SkeletonListingGrid(count: 4)))];
-    }
-    if (result.hasError) {
-      return [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 320,
-            child: ErrorState(error: result.error, onRetry: () => ref.invalidate(routeListingsProvider)),
-          ),
-        ),
-      ];
-    }
-    final items = result.value?.page.items ?? const <Listing>[];
-    if (items.isEmpty) {
-      return [
-        SliverToBoxAdapter(
-          child: EmptyState(
-            compact: true,
-            icon: Icons.route_rounded,
-            title: 'Yolunun üstünde şu an ilan yok.',
-            actions: [
-              AppButton(
-                label: 'Normal aramaya dön',
-                variant: AppButtonVariant.outline,
-                onPressed: () => context.go(AppRoutes.discoverList),
-              ),
-            ],
-          ),
-        ),
-      ];
-    }
-    return [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            mainAxisExtent: kListingCardExtent,
-          ),
-          itemCount: items.length,
-          itemBuilder: (context, i) => ListingCard(
-            listing: items[i],
-            distanceLabel: routeDistanceLabel(items[i].distanceM),
-            distanceIcon: Icons.route_rounded,
-            onTap: () => context.push(AppRoutes.listing(items[i].id)),
-          ),
-        ),
-      ),
-    ];
   }
 }
 
@@ -421,7 +364,7 @@ class _RouteMap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final from = endpoints.from?.point;
     final to = endpoints.to?.point;
-    final origin = ref.watch(discoverOriginProvider).value;
+    final origin = ref.watch(discoverOriginProvider.select((a) => a.value));
     final pts = [?from, ?to];
 
     // Şube başına bir pin (puan + koridordaki ilan sayısı).
@@ -497,6 +440,62 @@ class _RouteMap extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Koridor sonuçları (tek sliver): yükleniyor / hata / boş / ızgara.
+class _RouteResults extends ConsumerWidget {
+  const _RouteResults();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final result = ref.watch(routeListingsProvider);
+    if (result.isLoading) {
+      return const SliverToBoxAdapter(child: SizedBox(height: 540, child: SkeletonListingGrid(count: 4)));
+    }
+    if (result.hasError) {
+      return SliverToBoxAdapter(
+        child: SizedBox(
+          height: 320,
+          child: ErrorState(error: result.error, onRetry: () => ref.invalidate(routeListingsProvider)),
+        ),
+      );
+    }
+    final items = result.value?.page.items ?? const <Listing>[];
+    if (items.isEmpty) {
+      return SliverToBoxAdapter(
+        child: EmptyState(
+          compact: true,
+          icon: Icons.route_rounded,
+          title: 'Yolunun üstünde şu an ilan yok.',
+          actions: [
+            AppButton(
+              label: 'Normal aramaya dön',
+              variant: AppButtonVariant.outline,
+              onPressed: () => context.go(AppRoutes.discoverList),
+            ),
+          ],
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          mainAxisExtent: kListingCardExtent,
+        ),
+        itemCount: items.length,
+        itemBuilder: (context, i) => ListingCard(
+          listing: items[i],
+          distanceLabel: routeDistanceLabel(items[i].distanceM),
+          distanceIcon: Icons.route_rounded,
+          onTap: () => context.push(AppRoutes.listing(items[i].id)),
+        ),
       ),
     );
   }

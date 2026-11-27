@@ -120,30 +120,55 @@ class _Board extends StatelessWidget {
     ShowcaseEntry? at(int rank) => podium.where((e) => e.rank == rank).firstOrNull;
     final first = at(1), second = at(2), third = at(3);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, 16, AppSpacing.page, 24),
-      children: [
-        if (podium.isNotEmpty)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(flex: 100, child: second == null ? const SizedBox() : _PodiumCard(entry: second)),
-              const SizedBox(width: 8),
-              Expanded(flex: 112, child: first == null ? const SizedBox() : _PodiumCard(entry: first, top: true)),
-              const SizedBox(width: 8),
-              Expanded(flex: 100, child: third == null ? const SizedBox() : _PodiumCard(entry: third)),
-            ],
+    // Satırlar tembel (SliverList); kart görünümü DecoratedSliver ile.
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 16, AppSpacing.page, 0),
+          sliver: SliverToBoxAdapter(
+            child: podium.isEmpty
+                ? const SizedBox.shrink()
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(flex: 100, child: second == null ? const SizedBox() : _PodiumCard(entry: second)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 112,
+                        child: first == null ? const SizedBox() : _PodiumCard(entry: first, top: true),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(flex: 100, child: third == null ? const SizedBox() : _PodiumCard(entry: third)),
+                    ],
+                  ),
           ),
-        if (rest.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          AppListCard(children: [for (final e in rest) _Row(entry: e)]),
-        ],
-        const SizedBox(height: 12),
-        Text(
-          'Sıralama, dönem içindeki esnaf puanlarının ortalamasına göre yapılır. '
-          'Listeye girmek için en az $minRatings değerlendirme gerekir.',
-          style: AppTextStyles.tiny,
-          textAlign: TextAlign.center,
+        ),
+        if (rest.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.page, 12, AppSpacing.page, 0),
+            sliver: DecoratedSliver(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border.all(color: AppColors.line),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+              ),
+              sliver: SliverList.separated(
+                itemCount: rest.length,
+                itemBuilder: (_, i) => _Row(entry: rest[i]),
+                separatorBuilder: (_, _) => const Divider(height: 1),
+              ),
+            ),
+          ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 12, AppSpacing.page, 24),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              'Sıralama, dönem içindeki esnaf puanlarının ortalamasına göre yapılır. '
+              'Listeye girmek için en az $minRatings değerlendirme gerekir.',
+              style: AppTextStyles.tiny,
+              textAlign: TextAlign.center,
+            ),
+          ),
         ),
       ],
     );

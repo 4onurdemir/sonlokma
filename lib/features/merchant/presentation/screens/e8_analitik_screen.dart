@@ -174,24 +174,32 @@ class _Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row() => const Row(
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.page, 12, AppSpacing.page, 12),
+      children: const [
+        _SkeletonPair(),
+        SizedBox(height: 10),
+        _SkeletonPair(),
+        SizedBox(height: 10),
+        _SkeletonPair(),
+        SizedBox(height: 10),
+        Skeleton(height: 160, radius: AppRadius.card),
+      ],
+    );
+  }
+}
+
+class _SkeletonPair extends StatelessWidget {
+  const _SkeletonPair();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
       children: [
         Expanded(child: Skeleton(height: 72, radius: 14)),
         SizedBox(width: 10),
         Expanded(child: Skeleton(height: 72, radius: 14)),
-      ],
-    );
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, 12, AppSpacing.page, 12),
-      children: [
-        row(),
-        const SizedBox(height: 10),
-        row(),
-        const SizedBox(height: 10),
-        row(),
-        const SizedBox(height: 10),
-        const Skeleton(height: 160, radius: AppRadius.card),
       ],
     );
   }

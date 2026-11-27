@@ -47,9 +47,9 @@ class _M2ListeScreenState extends ConsumerState<M2ListeScreen> {
   @override
   Widget build(BuildContext context) {
     final feed = ref.watch(discoverListProvider);
-    final filters = ref.watch(discoverFiltersProvider);
-    final hasLocation = ref.watch(discoverOriginProvider).value != null;
-    final sortName = sortLabel(!hasLocation && filters.sort == 'distance' ? 'newest' : filters.sort);
+    final sort = ref.watch(discoverFiltersProvider.select((f) => f.sort));
+    final hasLocation = ref.watch(discoverOriginProvider.select((a) => a.value != null));
+    final sortName = sortLabel(!hasLocation && sort == 'distance' ? 'newest' : sort);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -135,7 +135,7 @@ class DiscoverEmptyList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasLocation = ref.watch(discoverOriginProvider).value != null;
+    final hasLocation = ref.watch(discoverOriginProvider.select((a) => a.value != null));
     return EmptyState(
       icon: Icons.search_off_rounded,
       title: 'Filtrelerine uyan ilan yok.',

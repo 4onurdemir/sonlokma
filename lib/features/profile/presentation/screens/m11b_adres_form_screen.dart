@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -47,6 +48,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
   Map<String, String> _errors = const {};
   Timer? _debounce;
   int _geoSeq = 0;
+  CancelToken? _geoCancel;
 
   bool get _isEdit => widget.addressId != null;
 
@@ -82,6 +84,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _geoCancel?.cancel();
     _map.dispose();
     super.dispose();
   }
@@ -144,8 +147,12 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
 
   Future<void> _geocode() async {
     final seq = ++_geoSeq;
+    _geoCancel?.cancel();
+    final cancel = _geoCancel = CancelToken();
     setState(() => _geocoding = true);
-    final text = await ref.read(reverseGeocoderProvider).lookup(_center.latitude, _center.longitude);
+    final text = await ref
+        .read(reverseGeocoderProvider)
+        .lookup(_center.latitude, _center.longitude, cancelToken: cancel);
     if (!mounted || seq != _geoSeq) return;
     setState(() {
       _addressText = text;
@@ -334,7 +341,20 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                       ),
                     ),
                   ),
-                  _panel(context),
+                  _AddressPanel(
+                    showLabelPicker: !_presetLabel,
+                    label: _label,
+                    labelError: _errors['label'],
+                    geocoding: _geocoding,
+                    addressText: _addressText,
+                    center: _center,
+                    saving: _saving,
+                    onLabel: (l) => setState(() {
+                      _label = l;
+                      _errors = const {};
+                    }),
+                    onSave: _loadingAddress ? null : _save,
+                  ),
                 ],
               ),
             ),
@@ -343,16 +363,41 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
       ),
     );
   }
+}
 
-  Widget _panel(BuildContext context) {
-    final text = _addressText;
-    final parts = text?.split(', ') ?? const <String>[];
-    final headline = _geocoding ? 'Adres aranıyor…' : (parts.isEmpty ? 'Seçilen konum' : parts.first);
-    final detail = _geocoding
+/// Alt panel: (gerekirse) tür seçimi, seçilen noktanın adres özeti, Kaydet.
+class _AddressPanel extends StatelessWidget {
+  const _AddressPanel({
+    required this.showLabelPicker,
+    required this.label,
+    required this.labelError,
+    required this.geocoding,
+    required this.addressText,
+    required this.center,
+    required this.saving,
+    required this.onLabel,
+    required this.onSave,
+  });
+
+  final bool showLabelPicker;
+  final String? label;
+  final String? labelError;
+  final bool geocoding;
+  final String? addressText;
+  final LatLng center;
+  final bool saving;
+  final ValueChanged<String> onLabel;
+  final VoidCallback? onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = addressText?.split(', ') ?? const <String>[];
+    final headline = geocoding ? 'Adres aranıyor…' : (parts.isEmpty ? 'Seçilen konum' : parts.first);
+    final detail = geocoding
         ? ' '
         : (parts.length > 1
               ? parts.skip(1).join(', ')
-              : '${_center.latitude.toStringAsFixed(5)}, ${_center.longitude.toStringAsFixed(5)}');
+              : '${center.latitude.toStringAsFixed(5)}, ${center.longitude.toStringAsFixed(5)}');
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + MediaQuery.paddingOf(context).bottom),
@@ -365,7 +410,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!_presetLabel) ...[
+          if (showLabelPicker) ...[
             Row(
               children: [
                 for (final l in [AddressLabels.home, AddressLabels.work]) ...[
@@ -373,20 +418,17 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                   ChoiceChip(
                     label: Text(AddressLabels.name(l)),
                     avatar: Icon(l == AddressLabels.home ? Icons.home_rounded : Icons.work_rounded, size: 18),
-                    selected: _label == l,
-                    onSelected: (_) => setState(() {
-                      _label = l;
-                      _errors = const {};
-                    }),
+                    selected: label == l,
+                    onSelected: (_) => onLabel(l),
                   ),
                 ],
               ],
             ),
-            if (_errors['label'] != null)
+            if (labelError != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  _errors['label']!,
+                  labelError!,
                   style: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
                 ),
               ),
@@ -409,7 +451,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          AppButton(label: 'Kaydet', loading: _saving, onPressed: _loadingAddress ? null : _save),
+          AppButton(label: 'Kaydet', loading: saving, onPressed: onSave),
         ],
       ),
     );

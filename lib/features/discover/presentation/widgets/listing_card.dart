@@ -197,21 +197,33 @@ class ListingPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = _placeholder();
-    if (listing.photos.isEmpty) return placeholder;
-    return CachedNetworkImage(
-      imageUrl: listing.photos.first,
-      fit: BoxFit.cover,
-      placeholder: (_, _) => placeholder,
-      errorWidget: (_, _, _) => placeholder,
+    final fallback = _PhotoPlaceholder(listing: listing, emojiSize: emojiSize);
+    if (listing.photos.isEmpty) return fallback;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, c) => CachedNetworkImage(
+        imageUrl: listing.photos.first,
+        fit: BoxFit.cover,
+        // Gösterim boyutunda decode (tam boyut bitmap belleğe alınmaz).
+        memCacheWidth: c.hasBoundedWidth ? (c.maxWidth * dpr).round() : null,
+        placeholder: (_, _) => const ColoredBox(color: AppColors.skeleton),
+        errorWidget: (_, _, _) => fallback,
+      ),
     );
   }
+}
 
-  Widget _placeholder() {
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder({required this.listing, required this.emojiSize});
+  final Listing listing;
+  final double emojiSize;
+
+  @override
+  Widget build(BuildContext context) {
     final cat = listing.category?.id;
     final key = listing.isSurprise && cat == null ? 'surpriz' : cat;
-    final colors = _gradients[key] ?? _fallback;
-    final emoji = listing.isSurprise && cat == null ? '🎁' : (_emoji[cat] ?? '🍽️');
+    final colors = ListingPhoto._gradients[key] ?? ListingPhoto._fallback;
+    final emoji = listing.isSurprise && cat == null ? '🎁' : (ListingPhoto._emoji[cat] ?? '🍽️');
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(

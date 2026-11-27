@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/models/domain.dart';
@@ -6,9 +7,14 @@ import 'discover_repository.dart';
 
 /// Sözleşme §5 CATALOG (müşteri) uçları.
 class ApiDiscoverRepository implements DiscoverRepository {
-  ApiDiscoverRepository(this._api, {Dio? geocoder}) : _geo = geocoder;
+  ApiDiscoverRepository(this._api, {Dio? geocoder}) : _geoDio = geocoder;
   final ApiClient _api;
-  final Dio? _geo;
+  Dio? _geoDio;
+
+  // Ters coğrafi kodlama önbelleği: ~100 m içinde aynı yer adı (Nominatim'e tekrar gidilmez).
+  LatLng? _placeAt;
+  String? _place;
+  Future<String?>? _placeInFlight;
 
   @override
   Future<List<FoodCategory>> categories() => _api.getList('/categories', FoodCategory.fromJson);
@@ -37,16 +43,31 @@ class ApiDiscoverRepository implements DiscoverRepository {
 
   /// Ters coğrafi kodlama: OSM Nominatim (API anahtarsız). Hata/boşta null — ekran "Konum açık" gösterir.
   @override
-  Future<String?> placeName(double lat, double lng) async {
-    final dio =
-        _geo ??
-        Dio(
-          BaseOptions(
-            connectTimeout: const Duration(seconds: 6),
-            receiveTimeout: const Duration(seconds: 6),
-            headers: const {'User-Agent': 'dev.onurdemir.gunsonu', 'Accept-Language': 'tr'},
-          ),
-        );
+  Future<String?> placeName(double lat, double lng) {
+    final here = LatLng(lat, lng);
+    final at = _placeAt;
+    if (at != null && const Distance().as(LengthUnit.Meter, at, here) < 100) {
+      return _placeInFlight ?? Future.value(_place);
+    }
+    _placeAt = here;
+    _place = null;
+    final f = _reverse(lat, lng).then((name) {
+      _place = name;
+      if (name == null) _placeAt = null; // başarısızsa sonraki seferde yeniden dene
+      return name;
+    });
+    _placeInFlight = f.whenComplete(() => _placeInFlight = null);
+    return _placeInFlight!;
+  }
+
+  Future<String?> _reverse(double lat, double lng) async {
+    final dio = _geoDio ??= Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 6),
+        receiveTimeout: const Duration(seconds: 6),
+        headers: const {'User-Agent': 'dev.onurdemir.gunsonu', 'Accept-Language': 'tr'},
+      ),
+    );
     try {
       final res = await dio.get<Object?>(
         'https://nominatim.openstreetmap.org/reverse',

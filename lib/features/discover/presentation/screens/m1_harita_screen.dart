@@ -30,6 +30,12 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
   bool _moved = false; // kullanıcı haritayı kaydırdı → "Bu bölgede ara"
   String? _selectedBranchId;
 
+  @override
+  void dispose() {
+    _map.dispose();
+    super.dispose();
+  }
+
   void _moveTo(LatLng p, [double? zoom]) {
     if (_mapReady) _map.move(p, zoom ?? _map.camera.zoom);
   }
@@ -40,14 +46,17 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
       context.push(AppRoutes.locationPermission);
       return;
     }
-    ref.read(mapSearchCenterProvider.notifier).set(null);
+    ref.read(mapSearchAreaProvider.notifier).set(null);
     setState(() => _moved = false);
     _moveTo(origin, _zoom);
   }
 
   void _searchHere() {
     if (!_mapReady) return;
-    ref.read(mapSearchCenterProvider.notifier).set(_map.camera.center);
+    // Yalnız görünür alan: merkez + köşeye uzaklık (0,5–10 km).
+    final cam = _map.camera;
+    final km = const Distance().as(LengthUnit.Meter, cam.center, cam.visibleBounds.northWest) / 1000;
+    ref.read(mapSearchAreaProvider.notifier).set(MapSearchArea(cam.center, km.clamp(.5, 10).toDouble()));
     setState(() {
       _moved = false;
       _selectedBranchId = null;
@@ -58,16 +67,17 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
   Widget build(BuildContext context) {
     ref.listen(discoverOriginProvider, (prev, next) {
       final p = next.value;
-      if (p != null && prev?.value != p && ref.read(mapSearchCenterProvider) == null) _moveTo(p, _zoom);
+      if (p != null && prev?.value != p && ref.read(mapSearchAreaProvider) == null) _moveTo(p, _zoom);
     });
 
-    final origin = ref.watch(discoverOriginProvider).value;
-    final filters = ref.watch(discoverFiltersProvider);
+    final origin = ref.watch(discoverOriginProvider.select((a) => a.value));
+    final radiusKm = ref.watch(discoverFiltersProvider.select((f) => f.radiusKm));
     final pinsAsync = ref.watch(mapPinsProvider);
     final pins = pinsAsync.value?.pins ?? const <MapPin>[];
     final selected = pins.where((p) => p.branch.id == _selectedBranchId).firstOrNull;
-    final searchCenter = ref.watch(mapSearchCenterProvider);
-    final circleCenter = searchCenter ?? origin;
+    final area = ref.watch(mapSearchAreaProvider);
+    final circleCenter = area?.center ?? origin;
+    final circleKm = area?.radiusKm ?? radiusKm;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -104,7 +114,7 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
                             circles: [
                               CircleMarker(
                                 point: circleCenter,
-                                radius: filters.radiusKm * 1000,
+                                radius: circleKm * 1000,
                                 useRadiusInMeter: true,
                                 color: AppColors.accent.withValues(alpha: .08),
                                 borderColor: AppColors.primary.withValues(alpha: .45),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -57,7 +58,8 @@ class FilterSheet extends ConsumerStatefulWidget {
 
 class _FilterSheetState extends ConsumerState<FilterSheet> {
   late DiscoverFilters _draft = widget.initial;
-  late DiscoverFilters _countKey = widget.initial; // sayım isteği yalnız sürükleme bitince
+  late DiscoverFilters _countKey = widget.initial; // sayım isteği: 400 ms debounce, sürüklemede yok
+  Timer? _countDebounce;
   final _min = TextEditingController();
   final _max = TextEditingController();
   double? _sliderMin; // sürüklenirken canlı değer
@@ -72,6 +74,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
 
   @override
   void dispose() {
+    _countDebounce?.cancel();
     _min.dispose();
     _max.dispose();
     super.dispose();
@@ -83,9 +86,11 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   }
 
   void _update(DiscoverFilters f, {bool count = true}) {
-    setState(() {
-      _draft = f;
-      if (count) _countKey = f;
+    setState(() => _draft = f);
+    if (!count) return;
+    _countDebounce?.cancel();
+    _countDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) setState(() => _countKey = _draft);
     });
   }
 

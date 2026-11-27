@@ -75,7 +75,7 @@ class BusinessPin extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Transform.scale(
-              scale: selected ? 1.12 : 1,
+              scale: selected ? 1.12 : 1, // seçili değilken birim dönüşüm (ek katman maliyeti yok)
               alignment: Alignment.bottomCenter,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(8, 3, 4, 3),
@@ -203,6 +203,7 @@ class BusinessLogo extends StatelessWidget {
         imageUrl: url,
         width: size,
         height: size,
+        memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
         fit: BoxFit.cover,
         placeholder: (_, _) => fallback,
         errorWidget: (_, _, _) => fallback,

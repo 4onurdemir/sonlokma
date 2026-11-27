@@ -74,16 +74,14 @@ class _Body extends StatelessWidget {
       AnalyticsPeriod.year => now.month,
       AnalyticsPeriod.all => 12,
     };
-    final shown = count < 6 && byMonth.length <= 6 ? 6 : count; // tasarımdaki gibi en az 6 ay göster
-    return [
-      for (var back = shown - 1; back >= 0; back--)
-        () {
-          final d = DateTime(now.year, now.month - back);
-          final key = '${d.year}-${d.month.toString().padLeft(2, '0')}';
-          final v = byMonth[key] ?? 0;
-          return BarDatum(_months[d.month - 1], v, valueLabel: Fmt.money(v).replaceAll(' TL', ''));
-        }(),
-    ];
+    final shown = count < 6 ? 6 : count; // tasarımdaki gibi en az 6 ay göster
+    final bars = <BarDatum>[];
+    for (var back = shown - 1; back >= 0; back--) {
+      final d = DateTime(now.year, now.month - back);
+      final v = byMonth['${d.year}-${d.month.toString().padLeft(2, '0')}'] ?? 0;
+      bars.add(BarDatum(_months[d.month - 1], v, valueLabel: Fmt.money(v).replaceAll(' TL', '')));
+    }
+    return bars;
   }
 
   @override

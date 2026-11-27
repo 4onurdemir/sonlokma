@@ -19,13 +19,14 @@ class M11ProfilScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider);
-    final name = session?.user.name ?? '';
-    final email = session?.user.email ?? '';
-    final addresses = ref.watch(addressesProvider).value;
-    final addressSummary = addresses == null || addresses.isEmpty
-        ? 'Ev, İş'
-        : addresses.map((a) => a.label.label).toSet().join(', ');
+    final name = ref.watch(sessionProvider.select((s) => s?.user.name ?? ''));
+    final email = ref.watch(sessionProvider.select((s) => s?.user.email ?? ''));
+    final addressSummary = ref.watch(
+      addressesProvider.select((v) {
+        final list = v.value;
+        return list == null || list.isEmpty ? 'Ev, İş' : list.map((a) => a.label.label).toSet().join(', ');
+      }),
+    );
 
     return Scaffold(
       body: Column(
@@ -234,7 +235,7 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
     return value.when(
       skipLoadingOnRefresh: true,
       loading: () => const Skeleton(height: 196, radius: AppRadius.lg),
-      error: (e, _) => _frame(
+      error: (e, _) => _SavingsFrame(
         child: Column(
           children: [
             const Text(
@@ -261,7 +262,7 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
       data: (s) {
         final t = _allTime ? s.allTime : s.month;
         if (s.allTime.isEmpty) {
-          return _frame(
+          return _SavingsFrame(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -287,7 +288,7 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
           );
         }
         const hl = TextStyle(fontWeight: FontWeight.w800, color: _highlight);
-        return _frame(
+        return _SavingsFrame(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -333,11 +334,11 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _box(Fmt.money(t.savedAmount), 'tasarruf')),
+                  Expanded(child: _SavingsBox(Fmt.money(t.savedAmount), 'tasarruf')),
                   const SizedBox(width: 8),
-                  Expanded(child: _box(Fmt.kg(t.savedKg), 'yemek')),
+                  Expanded(child: _SavingsBox(Fmt.kg(t.savedKg), 'yemek')),
                   const SizedBox(width: 8),
-                  Expanded(child: _box('${t.containers}', 'plastik kap')),
+                  Expanded(child: _SavingsBox('${t.containers}', 'plastik kap')),
                 ],
               ),
             ],
@@ -347,36 +348,6 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
     );
   }
 
-  Widget _frame({required Widget child}) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: AppColors.secondary, borderRadius: BorderRadius.circular(AppRadius.lg)),
-    child: child,
-  );
-
-  Widget _box(String value, String label) => Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontFamily: AppFonts.display,
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: Colors.white,
-            ),
-          ),
-        ),
-        Text(label, style: const TextStyle(fontSize: 11, color: _white85)),
-      ],
-    ),
-  );
-
   void _showInfo() {
     showAppSheet<void>(
       context,
@@ -385,6 +356,53 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
         'Tasarruf = eski fiyat − ödediğin tutar. Kilo, ürün kategorisine göre tahmini ağırlıktır. Plastik kap, '
         "'kabımı getireceğim' dediğin ve teslim aldığın siparişlerin sayısıdır.",
         style: AppTextStyles.body,
+      ),
+    );
+  }
+}
+
+class _SavingsFrame extends StatelessWidget {
+  const _SavingsFrame({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppColors.secondary, borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: child,
+    );
+  }
+}
+
+class _SavingsBox extends StatelessWidget {
+  const _SavingsBox(this.value, this.label);
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontFamily: AppFonts.display,
+                fontWeight: FontWeight.w800,
+                fontSize: 19,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          Text(label, style: const TextStyle(fontSize: 11, color: _SavingsCardState._white85)),
+        ],
       ),
     );
   }

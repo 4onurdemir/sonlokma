@@ -27,8 +27,10 @@ void main() {
     expect(find.text('Kabını getir indirimi'), findsOneWidget);
     await tester.tap(find.text('Sürpriz paket').last);
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
+    // Sayım 400 ms debounce + sağlayıcı bildirimi.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Uygula (1 ilan)'), findsOneWidget);
     await tester.tap(find.byKey(const Key('filter-apply')));
     await tester.pumpAndSettle();

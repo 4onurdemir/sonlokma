@@ -40,34 +40,11 @@ class _RoutePointOptions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final origin = ref.watch(discoverOriginProvider).value;
-    final place = ref.watch(discoverPlaceNameProvider).value;
-    final addresses = ref.watch(addressesProvider).value ?? const <Address>[];
+    final origin = ref.watch(discoverOriginProvider.select((a) => a.value));
+    final place = ref.watch(discoverPlaceNameProvider.select((a) => a.value));
+    final addresses = ref.watch(addressesProvider.select((a) => a.value)) ?? const <Address>[];
     final home = addressOf(addresses, 'home');
     final work = addressOf(addresses, 'work');
-
-    Widget savedRow(Address? a, String label, IconData icon, RoutePointKind kind) {
-      if (a == null) {
-        return _OptionRow(
-          icon: icon,
-          title: label,
-          subtitle: '$label adresi ekle',
-          trailing: const Icon(Icons.add_rounded, color: AppColors.secondary),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.addressNew);
-          },
-        );
-      }
-      final p = routePointFromAddress(a);
-      return _OptionRow(
-        icon: icon,
-        title: label,
-        subtitle: a.addressText,
-        selected: current?.kind == kind,
-        onTap: () => Navigator.of(context).pop(p),
-      );
-    }
 
     return Column(
       children: [
@@ -80,8 +57,9 @@ class _RoutePointOptions extends ConsumerWidget {
           trailing: origin == null
               ? TextButton(
                   onPressed: () {
+                    final router = GoRouter.of(context);
                     Navigator.of(context).pop();
-                    context.push(AppRoutes.locationPermission);
+                    router.push(AppRoutes.locationPermission);
                   },
                   child: const Text('Konumu aç'),
                 )
@@ -91,8 +69,20 @@ class _RoutePointOptions extends ConsumerWidget {
             context,
           ).pop(RoutePoint(kind: RoutePointKind.current, title: 'Şu anki konumum', subtitle: place, point: origin!)),
         ),
-        savedRow(home, 'Ev', Icons.home_rounded, RoutePointKind.home),
-        savedRow(work, 'İş', Icons.work_outline_rounded, RoutePointKind.work),
+        _SavedAddressRow(
+          address: home,
+          label: 'Ev',
+          icon: Icons.home_rounded,
+          kind: RoutePointKind.home,
+          current: current,
+        ),
+        _SavedAddressRow(
+          address: work,
+          label: 'İş',
+          icon: Icons.work_outline_rounded,
+          kind: RoutePointKind.work,
+          current: current,
+        ),
         _OptionRow(
           icon: Icons.pin_drop_outlined,
           title: 'Haritadan seç',
@@ -112,6 +102,48 @@ class _RoutePointOptions extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Kayıtlı Ev/İş satırı; kayıtlı değilse "… adresi ekle" (→ M11.b).
+class _SavedAddressRow extends StatelessWidget {
+  const _SavedAddressRow({
+    required this.address,
+    required this.label,
+    required this.icon,
+    required this.kind,
+    this.current,
+  });
+
+  final Address? address;
+  final String label;
+  final IconData icon;
+  final RoutePointKind kind;
+  final RoutePoint? current;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = address;
+    if (a == null) {
+      return _OptionRow(
+        icon: icon,
+        title: label,
+        subtitle: '$label adresi ekle',
+        trailing: const Icon(Icons.add_rounded, color: AppColors.secondary),
+        onTap: () {
+          final router = GoRouter.of(context);
+          Navigator.of(context).pop();
+          router.push(AppRoutes.addressNew);
+        },
+      );
+    }
+    return _OptionRow(
+      icon: icon,
+      title: label,
+      subtitle: a.addressText,
+      selected: current?.kind == kind,
+      onTap: () => Navigator.of(context).pop(routePointFromAddress(a)),
     );
   }
 }
