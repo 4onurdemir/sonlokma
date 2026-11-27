@@ -1,36 +1,342 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
+import '../../../../core/models/domain.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../auth/providers/auth_providers.dart';
+import '../../providers/merchant_providers.dart';
+import '../widgets/merchant_order_widgets.dart';
+import '../widgets/merchant_widgets.dart';
 
-/// E3 · Ana sayfa — YER TUTUCU. Şartname: ekran-sartnamesi.md, tasarım: mobil-ekranlar.html #e3.
-class E3AnaSayfaScreen extends StatelessWidget {
+/// E3 · Esnaf ana sayfa: bugünkü kazanç, bekleyen teslimler, bugünkü ilanlar, "+ İlan oluştur".
+class E3AnaSayfaScreen extends ConsumerWidget {
   const E3AnaSayfaScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return PlaceholderScreen(
-      code: 'E3',
-      title: 'Ana sayfa',
-      description: 'Bugünün özeti, bugünkü ilanlar, + İlan oluştur.',
-      showAppBar: true,
-      actions: [
-        AppButton(
-          label: 'İlan oluştur',
-          size: AppButtonSize.small,
-          expand: false,
-          variant: AppButtonVariant.tonal,
-          onPressed: () => context.push(AppRoutes.merchantListingNew),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(merchantSummaryProvider);
+    final sessionName = ref.watch(sessionProvider.select((s) => s?.business?.displayName)) ?? '';
+    final summary = value.value;
+    final name = summary?.business?.displayName ?? sessionName;
+    final branch =
+        summary?.business?.branches.firstOrNull?.name ??
+        summary?.todayListings.map((l) => l.branch?.name).whereType<String>().firstOrNull;
+    final date = DateFormat('d MMMM EEEE', 'tr_TR').format(summary?.date ?? DateTime.now());
+
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'e3-fab',
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.onAccent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        onPressed: () => context.push(AppRoutes.merchantListingNew),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('İlan oluştur', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+      ),
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            refreshMerchantData(ref);
+            await ref.read(merchantSummaryProvider.future);
+          },
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              _Header(name: name, subtitle: [date, ?branch].join(' · '), logoUrl: summary?.business?.logoUrl),
+              AsyncView(
+                value: value,
+                onRetry: () => ref.invalidate(merchantSummaryProvider),
+                loading: const _Loading(),
+                data: (s) => _Body(summary: s),
+              ),
+              const SizedBox(height: 96),
+            ],
+          ),
         ),
-        AppButton(
-          label: 'Tüm ilanlarım',
-          size: AppButtonSize.small,
-          expand: false,
-          variant: AppButtonVariant.tonal,
-          onPressed: () => context.push(AppRoutes.merchantListings),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.name, required this.subtitle, this.logoUrl});
+  final String name;
+  final String subtitle;
+  final String? logoUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final white78 = TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .78));
+    return Container(
+      color: AppColors.primary,
+      padding: EdgeInsets.fromLTRB(18, MediaQuery.paddingOf(context).top + 6, 18, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Merhaba,', style: white78),
+                Text(name, style: AppTextStyles.tabHead, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(subtitle, style: white78),
+              ],
+            ),
+          ),
+          BusinessLogo(name: name, url: logoUrl, border: true),
+        ],
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(AppSpacing.page),
+      child: Column(children: [Skeleton(height: 150, radius: 16), SizedBox(height: 16), SkeletonRows(count: 3)]),
+    );
+  }
+}
+
+class _Body extends ConsumerWidget {
+  const _Body({required this.summary});
+  final MerchantSummary summary;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = summary;
+    final rate = s.gross > 0 ? (s.commission / s.gross * 100).round() : 12;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Kahve zeminden taşan özet kartı.
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.primary, AppColors.primary, AppColors.background, AppColors.background],
+              stops: [0, .35, .35, 1],
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 10, AppSpacing.page, 0),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(color: AppColors.line),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: .35),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                  spreadRadius: -10,
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('BUGÜNKÜ KAZANÇ (NET)', style: AppTextStyles.overline),
+                Text(Fmt.money(s.net), style: AppTextStyles.priceNew.copyWith(fontSize: 30)),
+                Text(
+                  'Brüt ${Fmt.money(s.gross)} · Komisyon (%$rate) ${Fmt.money(s.commission)}',
+                  style: AppTextStyles.tiny,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatTile(
+                        value: '${s.pendingCount}',
+                        label: 'Bekleyen teslim',
+                        bg: AppColors.warnSoft,
+                        fg: AppColors.warnInk,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _StatTile(
+                        value: '${s.soldCount} / ${s.totalCount}',
+                        label: 'Satılan',
+                        bg: AppColors.muteSoft,
+                        fg: AppColors.primary,
+                        labelColor: AppColors.mute,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 16, AppSpacing.page, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeader(
+                'Bekleyen teslimler',
+                action: 'Tümü (${s.pendingCount})',
+                onAction: () => context.go(AppRoutes.merchantOrders),
+              ),
+              const SizedBox(height: 8),
+              if (s.pendingOrders.isEmpty)
+                const AppCard(
+                  padding: EdgeInsets.all(16),
+                  child: Text('Bekleyen teslim yok.', style: AppTextStyles.bodyMute, textAlign: TextAlign.center),
+                )
+              else
+                ListBox(children: [for (final o in s.pendingOrders) MerchantOrderRow(order: o, compact: true)]),
+              const SizedBox(height: 16),
+              SectionHeader(
+                'Bugünkü ilanlar',
+                action: 'Tüm ilanlarım',
+                onAction: () => context.push(AppRoutes.merchantListings),
+              ),
+              const SizedBox(height: 8),
+              if (s.todayListings.isEmpty)
+                AppCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Bugün henüz ilan açmadın. Gün sonunda kalan ürünlerini ekle.',
+                        style: AppTextStyles.bodyMute,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        label: 'İlan oluştur',
+                        icon: Icons.add_rounded,
+                        size: AppButtonSize.medium,
+                        expand: false,
+                        onPressed: () => context.push(AppRoutes.merchantListingNew),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                SizedBox(
+                  height: 140,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: s.todayListings.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    itemBuilder: (_, i) => _TodayListingCard(listing: s.todayListings[i]),
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.value, required this.label, required this.bg, required this.fg, this.labelColor});
+  final String value;
+  final String label;
+  final Color bg;
+  final Color fg;
+  final Color? labelColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: AppTextStyles.priceNew.copyWith(fontSize: 20, color: fg)),
+          Text(
+            label,
+            style: AppTextStyles.tiny.copyWith(fontWeight: FontWeight.w700, color: labelColor ?? fg),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TodayListingCard extends StatelessWidget {
+  const _TodayListingCard({required this.listing});
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = listing;
+    final total = l.stock + l.soldCount;
+    return SizedBox(
+      width: 150,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        onTap: () => context.push(AppRoutes.merchantListingEdit(l.id)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListingThumb(
+              listing: l,
+              height: 64,
+              radius: 0,
+              iconSize: 30,
+              overlay: Positioned(
+                left: 8,
+                top: 8,
+                right: 8,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: FittedBox(child: ListingStatusBadge(l.status)),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700),
+                  ),
+                  Text.rich(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: Fmt.money(l.price),
+                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(
+                          text: ' · ${l.soldCount}/$total satıldı',
+                          style: const TextStyle(color: AppColors.mute),
+                        ),
+                      ],
+                    ),
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
