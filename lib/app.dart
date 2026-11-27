@@ -6,6 +6,7 @@ import 'core/config/app_info.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_snackbar.dart';
+import 'features/update/update_dialog.dart';
 
 class GunSonuApp extends ConsumerWidget {
   const GunSonuApp({super.key});
@@ -32,7 +33,7 @@ class GunSonuApp extends ConsumerWidget {
         final mq = MediaQuery.of(context);
         return MediaQuery(
           data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)),
-          child: child!,
+          child: UpdateGate(child: child!),
         );
       },
     );
