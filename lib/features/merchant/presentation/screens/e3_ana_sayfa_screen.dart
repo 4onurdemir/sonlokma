@@ -115,6 +115,13 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = summary;
+    // Özetteki "Satılan" bekleyen siparişleri de sayar (committed); kartlar da aynı sayıyı göstersin.
+    // Summary'deki düz Listing'de bu alan yok → ilanlarım (MerchantListing.committed_quantity) ile eşle.
+    final sold = ref.watch(
+      merchantListingsProvider('active').select(
+        (v) => {for (final m in v.value?.items ?? const <MerchantListing>[]) m.id: (m.committedQuantity, m.totalStock)},
+      ),
+    );
     final rate = s.gross > 0 ? (s.commission / s.gross * 100).round() : 12;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,7 +241,8 @@ class _Body extends ConsumerWidget {
                     scrollDirection: Axis.horizontal,
                     itemCount: s.todayListings.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (_, i) => _TodayListingCard(listing: s.todayListings[i]),
+                    itemBuilder: (_, i) =>
+                        _TodayListingCard(listing: s.todayListings[i], sold: sold[s.todayListings[i].id]),
                   ),
                 ),
             ],
@@ -273,13 +281,16 @@ class _StatTile extends StatelessWidget {
 }
 
 class _TodayListingCard extends StatelessWidget {
-  const _TodayListingCard({required this.listing});
+  const _TodayListingCard({required this.listing, this.sold});
   final Listing listing;
+
+  /// (satılan = ödenmiş + teslim edilmiş, toplam stok)
+  final (int, int)? sold;
 
   @override
   Widget build(BuildContext context) {
     final l = listing;
-    final total = l.stock + l.soldCount;
+    final (soldCount, total) = sold ?? (l.soldCount, l.stock + l.soldCount);
     return SizedBox(
       width: 150,
       child: AppCard(
@@ -324,7 +335,7 @@ class _TodayListingCard extends StatelessWidget {
                           style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
                         ),
                         TextSpan(
-                          text: ' · ${l.soldCount}/$total satıldı',
+                          text: ' · $soldCount/$total satıldı',
                           style: const TextStyle(color: AppColors.mute),
                         ),
                       ],

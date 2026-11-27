@@ -194,8 +194,25 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
         body: const SkeletonList(count: 3, itemHeight: 90),
       ),
       data: (l) => switch (_step) {
-        _Step.summary => _summary(l),
-        _Step.card => _card(l),
+        _Step.summary => _SummaryView(
+          listing: l,
+          draft: _draft,
+          total: _total(l),
+          onPay: () => setState(() => _step = _Step.card),
+        ),
+        _Step.card => _CardFormView(
+          total: _total(l),
+          holder: _holder,
+          number: _number,
+          expiry: _expiry,
+          cvc: _cvc,
+          holderErr: _holderErr,
+          numberErr: _numberErr,
+          expiryErr: _expiryErr,
+          cvcErr: _cvcErr,
+          onClose: _confirmLeaveCard,
+          onPay: () => _pay(l),
+        ),
         _Step.verifying => _VerifyingView(
           summary: [Fmt.money(_total(l)), ?l.business?.displayName].join(' · '),
           slow: _slow,
@@ -211,12 +228,21 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
       },
     );
   }
+}
 
-  // ---------------- M6 Sipariş özeti ----------------
-  Widget _summary(Listing l) {
-    final total = _total(l);
+/// M6 Sipariş özeti.
+class _SummaryView extends StatelessWidget {
+  const _SummaryView({required this.listing, required this.draft, required this.total, required this.onPay});
+  final Listing listing;
+  final CheckoutDraft draft;
+  final double total;
+  final VoidCallback onPay;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = listing;
     final deadline = l.pickupStart.subtract(const Duration(hours: 1));
-    final container = _draft.bringsContainer && l.hasContainerDiscount;
+    final container = draft.bringsContainer && l.hasContainerDiscount;
     final business = l.business?.displayName;
     final branch = l.branch?.name;
     return Scaffold(
@@ -263,7 +289,7 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Column(
               children: [
-                KvRow('Ürün (${_draft.quantity} adet)', Fmt.money(l.price * _draft.quantity)),
+                KvRow('Ürün (${draft.quantity} adet)', Fmt.money(l.price * draft.quantity)),
                 KvRow(
                   'Kabını getir indirimi',
                   container ? '−${Fmt.money(l.containerDiscount!)}' : '—',
@@ -352,23 +378,50 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
           key: const Key('m6-pay'),
           label: '${Fmt.money(total)} Öde',
           icon: Icons.lock_rounded,
-          onPressed: () => setState(() => _step = _Step.card),
+          onPressed: onPay,
         ),
       ),
     );
   }
+}
 
-  // ---------------- M6.a Kart formu ----------------
-  Widget _card(Listing l) {
-    final total = _total(l);
+/// M6.a Kart formu (taklit).
+class _CardFormView extends StatelessWidget {
+  const _CardFormView({
+    required this.total,
+    required this.holder,
+    required this.number,
+    required this.expiry,
+    required this.cvc,
+    required this.holderErr,
+    required this.numberErr,
+    required this.expiryErr,
+    required this.cvcErr,
+    required this.onClose,
+    required this.onPay,
+  });
+  final double total;
+  final TextEditingController holder;
+  final TextEditingController number;
+  final TextEditingController expiry;
+  final TextEditingController cvc;
+  final String? holderErr;
+  final String? numberErr;
+  final String? expiryErr;
+  final String? cvcErr;
+  final VoidCallback onClose;
+  final VoidCallback onPay;
+
+  @override
+  Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmLeaveCard();
+        if (!didPop) onClose();
       },
       child: Scaffold(
         appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: 'Kapat', onPressed: _confirmLeaveCard),
+          leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: 'Kapat', onPressed: onClose),
           title: const Text('Güvenli ödeme'),
           actions: const [
             Padding(
@@ -387,28 +440,28 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
               text: '4111 1111 1111 1111 · SKT ileri bir tarih · CVC herhangi 3 hane. Red kartı: 4000 0000 0000 0002',
             ),
             const SizedBox(height: 16),
-            _CardPreview(holder: _holder.text, number: _number.text, expiry: _expiry.text),
+            _CardPreview(holder: holder.text, number: number.text, expiry: expiry.text),
             const SizedBox(height: 16),
             AppTextField(
               key: const Key('card-holder'),
               label: 'Kart üzerindeki ad',
-              controller: _holder,
+              controller: holder,
               hint: 'Ad Soyad',
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
-              errorText: _holderErr,
+              errorText: holderErr,
             ),
             const SizedBox(height: 16),
             AppTextField(
               key: const Key('card-number'),
               label: 'Kart numarası',
-              controller: _number,
+              controller: number,
               hint: '0000 0000 0000 0000',
               prefixIcon: Icons.credit_card_rounded,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.next,
               inputFormatters: [CardNumberFormatter()],
-              errorText: _numberErr,
+              errorText: numberErr,
             ),
             const SizedBox(height: 16),
             Row(
@@ -418,12 +471,12 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
                   child: AppTextField(
                     key: const Key('card-expiry'),
                     label: 'Son kullanma (AA/YY)',
-                    controller: _expiry,
+                    controller: expiry,
                     hint: 'AA/YY',
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.next,
                     inputFormatters: [CardExpiryFormatter()],
-                    errorText: _expiryErr,
+                    errorText: expiryErr,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -431,13 +484,13 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
                   child: AppTextField(
                     key: const Key('card-cvc'),
                     label: 'CVC',
-                    controller: _cvc,
+                    controller: cvc,
                     hint: '•••',
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.done,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                    errorText: _cvcErr,
-                    onSubmitted: (_) => _pay(l),
+                    errorText: cvcErr,
+                    onSubmitted: (_) => onPay(),
                   ),
                 ),
               ],
@@ -455,7 +508,7 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
             key: const Key('m6a-pay'),
             label: '${Fmt.money(total)} Öde',
             icon: Icons.lock_rounded,
-            onPressed: () => _pay(l),
+            onPressed: onPay,
           ),
         ),
       ),

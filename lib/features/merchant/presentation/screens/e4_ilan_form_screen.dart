@@ -467,7 +467,17 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
             const SizedBox(height: 16),
             const Text('Temel bilgiler', style: AppTextStyles.overline),
             const SizedBox(height: 10),
-            _photos(),
+            _PhotoStrip(
+              key: _photoKey,
+              remote: _remotePhotos,
+              local: _localPhotos,
+              error: _errors['photos'],
+              onAdd: _addPhoto,
+              onRemoveLocal: (i) => setState(() {
+                _localPhotos = [..._localPhotos]..removeAt(i);
+                _dirty = true;
+              }),
+            ),
             const SizedBox(height: 16),
             Container(
               key: _titleKey,
@@ -503,9 +513,67 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            _pickup(untilStart),
+            _PickupField(
+              key: _pickupKey,
+              start: _start,
+              end: _end,
+              dayOffset: _dayOffset,
+              locked: _pickupLocked,
+              error: _errors['pickup_end'] ?? _errors['pickup_start'],
+              hint: _pickupLocked
+                  ? 'Bekleyen siparişi olan ilanın teslim aralığı değiştirilemez.'
+                  : 'En fazla 3 saat. Müşteri ${locativeTimeShort(_source?.pricing?.cancelDeadline?.toLocal() ?? _start.subtract(const Duration(hours: 1)))} kadar iptal edebilir.',
+              showShortWarning: !_pickupLocked && untilStart.inMinutes < 60 && _end.isAfter(DateTime.now()),
+              onDay: _setDay,
+              onPickTime: (start) => _pickTime(start: start),
+            ),
             const SizedBox(height: 16),
-            _more(oldPrice: oldPrice, price: price),
+            _MoreInfo(
+              key: _moreKey,
+              expanded: _expanded,
+              onToggle: () => setState(() => _expanded = !_expanded),
+              errors: _errors,
+              oldPrice: _oldPrice,
+              onOldPriceChanged: () => setState(() => _dirty = true),
+              discount: (oldPrice != null && price != null && oldPrice > price && _errors['old_price'] == null)
+                  ? (100 - price / oldPrice * 100).round()
+                  : null,
+              stock: _stock,
+              minStock: _committed > 1 ? _committed : 1,
+              onStock: (v) => setState(() {
+                _stock = v;
+                _dirty = true;
+                _errors = Map.of(_errors)..remove('stock');
+              }),
+              category: _category,
+              onCategory: (id) => setState(() {
+                _category = _category == id ? null : id;
+                _dirty = true;
+              }),
+              allergens: _allergens,
+              onAllergen: (v) => setState(() {
+                _allergens.contains(v) ? _allergens.remove(v) : _allergens.add(v);
+                _dirty = true;
+              }),
+              otherOn: _otherOn,
+              onOtherToggle: () => setState(() => _otherOn = !_otherOn),
+              otherAllergen: _otherAllergen,
+              expires: _expires,
+              onPickExpiry: _pickExpiry,
+              containerOn: _containerOn,
+              onContainerToggle: (v) => setState(() {
+                _containerOn = v;
+                _dirty = true;
+              }),
+              container: _container,
+              stt: _stt,
+              onStt: (v) => setState(() {
+                _stt = v;
+                _dirty = true;
+              }),
+              description: _desc,
+              onChanged: _touch,
+            ),
             if (_isEdit &&
                 _source != null &&
                 !const {'removed', 'expired'}.contains(_source!.listing.status.value)) ...[
@@ -524,14 +592,29 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
       ),
     );
   }
+}
 
-  Widget _photos() {
-    final all = [..._remotePhotos, ..._localPhotos];
-    final err = _errors['photos'];
+class _PhotoStrip extends StatelessWidget {
+  const _PhotoStrip({
+    super.key,
+    required this.remote,
+    required this.local,
+    required this.error,
+    required this.onAdd,
+    required this.onRemoveLocal,
+  });
+  final List<String> remote;
+  final List<String> local;
+  final String? error;
+  final VoidCallback onAdd;
+  final ValueChanged<int> onRemoveLocal;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...remote, ...local];
     return FieldBlock(
-      key: _photoKey,
       label: 'Fotoğraf',
-      error: err,
+      error: error,
       child: SizedBox(
         height: 84,
         child: ListView(
@@ -546,33 +629,13 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                 iconSize: 36,
                 overlay: Stack(
                   children: [
-                    if (i == 0)
-                      Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: Container(
-                          height: 18,
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(AppRadius.badge),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'Kapak',
-                            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ),
-                    if (i >= _remotePhotos.length)
+                    if (i == 0) const Positioned(left: 6, bottom: 6, child: _CoverTag()),
+                    if (i >= remote.length)
                       Positioned(
                         right: 2,
                         top: 2,
                         child: GestureDetector(
-                          onTap: () => setState(() {
-                            _localPhotos = [..._localPhotos]..removeAt(i - _remotePhotos.length);
-                            _dirty = true;
-                          }),
+                          onTap: () => onRemoveLocal(i - remote.length),
                           child: Container(
                             width: 24,
                             height: 24,
@@ -591,37 +654,74 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                 key: const ValueKey('add-photo'),
                 width: 84,
                 label: '${all.length}/5',
-                error: err != null,
-                onTap: _addPhoto,
+                error: error != null,
+                onTap: onAdd,
               ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _pickup(Duration untilStart) {
-    final err = _errors['pickup_end'] ?? _errors['pickup_start'];
-    final deadline = _source?.pricing?.cancelDeadline?.toLocal() ?? _start.subtract(const Duration(hours: 1));
-    final hint = _pickupLocked
-        ? 'Bekleyen siparişi olan ilanın teslim aralığı değiştirilemez.'
-        : 'En fazla 3 saat. Müşteri ${locativeTimeShort(deadline)} kadar iptal edebilir.';
+class _CoverTag extends StatelessWidget {
+  const _CoverTag();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.badge)),
+      alignment: Alignment.center,
+      child: const Text(
+        'Kapak',
+        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
+
+class _PickupField extends StatelessWidget {
+  const _PickupField({
+    super.key,
+    required this.start,
+    required this.end,
+    required this.dayOffset,
+    required this.locked,
+    required this.error,
+    required this.hint,
+    required this.showShortWarning,
+    required this.onDay,
+    required this.onPickTime,
+  });
+  final DateTime start;
+  final DateTime end;
+  final int dayOffset;
+  final bool locked;
+  final String? error;
+  final String hint;
+  final bool showShortWarning;
+  final ValueChanged<int> onDay;
+  final ValueChanged<bool> onPickTime; // true → başlangıç
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      key: _pickupKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FieldBlock(
           label: 'Teslim aralığı',
-          error: err,
-          hint: err == null ? hint : null,
+          error: error,
+          hint: error == null ? hint : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  AppChip(label: 'Bugün', selected: _dayOffset == 0, onTap: _pickupLocked ? null : () => _setDay(0)),
+                  AppChip(label: 'Bugün', selected: dayOffset == 0, onTap: locked ? null : () => onDay(0)),
                   const SizedBox(width: 8),
-                  AppChip(label: 'Yarın', selected: _dayOffset == 1, onTap: _pickupLocked ? null : () => _setDay(1)),
+                  AppChip(label: 'Yarın', selected: dayOffset == 1, onTap: locked ? null : () => onDay(1)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -630,9 +730,9 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                   Expanded(
                     child: _TimeBox(
                       key: const ValueKey('pickup-start'),
-                      time: _start,
-                      error: err != null,
-                      onTap: _pickupLocked ? null : () => _pickTime(start: true),
+                      time: start,
+                      error: error != null,
+                      onTap: locked ? null : () => onPickTime(true),
                     ),
                   ),
                   const Padding(
@@ -642,9 +742,9 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                   Expanded(
                     child: _TimeBox(
                       key: const ValueKey('pickup-end'),
-                      time: _end,
-                      error: err != null,
-                      onTap: _pickupLocked ? null : () => _pickTime(start: false),
+                      time: end,
+                      error: error != null,
+                      onTap: locked ? null : () => onPickTime(false),
                     ),
                   ),
                 ],
@@ -652,7 +752,7 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
             ],
           ),
         ),
-        if (!_pickupLocked && untilStart.inMinutes < 60 && _end.isAfter(DateTime.now())) ...[
+        if (showShortWarning) ...[
           const SizedBox(height: 10),
           const NoteBox(
             variant: NoteVariant.warn,
@@ -662,29 +762,34 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
       ],
     );
   }
+}
 
-  Widget _more({double? oldPrice, double? price}) {
-    final discount = (oldPrice != null && price != null && oldPrice > price && _errors['old_price'] == null)
-        ? (100 - price / oldPrice * 100).round()
-        : null;
-    final header = InkWell(
-      onTap: () => setState(() => _expanded = !_expanded),
+class _MoreHeader extends StatelessWidget {
+  const _MoreHeader({required this.expanded, required this.onToggle});
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = AppTextStyles.body.copyWith(fontWeight: FontWeight.w700);
+    return InkWell(
+      onTap: onToggle,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
             Icon(
-              _expanded ? Icons.remove_circle_outline_rounded : Icons.add_circle_outline_rounded,
+              expanded ? Icons.remove_circle_outline_rounded : Icons.add_circle_outline_rounded,
               color: AppColors.primary,
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _expanded
-                  ? Text('Daha fazla bilgi', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700))
+              child: expanded
+                  ? Text('Daha fazla bilgi', style: title)
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Daha fazla bilgi ekle', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                        Text('Daha fazla bilgi ekle', style: title),
                         Text(
                           'Eski fiyat, stok, kategori, alerjen, son tüketim, kap',
                           style: AppTextStyles.tiny.copyWith(fontWeight: FontWeight.w600),
@@ -692,20 +797,81 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                       ],
                     ),
             ),
-            Icon(_expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.mute),
+            Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.mute),
           ],
         ),
       ),
     );
+  }
+}
 
+/// "Daha fazla bilgi" akordeonu: eski fiyat, stok, kategori, alerjen, STT, kap indirimi, açıklama.
+class _MoreInfo extends StatelessWidget {
+  const _MoreInfo({
+    super.key,
+    required this.expanded,
+    required this.onToggle,
+    required this.errors,
+    required this.oldPrice,
+    required this.discount,
+    required this.stock,
+    required this.minStock,
+    required this.onStock,
+    required this.category,
+    required this.onCategory,
+    required this.allergens,
+    required this.onAllergen,
+    required this.otherOn,
+    required this.onOtherToggle,
+    required this.otherAllergen,
+    required this.expires,
+    required this.onPickExpiry,
+    required this.containerOn,
+    required this.onContainerToggle,
+    required this.container,
+    required this.stt,
+    required this.onStt,
+    required this.description,
+    required this.onChanged,
+    required this.onOldPriceChanged,
+  });
+
+  final bool expanded;
+  final VoidCallback onToggle;
+  final Map<String, String> errors;
+  final TextEditingController oldPrice;
+  final int? discount;
+  final int stock;
+  final int minStock;
+  final ValueChanged<int> onStock;
+  final String? category;
+  final ValueChanged<String> onCategory;
+  final Set<String> allergens;
+  final ValueChanged<String> onAllergen;
+  final bool otherOn;
+  final VoidCallback onOtherToggle;
+  final TextEditingController otherAllergen;
+  final DateTime? expires;
+  final VoidCallback onPickExpiry;
+  final bool containerOn;
+  final ValueChanged<bool> onContainerToggle;
+  final TextEditingController container;
+  final bool stt;
+  final ValueChanged<bool> onStt;
+  final TextEditingController description;
+  final VoidCallback onChanged;
+  final VoidCallback onOldPriceChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final moneyFormatter = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
     return AppCard(
-      key: _moreKey,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          header,
-          if (_expanded)
+          _MoreHeader(expanded: expanded, onToggle: onToggle),
+          if (expanded)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
               child: Column(
@@ -717,12 +883,12 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                       Expanded(
                         child: AppTextField(
                           label: 'Eski fiyat',
-                          controller: _oldPrice,
+                          controller: oldPrice,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                          inputFormatters: moneyFormatter,
                           suffix: const _Suffix('TL'),
-                          errorText: _errors['old_price'],
-                          onChanged: (_) => setState(() => _dirty = true),
+                          errorText: errors['old_price'],
+                          onChanged: (_) => onOldPriceChanged(),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -731,22 +897,14 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                         children: [
                           const Text('Stok', style: AppTextStyles.label),
                           const SizedBox(height: 6),
-                          _Stepper(
-                            value: _stock,
-                            min: _committed > 1 ? _committed : 1,
-                            onChanged: (v) => setState(() {
-                              _stock = v;
-                              _dirty = true;
-                              _errors = Map.of(_errors)..remove('stock');
-                            }),
-                          ),
+                          _Stepper(value: stock, min: minStock, onChanged: onStock),
                         ],
                       ),
                     ],
                   ),
-                  if (_errors['stock'] != null) ...[
+                  if (errors['stock'] != null) ...[
                     const SizedBox(height: 6),
-                    HintLine(_errors['stock']!, icon: Icons.error_rounded, error: true),
+                    HintLine(errors['stock']!, icon: Icons.error_rounded, error: true),
                   ],
                   if (discount != null) ...[
                     const SizedBox(height: 6),
@@ -767,12 +925,9 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                         for (final c in MockData.categories)
                           AppChip(
                             label: c.name.replaceAll(' / ', '/'),
-                            selected: _category == c.id,
-                            icon: _category == c.id ? Icons.check_rounded : null,
-                            onTap: () => setState(() {
-                              _category = _category == c.id ? null : c.id;
-                              _dirty = true;
-                            }),
+                            selected: category == c.id,
+                            icon: category == c.id ? Icons.check_rounded : null,
+                            onTap: () => onCategory(c.id),
                           ),
                       ],
                     ),
@@ -793,26 +948,19 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                             for (final a in kAllergens)
                               AppChip(
                                 label: a.label,
-                                selected: _allergens.contains(a.value),
-                                onTap: () => setState(() {
-                                  _allergens.contains(a.value) ? _allergens.remove(a.value) : _allergens.add(a.value);
-                                  _dirty = true;
-                                }),
+                                selected: allergens.contains(a.value),
+                                onTap: () => onAllergen(a.value),
                               ),
-                            AppChip(
-                              label: '+ Diğer',
-                              selected: _otherOn,
-                              onTap: () => setState(() => _otherOn = !_otherOn),
-                            ),
+                            AppChip(label: '+ Diğer', selected: otherOn, onTap: onOtherToggle),
                           ],
                         ),
-                        if (_otherOn) ...[
+                        if (otherOn) ...[
                           const SizedBox(height: 8),
                           AppTextField(
-                            controller: _otherAllergen,
+                            controller: otherAllergen,
                             hint: 'Diğer alerjen',
                             inputFormatters: [LengthLimitingTextInputFormatter(200)],
-                            onChanged: (_) => _touch(),
+                            onChanged: (_) => onChanged(),
                           ),
                         ],
                       ],
@@ -821,12 +969,12 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                   const SizedBox(height: 16),
                   FieldBlock(
                     label: 'Son tüketim tarihi',
-                    error: _errors['expires_on'],
+                    error: errors['expires_on'],
                     child: _InputBox(
                       icon: Icons.event_outlined,
-                      text: _expires == null ? 'Tarih seç' : DateFormat('dd.MM.yyyy').format(_expires!),
-                      placeholder: _expires == null,
-                      onTap: _pickExpiry,
+                      text: expires == null ? 'Tarih seç' : DateFormat('dd.MM.yyyy').format(expires!),
+                      placeholder: expires == null,
+                      onTap: onPickExpiry,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -844,53 +992,44 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
                           ],
                         ),
                       ),
-                      if (_containerOn)
+                      if (containerOn)
                         SizedBox(
                           width: 92,
                           child: AppTextField(
-                            controller: _container,
+                            controller: container,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                            inputFormatters: moneyFormatter,
                             suffix: const _Suffix('TL'),
-                            onChanged: (_) => _touch(),
+                            onChanged: (_) => onChanged(),
                           ),
                         ),
                       const SizedBox(width: 8),
-                      Switch(
-                        value: _containerOn,
-                        onChanged: (v) => setState(() {
-                          _containerOn = v;
-                          _dirty = true;
-                        }),
-                      ),
+                      Switch(value: containerOn, onChanged: onContainerToggle),
                     ],
                   ),
-                  if (_errors['container_discount'] != null) ...[
+                  if (errors['container_discount'] != null) ...[
                     const SizedBox(height: 6),
-                    HintLine(_errors['container_discount']!, icon: Icons.error_rounded, error: true),
+                    HintLine(errors['container_discount']!, icon: Icons.error_rounded, error: true),
                   ],
                   const SizedBox(height: 12),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
-                    value: _stt,
-                    onChanged: (v) => setState(() {
-                      _stt = v ?? false;
-                      _dirty = true;
-                    }),
+                    value: stt,
+                    onChanged: (v) => onStt(v ?? false),
                     title: const Text('Son tüketim tarihi geçmiş ürün koymadım.', style: AppTextStyles.small),
                   ),
-                  if (_errors['stt_confirmed'] != null)
-                    HintLine(_errors['stt_confirmed']!, icon: Icons.error_rounded, error: true),
+                  if (errors['stt_confirmed'] != null)
+                    HintLine(errors['stt_confirmed']!, icon: Icons.error_rounded, error: true),
                   const SizedBox(height: 8),
                   AppTextField(
                     label: 'Açıklama',
-                    controller: _desc,
+                    controller: description,
                     maxLines: 4,
                     hint: 'Ör. Bugün üretildi, 8 dilim.',
-                    errorText: _errors['description'],
+                    errorText: errors['description'],
                     inputFormatters: [LengthLimitingTextInputFormatter(500)],
-                    onChanged: (_) => _touch(),
+                    onChanged: (_) => onChanged(),
                   ),
                 ],
               ),

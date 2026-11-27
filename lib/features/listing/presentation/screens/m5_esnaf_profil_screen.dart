@@ -403,61 +403,74 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tab(int i, String label, [int? count]) {
-      final on = i == index;
-      return Expanded(
-        child: InkWell(
-          onTap: () => onTap(i),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(2, 13, 2, 11),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: on ? AppColors.primary : Colors.transparent, width: 3)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: on ? AppColors.primary : AppColors.mute,
-                    ),
-                  ),
-                ),
-                if (count != null) ...[
-                  const SizedBox(width: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: on ? AppColors.primary : AppColors.muteSoft,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '$count',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        height: 17 / 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: on ? Colors.white : AppColors.mute,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     return Container(
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.line)),
       ),
-      child: Row(children: [tab(0, 'Aktif ilanlar', activeCount), tab(1, 'Geçmişte sattıkları')]),
+      child: Row(
+        children: [
+          _TabItem(label: 'Aktif ilanlar', count: activeCount, on: index == 0, onTap: () => onTap(0)),
+          _TabItem(label: 'Geçmişte sattıkları', on: index == 1, onTap: () => onTap(1)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabItem extends StatelessWidget {
+  const _TabItem({required this.label, this.count, required this.on, required this.onTap});
+  final String label;
+  final int? count;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(2, 13, 2, 11),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: on ? AppColors.primary : Colors.transparent, width: 3)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: on ? AppColors.primary : AppColors.mute,
+                  ),
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: 5),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: on ? AppColors.primary : AppColors.muteSoft,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      height: 17 / 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: on ? Colors.white : AppColors.mute,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -645,18 +658,6 @@ class ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = review;
-    Widget score(String label, int? v) => Text.rich(
-      TextSpan(
-        text: '$label ',
-        children: [
-          TextSpan(
-            text: '★ ${v ?? '—'}',
-            style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
-          ),
-        ],
-      ),
-      style: AppTextStyles.tiny.copyWith(fontWeight: FontWeight.w700),
-    );
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -685,7 +686,10 @@ class ReviewCard extends StatelessWidget {
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [score('Yemek', r.foodScore), score('Esnaf', r.businessScore)],
+                children: [
+                  _ScoreText(label: 'Yemek', score: r.foodScore),
+                  _ScoreText(label: 'Esnaf', score: r.businessScore),
+                ],
               ),
             ],
           ),
@@ -697,4 +701,24 @@ class ReviewCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ScoreText extends StatelessWidget {
+  const _ScoreText({required this.label, required this.score});
+  final String label;
+  final int? score;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      text: '$label ',
+      children: [
+        TextSpan(
+          text: '★ ${score ?? '—'}',
+          style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
+        ),
+      ],
+    ),
+    style: AppTextStyles.tiny.copyWith(fontWeight: FontWeight.w700),
+  );
 }

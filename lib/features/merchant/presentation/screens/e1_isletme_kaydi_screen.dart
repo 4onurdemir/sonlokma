@@ -377,7 +377,10 @@ class _BusinessStep extends ConsumerWidget {
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      BusinessLogo(name: display.text.isEmpty ? 'Logo' : display.text, url: logo, size: 84),
+                      ListenableBuilder(
+                        listenable: display,
+                        builder: (_, _) => BusinessLogo(name: display.text, url: logo, size: 84),
+                      ),
                       Positioned(
                         right: -2,
                         bottom: -2,

@@ -249,33 +249,52 @@ class _M7aSiparisDetayScreenState extends ConsumerState<M7aSiparisDetayScreen> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, 24),
-            children: o.isPaid ? _active(o) : _past(o),
+            children: [
+              if (o.isPaid)
+                _ActiveBody(
+                  order: o,
+                  locating: _locating,
+                  cancelling: _cancelling,
+                  onCheckIn: () => _checkIn(o),
+                  onCancel: () => _cancel(o),
+                )
+              else
+                _PastBody(order: o),
+            ],
           ),
         ),
       ),
     );
   }
+}
 
-  List<Widget> _active(CustomerOrder o) {
-    final now = DateTime.now();
-    final open = o.qrVisible && o.qrToken != null;
-    final inWindow = o.inWindow(now);
-    return [
-      _DeliveryCard(order: o, open: open, now: now),
-      const SizedBox(height: 12),
-      if (o.checkedIn)
-        NoteBox(
-          variant: NoteVariant.ok,
-          icon: Icons.where_to_vote_rounded,
-          title: 'Dükkânda olduğunu bildirdin · ${Fmt.time(o.order.checkedInAt!)}',
-          text: 'Esnaf teslimi onaylamazsa burada olduğunu bu kayıtla kanıtlarsın.',
-        )
-      else ...[
+/// Dükkândayım butonu (M7.b) ya da check-in kaydı.
+class _CheckInSection extends StatelessWidget {
+  const _CheckInSection({required this.order, required this.locating, required this.onCheckIn});
+  final CustomerOrder order;
+  final bool locating;
+  final VoidCallback onCheckIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = order;
+    final inWindow = o.inWindow(DateTime.now());
+    if (o.checkedIn) {
+      return NoteBox(
+        variant: NoteVariant.ok,
+        icon: Icons.where_to_vote_rounded,
+        title: 'Dükkânda olduğunu bildirdin · ${Fmt.time(o.order.checkedInAt!)}',
+        text: 'Esnaf teslimi onaylamazsa burada olduğunu bu kayıtla kanıtlarsın.',
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         AppButton(
           key: const Key('m7a-checkin'),
-          label: _locating ? 'Konumun alınıyor…' : 'Dükkândayım',
+          label: locating ? 'Konumun alınıyor…' : 'Dükkândayım',
           icon: Icons.storefront_rounded,
-          onPressed: (o.canCheckIn || (inWindow && o.qrVisible)) && !_locating ? () => _checkIn(o) : null,
+          onPressed: (o.canCheckIn || (inWindow && o.qrVisible)) && !locating ? onCheckIn : null,
         ),
         const SizedBox(height: 6),
         if (o.canCheckIn || (inWindow && o.qrVisible))
@@ -286,9 +305,7 @@ class _M7aSiparisDetayScreenState extends ConsumerState<M7aSiparisDetayScreen> {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  _locating
-                      ? 'Konumun alınıyor…'
-                      : 'Esnaf teslimi onaylamazsa, burada olduğunu bu kayıtla kanıtlarsın.',
+                  locating ? 'Konumun alınıyor…' : 'Esnaf teslimi onaylamazsa, burada olduğunu bu kayıtla kanıtlarsın.',
                   style: AppTextStyles.caption,
                 ),
               ),
@@ -297,57 +314,71 @@ class _M7aSiparisDetayScreenState extends ConsumerState<M7aSiparisDetayScreen> {
         else
           const Text('Teslim aralığında aktif olur.', style: AppTextStyles.caption, textAlign: TextAlign.center),
       ],
-      const SizedBox(height: 12),
-      _OrderInfoCard(order: o),
-      if (!open && o.cancelDeadline != null) ...[
-        const SizedBox(height: 12),
-        AppCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: o.canCancel
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: 'Teslim aralığı başlamadan 1 saat öncesine kadar ('),
-                          TextSpan(
-                            text: Fmt.time(o.cancelDeadline!),
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const TextSpan(text: ') ücretsiz iptal edebilirsin.'),
-                        ],
-                      ),
-                      style: AppTextStyles.small,
-                    ),
-                    const SizedBox(height: 4),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        key: const Key('m7a-cancel'),
-                        onPressed: _cancelling ? null : () => _cancel(o),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.err,
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 32),
-                          textStyle: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        child: Text(_cancelling ? 'İptal ediliyor…' : 'Siparişi iptal et'),
-                      ),
-                    ),
-                  ],
-                )
-              : Text('İptal süresi doldu (${Fmt.time(o.cancelDeadline!)}).', style: AppTextStyles.small),
-        ),
-      ],
-      const SizedBox(height: 16),
-      _ReportLink(order: o),
-    ];
+    );
   }
+}
 
-  List<Widget> _past(CustomerOrder o) {
+/// İptal bölümü (M7.c'ye götürür) ya da "İptal süresi doldu".
+class _CancelSection extends StatelessWidget {
+  const _CancelSection({required this.order, required this.cancelling, required this.onCancel});
+  final CustomerOrder order;
+  final bool cancelling;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = order;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: o.canCancel
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Teslim aralığı başlamadan 1 saat öncesine kadar ('),
+                      TextSpan(
+                        text: Fmt.time(o.cancelDeadline!),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const TextSpan(text: ') ücretsiz iptal edebilirsin.'),
+                    ],
+                  ),
+                  style: AppTextStyles.small,
+                ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const Key('m7a-cancel'),
+                    onPressed: cancelling ? null : onCancel,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.err,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 32),
+                      textStyle: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    child: Text(cancelling ? 'İptal ediliyor…' : 'Siparişi iptal et'),
+                  ),
+                ),
+              ],
+            )
+          : Text('İptal süresi doldu (${Fmt.time(o.cancelDeadline!)}).', style: AppTextStyles.small),
+    );
+  }
+}
+
+/// Geçmiş sipariş durum kartı (teslim alındı / gelmedin / inceleniyor / iade).
+class _PastStatus extends StatelessWidget {
+  const _PastStatus({required this.order});
+  final CustomerOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = order;
     final ord = o.order;
-    final Widget status = switch (o.status) {
+    return switch (o.status) {
       'delivered' => AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -408,13 +439,64 @@ class _M7aSiparisDetayScreenState extends ConsumerState<M7aSiparisDetayScreen> {
             '${ord.cancelledAt == null ? '' : '\n${kDateTimeDots.format(ord.cancelledAt!.toLocal())}'}',
       ),
     };
-    return [
-      status,
-      const SizedBox(height: 12),
-      _OrderInfoCard(order: o),
-      const SizedBox(height: 16),
-      _ReportLink(order: o),
-    ];
+  }
+}
+
+/// Aktif sipariş gövdesi: teslim kartı, Dükkândayım, bilgi, iptal, Sorun bildir.
+class _ActiveBody extends StatelessWidget {
+  const _ActiveBody({
+    required this.order,
+    required this.locating,
+    required this.cancelling,
+    required this.onCheckIn,
+    required this.onCancel,
+  });
+  final CustomerOrder order;
+  final bool locating;
+  final bool cancelling;
+  final VoidCallback onCheckIn;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = order;
+    final open = o.qrVisible && o.qrToken != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DeliveryCard(order: o, open: open, now: DateTime.now()),
+        const SizedBox(height: 12),
+        _CheckInSection(order: o, locating: locating, onCheckIn: onCheckIn),
+        const SizedBox(height: 12),
+        _OrderInfoCard(order: o),
+        if (!open && o.cancelDeadline != null) ...[
+          const SizedBox(height: 12),
+          _CancelSection(order: o, cancelling: cancelling, onCancel: onCancel),
+        ],
+        const SizedBox(height: 16),
+        _ReportLink(order: o),
+      ],
+    );
+  }
+}
+
+/// Geçmiş sipariş gövdesi.
+class _PastBody extends StatelessWidget {
+  const _PastBody({required this.order});
+  final CustomerOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PastStatus(order: order),
+        const SizedBox(height: 12),
+        _OrderInfoCard(order: order),
+        const SizedBox(height: 16),
+        _ReportLink(order: order),
+      ],
+    );
   }
 }
 

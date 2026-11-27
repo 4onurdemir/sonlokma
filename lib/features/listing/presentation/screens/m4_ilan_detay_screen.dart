@@ -189,7 +189,54 @@ class _M4BodyState extends ConsumerState<_M4Body> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.page, 14, AppSpacing.page, 24),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _content()),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TitlePriceBlock(listing: l, soldOut: _soldOut),
+                    const SizedBox(height: 12),
+                    if (!_soldOut) _InfoCard(listing: l),
+                    if (l.description != null && l.description!.trim().isNotEmpty && !l.isSurprise) ...[
+                      const SizedBox(height: 12),
+                      _Description(
+                        text: l.description!,
+                        open: _descOpen,
+                        onOpen: () => setState(() => _descOpen = true),
+                      ),
+                    ],
+                    if (l.isSurprise) ...[const SizedBox(height: 12), _SurpriseNote(listing: l)],
+                    if (_soldOut)
+                      _SoldOutBlock(business: l.business)
+                    else ...[
+                      const SizedBox(height: 12),
+                      _AllergenCard(listing: l),
+                      if (l.business != null) ...[const SizedBox(height: 12), _BusinessCard(listing: l)],
+                      if (l.hasContainerDiscount && _canBuy) ...[
+                        const SizedBox(height: 12),
+                        _ContainerCard(listing: l, value: _container, onChanged: (v) => setState(() => _container = v)),
+                      ],
+                      if (_canBuy && l.stock > 1) ...[
+                        const SizedBox(height: 12),
+                        _QuantityRow(
+                          value: _qty,
+                          max: l.stock.clamp(1, 50),
+                          onChanged: (v) => setState(() => _qty = v),
+                        ),
+                      ],
+                      if (_canBuy) ...[
+                        const SizedBox(height: 14),
+                        _ConsentBlock(
+                          shakeKey: _shakeKey,
+                          value: _consent,
+                          error: _consentError,
+                          onChanged: (v) => setState(() {
+                            _consent = v;
+                            if (v) _consentError = false;
+                          }),
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -230,123 +277,148 @@ class _M4BodyState extends ConsumerState<_M4Body> {
       ],
     );
   }
+}
 
-  List<Widget> _content() {
+/// Tip/kategori rozetleri, başlık, fiyat, indirim + tasarruf.
+class _TitlePriceBlock extends StatelessWidget {
+  const _TitlePriceBlock({required this.listing, required this.soldOut});
+  final Listing listing;
+  final bool soldOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = listing;
     final saving = l.oldPrice == null ? null : (l.oldPrice! - l.price);
     final percent =
         l.discountPercent ??
         (l.oldPrice != null && l.oldPrice! > 0 ? ((l.oldPrice! - l.price) / l.oldPrice! * 100).round() : null);
-    final dateFmt = DateFormat('dd.MM.yyyy');
-    final branch = l.branch;
-    final business = l.business;
-
-    return [
-      Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          AppBadge(l.type.label, variant: l.isSurprise ? BadgeVariant.secondary : BadgeVariant.accent),
-          if (l.category != null) AppBadge(l.category!.name, variant: BadgeVariant.mute),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text(l.title, style: AppTextStyles.h2),
-      const SizedBox(height: 12),
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.end,
-        spacing: 10,
-        children: [
-          Text(
-            Fmt.money(l.price),
-            style: AppTextStyles.priceNew.copyWith(
-              fontSize: _soldOut ? 28 : 32,
-              color: _soldOut ? AppColors.mute : null,
-            ),
-          ),
-          if (l.oldPrice != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Text(Fmt.money(l.oldPrice!), style: AppTextStyles.priceOld.copyWith(fontSize: 15)),
-            ),
-        ],
-      ),
-      if (!_soldOut && saving != null && saving > 0) ...[
-        const SizedBox(height: 4),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
           children: [
-            if (percent != null) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                ),
-                child: Text(
-                  '%$percent indirim',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
-                ),
-              ),
-            ],
-            Text(
-              '${Fmt.money(saving)} tasarruf',
-              style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: AppColors.ok),
-            ),
+            AppBadge(l.type.label, variant: l.isSurprise ? BadgeVariant.secondary : BadgeVariant.accent),
+            if (l.category != null) AppBadge(l.category!.name, variant: BadgeVariant.mute),
           ],
         ),
-      ],
-      const SizedBox(height: 12),
-      if (!_soldOut)
-        AppCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          child: Column(
-            children: [
-              _InfoRow(
-                icon: Icons.schedule_rounded,
-                label: 'Teslim',
-                value: Fmt.pickupWindow(l.pickupStart, l.pickupEnd),
+        const SizedBox(height: 12),
+        Text(l.title, style: AppTextStyles.h2),
+        const SizedBox(height: 12),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 10,
+          children: [
+            Text(
+              Fmt.money(l.price),
+              style: AppTextStyles.priceNew.copyWith(
+                fontSize: soldOut ? 28 : 32,
+                color: soldOut ? AppColors.mute : null,
               ),
-              if (l.stock > 0)
-                _InfoRow(
-                  icon: Icons.inventory_2_outlined,
-                  label: 'Stok',
-                  value: '${l.stock} adet kaldı',
-                  divider: true,
+            ),
+            if (l.oldPrice != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Text(Fmt.money(l.oldPrice!), style: AppTextStyles.priceOld.copyWith(fontSize: 15)),
+              ),
+          ],
+        ),
+        if (!soldOut && saving != null && saving > 0) ...[
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (percent != null) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                  ),
+                  child: Text(
+                    '%$percent indirim',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
+                  ),
                 ),
-              if (l.expiresOn != null)
-                _InfoRow(
-                  icon: Icons.event_rounded,
-                  label: 'Son tüketim',
-                  value: dateFmt.format(l.expiresOn!),
-                  divider: true,
-                ),
-              if (branch != null)
-                _InfoRow(
-                  icon: Icons.near_me_rounded,
-                  label: l.distanceM == null ? 'Adres' : Fmt.distance(l.distanceM),
-                  value: branch.address,
-                  divider: true,
-                ),
+              ],
+              Text(
+                '${Fmt.money(saving)} tasarruf',
+                style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: AppColors.ok),
+              ),
             ],
           ),
-        ),
-      if (l.description != null && l.description!.trim().isNotEmpty && !l.isSurprise) ...[
-        const SizedBox(height: 12),
-        _Description(text: l.description!, open: _descOpen, onOpen: () => setState(() => _descOpen = true)),
+        ],
       ],
-      if (l.isSurprise) ...[
-        const SizedBox(height: 12),
-        NoteBox(
-          icon: Icons.redeem_rounded,
-          text: [
-            'Paketin içeriği gün sonunda kalan ürünlere göre değişir.',
-            if (l.description != null && l.description!.trim().isNotEmpty) l.description!.trim(),
-          ].join(' '),
-        ),
-      ],
-      if (_soldOut) ...[
+    );
+  }
+}
+
+/// Teslim / stok / son tüketim / uzaklık satırları.
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.listing});
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = listing;
+    final branch = l.branch;
+    final dateFmt = DateFormat('dd.MM.yyyy');
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Column(
+        children: [
+          _InfoRow(icon: Icons.schedule_rounded, label: 'Teslim', value: Fmt.pickupWindow(l.pickupStart, l.pickupEnd)),
+          if (l.stock > 0)
+            _InfoRow(icon: Icons.inventory_2_outlined, label: 'Stok', value: '${l.stock} adet kaldı', divider: true),
+          if (l.expiresOn != null)
+            _InfoRow(
+              icon: Icons.event_rounded,
+              label: 'Son tüketim',
+              value: dateFmt.format(l.expiresOn!),
+              divider: true,
+            ),
+          if (branch != null)
+            _InfoRow(
+              icon: Icons.near_me_rounded,
+              label: l.distanceM == null ? 'Adres' : Fmt.distance(l.distanceM),
+              value: branch.address,
+              divider: true,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sürpriz paket içerik notu.
+class _SurpriseNote extends StatelessWidget {
+  const _SurpriseNote({required this.listing});
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = listing.description?.trim();
+    return NoteBox(
+      icon: Icons.redeem_rounded,
+      text: ['Paketin içeriği gün sonunda kalan ürünlere göre değişir.', if (d != null && d.isNotEmpty) d].join(' '),
+    );
+  }
+}
+
+/// Tükendi notu + Esnafa git.
+class _SoldOutBlock extends StatelessWidget {
+  const _SoldOutBlock({required this.business});
+  final Business? business;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = business;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         const SizedBox(height: 12),
         const NoteBox(
           variant: NoteVariant.error,
@@ -354,119 +426,149 @@ class _M4BodyState extends ConsumerState<_M4Body> {
           title: 'Bu ilan tükendi.',
           text: 'Esnafın diğer ilanlarına bak.',
         ),
-        if (business != null) ...[
+        if (b != null) ...[
           const SizedBox(height: 12),
           AppButton.outline(
             label: 'Esnafa git',
             icon: Icons.storefront_outlined,
-            onPressed: () => context.push(AppRoutes.business(business.id)),
+            onPressed: () => context.push(AppRoutes.business(b.id)),
           ),
         ],
         const SizedBox(height: 8),
-      ] else ...[
-        const SizedBox(height: 12),
-        AccordionCard(
-          icon: Icons.warning_amber_rounded,
-          title: 'Alerjenler',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (l.allergens.isEmpty)
-                const Text('Esnaf alerjen bilgisi girmedi.', style: AppTextStyles.small)
-              else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [for (final a in l.allergens) AppBadge(a.label, variant: BadgeVariant.warn, big: true)],
-                ),
-              const SizedBox(height: 8),
-              const Text(
-                'Alerjen ve içerik bilgisini esnaf verir. Gün Sonu bu bilginin doğruluğunu garanti etmez. '
-                'Alerjin varsa teslim alırken esnafa sor.',
-                style: AppTextStyles.caption,
-              ),
-            ],
-          ),
-        ),
-        if (business != null) ...[const SizedBox(height: 12), _BusinessCard(listing: l)],
-        if (l.hasContainerDiscount && _canBuy) ...[
-          const SizedBox(height: 12),
-          AppCard(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            onTap: () => setState(() => _container = !_container),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.recycling_rounded, color: AppColors.ok),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Kabımı getireceğim (−${Fmt.money(l.containerDiscount!)})',
-                        style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    AppToggle(
-                      key: const Key('m4-container'),
-                      value: _container,
-                      onChanged: (v) => setState(() => _container = v),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Kendi kabınla gelirsen esnaf ${Fmt.money(l.containerDiscount!)} indirim yapar, bir plastik kap kurtarırsın.',
-                  style: AppTextStyles.caption,
-                ),
-              ],
+      ],
+    );
+  }
+}
+
+/// Alerjen akordeonu (varsayılan açık) + sorumluluk metni.
+class _AllergenCard extends StatelessWidget {
+  const _AllergenCard({required this.listing});
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = listing;
+    return AccordionCard(
+      icon: Icons.warning_amber_rounded,
+      title: 'Alerjenler',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (l.allergens.isEmpty)
+            const Text('Esnaf alerjen bilgisi girmedi.', style: AppTextStyles.small)
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final a in l.allergens) AppBadge(a.label, variant: BadgeVariant.warn, big: true)],
             ),
+          const SizedBox(height: 8),
+          const Text(
+            'Alerjen ve içerik bilgisini esnaf verir. Gün Sonu bu bilginin doğruluğunu garanti etmez. '
+            'Alerjin varsa teslim alırken esnafa sor.',
+            style: AppTextStyles.caption,
           ),
         ],
-        if (_canBuy && l.stock > 1) ...[
-          const SizedBox(height: 12),
+      ),
+    );
+  }
+}
+
+/// "Kabımı getireceğim" anahtarı.
+class _ContainerCard extends StatelessWidget {
+  const _ContainerCard({required this.listing, required this.value, required this.onChanged});
+  final Listing listing;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = listing;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      onTap: () => onChanged(!value),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Row(
             children: [
+              const Icon(Icons.recycling_rounded, color: AppColors.ok),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text('Adet', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Kabımı getireceğim (−${Fmt.money(l.containerDiscount!)})',
+                  style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800),
+                ),
               ),
-              QuantityStepper(
-                value: _qty,
-                min: 1,
-                max: l.stock.clamp(1, 50),
-                onChanged: (v) => setState(() => _qty = v),
-              ),
+              AppToggle(key: const Key('m4-container'), value: value, onChanged: onChanged),
             ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            'Kendi kabınla gelirsen esnaf ${Fmt.money(l.containerDiscount!)} indirim yapar, bir plastik kap kurtarırsın.',
+            style: AppTextStyles.caption,
+          ),
         ],
-        if (_canBuy) ...[
-          const SizedBox(height: 14),
-          Shake(
-            key: _shakeKey,
-            child: CheckRow(
-              key: const Key('m4-consent'),
-              value: _consent,
-              error: _consentError,
-              text: 'Alerjen ve içerik bilgisini okudum; bu konudaki sorumluluğun bende olduğunu kabul ediyorum.',
-              onChanged: (v) => setState(() {
-                _consent = v;
-                if (v) _consentError = false;
-              }),
+      ),
+    );
+  }
+}
+
+/// Adet seçici satırı.
+class _QuantityRow extends StatelessWidget {
+  const _QuantityRow({required this.value, required this.max, required this.onChanged});
+  final int value;
+  final int max;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text('Adet', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+        ),
+        QuantityStepper(value: value, min: 1, max: max, onChanged: onChanged),
+      ],
+    );
+  }
+}
+
+/// Zorunlu sorumluluk onayı (onaysız Satın al'da sarsılır).
+class _ConsentBlock extends StatelessWidget {
+  const _ConsentBlock({required this.shakeKey, required this.value, required this.error, required this.onChanged});
+  final GlobalKey<ShakeState> shakeKey;
+  final bool value;
+  final bool error;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Shake(
+          key: shakeKey,
+          child: CheckRow(
+            key: const Key('m4-consent'),
+            value: value,
+            error: error,
+            text: 'Alerjen ve içerik bilgisini okudum; bu konudaki sorumluluğun bende olduğunu kabul ediyorum.',
+            onChanged: onChanged,
+          ),
+        ),
+        if (error && !value) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 34),
+            child: Text(
+              'Devam etmek için onay kutusunu işaretle.',
+              style: AppTextStyles.caption.copyWith(color: AppColors.err, fontWeight: FontWeight.w600),
             ),
           ),
-          if (_consentError && !_consent) ...[
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.only(left: 34),
-              child: Text(
-                'Devam etmek için onay kutusunu işaretle.',
-                style: AppTextStyles.caption.copyWith(color: AppColors.err, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
         ],
       ],
-    ];
+    );
   }
 }
 
@@ -627,15 +729,11 @@ class _GalleryState extends State<_Gallery> {
 
   List<String> get _photos => widget.listing.photos.where((p) => p.trim().isNotEmpty).toList();
 
-  Widget _placeholder() => Opacity(
-    opacity: widget.faded ? .6 : 1,
-    child: ListingPhoto(listing: widget.listing, emojiSize: 120),
-  );
-
   @override
   Widget build(BuildContext context) {
     final photos = _photos;
-    if (photos.isEmpty) return _placeholder();
+    final placeholder = _GalleryPlaceholder(listing: widget.listing, faded: widget.faded);
+    if (photos.isEmpty) return placeholder;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -653,8 +751,8 @@ class _GalleryState extends State<_Gallery> {
               imageUrl: photos[i],
               memCacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
               fit: BoxFit.cover,
-              placeholder: (_, _) => _placeholder(),
-              errorWidget: (_, _, _) => _placeholder(),
+              placeholder: (_, _) => placeholder,
+              errorWidget: (_, _, _) => placeholder,
             ),
           ),
         ),
@@ -689,6 +787,19 @@ class _GalleryState extends State<_Gallery> {
       ],
     );
   }
+}
+
+/// Fotoğrafsız / yüklenemeyen galeri zemini.
+class _GalleryPlaceholder extends StatelessWidget {
+  const _GalleryPlaceholder({required this.listing, required this.faded});
+  final Listing listing;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: faded ? .6 : 1,
+    child: ListingPhoto(listing: listing, emojiSize: 120),
+  );
 }
 
 class _PhotoViewer extends StatelessWidget {

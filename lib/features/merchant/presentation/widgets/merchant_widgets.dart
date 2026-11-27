@@ -144,7 +144,8 @@ class BusinessLogo extends StatelessWidget {
   static String initialsOf(String name) {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return '?';
-    return (parts.first.substring(0, 1) + (parts.length > 1 ? parts[1].substring(0, 1) : '')).toUpperCase();
+    final raw = parts.first.substring(0, 1) + (parts.length > 1 ? parts[1].substring(0, 1) : '');
+    return raw.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
   }
 
   @override
@@ -152,10 +153,12 @@ class BusinessLogo extends StatelessWidget {
     final fallback = Container(
       color: AppColors.accentSoft,
       alignment: Alignment.center,
-      child: Text(
-        initialsOf(name),
-        style: AppTextStyles.h3.copyWith(fontSize: size * .36, fontWeight: FontWeight.w800),
-      ),
+      child: name.trim().isEmpty
+          ? Icon(Icons.storefront_outlined, size: size * .42, color: AppColors.primary)
+          : Text(
+              initialsOf(name),
+              style: AppTextStyles.h3.copyWith(fontSize: size * .36, fontWeight: FontWeight.w800),
+            ),
     );
     return Container(
       width: size,

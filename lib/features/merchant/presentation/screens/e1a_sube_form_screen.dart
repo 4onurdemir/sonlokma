@@ -98,10 +98,10 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
     _scheduleGeocode();
   }
 
-  void _scheduleGeocode() {
+  void _scheduleGeocode({bool immediate = false}) {
     if (!ref.read(mapTilesEnabledProvider)) return; // testte ağ yok
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 800), () async {
+    _debounce = Timer(immediate ? Duration.zero : const Duration(milliseconds: 800), () async {
       _geoToken?.cancel();
       final token = _geoToken = CancelToken();
       final r = await _reverseGeocode(_center, token);
@@ -111,6 +111,24 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
         _district = r.district;
       });
     });
+  }
+
+  /// Yeni şubede harita hazır olunca gerçek konumu bir kez dene: alınırsa nokta seçilmiş sayılır ve adres dolar.
+  /// Alınamazsa varsayılan merkezde kalır ("Haritada şubenin yerini seç." uyarısı geçerli).
+  Future<void> _initialLocate() async {
+    if (_existing != null || !ref.read(mapTilesEnabledProvider)) return; // testte konum/ağ yok
+    try {
+      final service = ref.read(locationServiceProvider);
+      if (await service.request() != LocationAccess.granted || !mounted) return;
+      final pos = await service.current();
+      if (pos == null || !mounted || _picked) return;
+      _center = LatLng(pos.latitude, pos.longitude);
+      _map.move(_center, 17);
+      setState(() => _picked = true);
+      _scheduleGeocode(immediate: true);
+    } catch (_) {
+      // Konum alınamadı: varsayılan merkez.
+    }
   }
 
   Future<void> _useMyLocation() async {
@@ -220,6 +238,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                     initialCenter: _center,
                     initialZoom: 16,
                     onPositionChanged: _onMoved,
+                    onMapReady: _initialLocate,
                     interactionOptions: const InteractionOptions(
                       flags: InteractiveFlag.drag | InteractiveFlag.pinchZoom | InteractiveFlag.doubleTapZoom,
                     ),

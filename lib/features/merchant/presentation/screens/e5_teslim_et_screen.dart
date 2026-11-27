@@ -122,7 +122,20 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
             onDetect: (token) => _verify(qrToken: token),
             onModeChange: _setMode,
           )
-        : _codeMode(pending, preselected);
+        : _CodeMode(
+            pending: pending,
+            preselected: preselected,
+            controller: _code,
+            codeKey: _codeKey,
+            error: _error,
+            busy: _busy,
+            onModeChange: _setMode,
+            onClearPreselect: () => ref.read(deliverPreselectProvider.notifier).set(null),
+            onTyping: () {
+              if (_error != null) setState(() => _error = null);
+            },
+            onSubmit: (c) => _verify(pinCode: c),
+          );
 
     return Stack(
       children: [
@@ -137,9 +150,36 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
       ],
     );
   }
+}
 
-  Widget _codeMode(int pending, MerchantOrder? preselected) {
-    final err = _error;
+class _CodeMode extends StatelessWidget {
+  const _CodeMode({
+    required this.pending,
+    required this.preselected,
+    required this.controller,
+    required this.codeKey,
+    required this.error,
+    required this.busy,
+    required this.onModeChange,
+    required this.onClearPreselect,
+    required this.onTyping,
+    required this.onSubmit,
+  });
+
+  final int pending;
+  final MerchantOrder? preselected;
+  final TextEditingController controller;
+  final int codeKey;
+  final ApiException? error;
+  final bool busy;
+  final ValueChanged<_Mode> onModeChange;
+  final VoidCallback onClearPreselect;
+  final VoidCallback onTyping;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final err = error;
     final left = asIntOrNull(err?.extra['attempts_left']);
     return Scaffold(
       appBar: AppBar(
@@ -157,14 +197,11 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
                 (_Mode.code, 'Kod gir', Icons.dialpad_rounded),
               ],
               value: _Mode.code,
-              onChanged: _setMode,
+              onChanged: onModeChange,
             ),
             if (preselected != null) ...[
               const SizedBox(height: 16),
-              _PreselectedCard(
-                order: preselected,
-                onClear: () => ref.read(deliverPreselectProvider.notifier).set(null),
-              ),
+              _PreselectedCard(order: preselected!, onClear: onClearPreselect),
             ],
             const SizedBox(height: 28),
             const Text(
@@ -174,13 +211,13 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
             ),
             const SizedBox(height: 20),
             CodeInput.four(
-              key: ValueKey('code-$_codeKey'),
-              controller: _code,
+              key: ValueKey('code-$codeKey'),
+              controller: controller,
               hasError: err != null,
               onChanged: (t) {
-                if (t.isNotEmpty && _error != null) setState(() => _error = null);
+                if (t.isNotEmpty) onTyping();
               },
-              onCompleted: (c) => _verify(pinCode: c),
+              onCompleted: onSubmit,
             ),
             if (err != null) ...[
               const SizedBox(height: 20),
@@ -190,11 +227,11 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
             ],
             const SizedBox(height: 20),
             ListenableBuilder(
-              listenable: _code,
+              listenable: controller,
               builder: (_, _) => AppButton(
                 label: 'Doğrula',
-                loading: _busy,
-                onPressed: _code.text.length == 4 ? () => _verify(pinCode: _code.text) : null,
+                loading: busy,
+                onPressed: controller.text.length == 4 ? () => onSubmit(controller.text) : null,
               ),
             ),
             const SizedBox(height: 20),

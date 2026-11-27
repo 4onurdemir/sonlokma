@@ -171,17 +171,6 @@ class QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget btn(IconData icon, String tip, VoidCallback? onTap) => SizedBox(
-      width: 44,
-      height: 44,
-      child: IconButton(
-        tooltip: tip,
-        onPressed: onTap,
-        icon: Icon(icon, size: 22),
-        color: AppColors.primary,
-        disabledColor: AppColors.disabledFg,
-      ),
-    );
     return Container(
       height: 44,
       decoration: BoxDecoration(
@@ -192,16 +181,44 @@ class QuantityStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          btn(Icons.remove_rounded, 'Azalt', value > min ? () => onChanged(value - 1) : null),
+          _StepButton(
+            icon: Icons.remove_rounded,
+            tooltip: 'Azalt',
+            onTap: value > min ? () => onChanged(value - 1) : null,
+          ),
           SizedBox(
             width: 36,
             child: Text('$value', textAlign: TextAlign.center, style: AppTextStyles.h3.copyWith(fontSize: 18)),
           ),
-          btn(Icons.add_rounded, 'Artır', value < max ? () => onChanged(value + 1) : null),
+          _StepButton(
+            icon: Icons.add_rounded,
+            tooltip: 'Artır',
+            onTap: value < max ? () => onChanged(value + 1) : null,
+          ),
         ],
       ),
     );
   }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 44,
+    height: 44,
+    child: IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 22),
+      color: AppColors.primary,
+      disabledColor: AppColors.disabledFg,
+    ),
+  );
 }
 
 /// `.card` içinde `.acc` akordeon (varsayılan açık).
