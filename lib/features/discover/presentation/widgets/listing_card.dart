@@ -176,22 +176,22 @@ class ListingPhoto extends StatelessWidget {
 
   // Tasarım `.p-*` geçişleri (yalnız fotoğrafsız ilan zemini; tema tokenı değil, görsel yer tutucu).
   static const _gradients = <String, List<Color>>{
-    'pastane': [Color(0xFFF6DCD2), Color(0xFFE4A58C), Color(0xFF9E4E36)],
-    'firin': [Color(0xFFF7E6C6), Color(0xFFE0B272), Color(0xFFA8693F)],
-    'ev-yemegi': [Color(0xFFF6DDBA), Color(0xFFE39B57), Color(0xFFA0522A)],
+    'pastane-tatli': [Color(0xFFF6DCD2), Color(0xFFE4A58C), Color(0xFF9E4E36)],
+    'firin-ekmek-pogaca': [Color(0xFFF7E6C6), Color(0xFFE0B272), Color(0xFFA8693F)],
+    'ev-yemegi-lokanta': [Color(0xFFF6DDBA), Color(0xFFE39B57), Color(0xFFA0522A)],
     'kahvaltilik': [Color(0xFFEEDCC8), Color(0xFFB98A66), Color(0xFF6A4331)],
     'meyve-sebze': [Color(0xFFF8EBCF), Color(0xFFDDBA7F), Color(0xFFAE8244)],
-    'market': [Color(0xFFF5E2C4), Color(0xFFD7A060), Color(0xFF8E5630)],
+    'market-paketli-urun': [Color(0xFFF5E2C4), Color(0xFFD7A060), Color(0xFF8E5630)],
     'surpriz': [Color(0xFFF1E1D0), Color(0xFFCFA27B), Color(0xFF7E4A33)],
   };
   static const _fallback = [Color(0xFFF1DCC6), AppColors.accent, AppColors.secondary];
   static const _emoji = <String, String>{
-    'pastane': '🎂',
-    'firin': '🥖',
-    'ev-yemegi': '🍲',
+    'pastane-tatli': '🎂',
+    'firin-ekmek-pogaca': '🥖',
+    'ev-yemegi-lokanta': '🍲',
     'kahvaltilik': '🥐',
     'meyve-sebze': '🍎',
-    'market': '🛒',
+    'market-paketli-urun': '🛒',
     'diger': '🍽️',
   };
 

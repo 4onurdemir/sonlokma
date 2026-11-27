@@ -9,10 +9,10 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../../../../core/config/env.dart';
-import '../../../../core/mock/mock_data.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/location_service.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../discover/data/discover_repository.dart' show kDefaultCenterLat, kDefaultCenterLng;
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_widgets.dart';
 
@@ -71,7 +71,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
   late final _phone = TextEditingController(text: _existing?.phone ?? '');
   final _map = MapController();
   late LatLng _center = _existing == null
-      ? const LatLng(kMockCenterLat, kMockCenterLng)
+      ? const LatLng(kDefaultCenterLat, kDefaultCenterLng)
       : LatLng(_existing.lat, _existing.lng);
   late bool _picked = _existing != null;
   late String? _district = _existing?.district;

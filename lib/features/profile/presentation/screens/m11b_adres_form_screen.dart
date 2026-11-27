@@ -10,11 +10,11 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/env.dart';
 import '../../../../core/api/api_exception.dart';
-import '../../../../core/mock/mock_data.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/location_service.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../discover/data/discover_repository.dart' show kDefaultCenterLat, kDefaultCenterLng;
 import '../../providers/profile_providers.dart';
 
 /// Yeni adres rotası; [label] (`home`|`work`) verilirse tür seçili açılır: `/adres/yeni?tur=work`.
@@ -41,7 +41,10 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
   bool _presetLabel = false;
 
   String? _label;
-  LatLng _center = const LatLng(kMockCenterLat, kMockCenterLng);
+  LatLng _center = const LatLng(kDefaultCenterLat, kDefaultCenterLng);
+
+  /// Nokta gerçekten seçildi mi (kayıtlı adres, alınan konum ya da elle kaydırma). Varsayılan merkez kaydedilmez.
+  bool _picked = false;
   String? _addressText;
   bool _geocoding = false;
   bool _saving = false;
@@ -104,6 +107,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
         _label = a.label.value;
         _presetLabel = true;
         _center = LatLng(a.lat, a.lng);
+        _picked = true;
         _addressText = a.addressText;
       });
       _moveTo(_center);
@@ -127,6 +131,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
       }
       if (!silent) ref.invalidate(currentPositionProvider);
       _center = LatLng(pos.latitude, pos.longitude);
+      _picked = true;
       _moveTo(_center);
       _geocode();
     } catch (_) {
@@ -141,6 +146,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
   void _onMoved(MapCamera camera, bool hasGesture) {
     _center = camera.center;
     if (!hasGesture) return;
+    _picked = true;
     _debounce?.cancel();
     setState(() => _geocoding = true);
     _debounce = Timer(const Duration(milliseconds: 700), _geocode);
@@ -164,6 +170,10 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
   Future<void> _save() async {
     if (_label == null) {
       setState(() => _errors = {'label': 'Adres türünü seç.'});
+      return;
+    }
+    if (!_picked) {
+      AppSnack.show('Haritayı kaydırarak adresinin yerini seç.');
       return;
     }
     setState(() {

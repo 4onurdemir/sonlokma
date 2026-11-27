@@ -22,12 +22,12 @@ const kUserAgentPackage = 'dev.onurdemir.gunsonu';
 IconData categoryIcon(String? categoryId, {bool surprise = false}) {
   if (surprise) return Icons.redeem_rounded;
   return switch (categoryId) {
-    'pastane' => Icons.cake_rounded,
-    'firin' => Icons.bakery_dining_rounded,
-    'ev-yemegi' => Icons.ramen_dining_rounded,
+    'pastane-tatli' => Icons.cake_rounded,
+    'firin-ekmek-pogaca' => Icons.bakery_dining_rounded,
+    'ev-yemegi-lokanta' => Icons.ramen_dining_rounded,
     'kahvaltilik' => Icons.egg_alt_rounded,
     'meyve-sebze' => Icons.eco_rounded,
-    'market' => Icons.local_grocery_store_rounded,
+    'market-paketli-urun' => Icons.local_grocery_store_rounded,
     _ => Icons.restaurant_rounded,
   };
 }
