@@ -117,7 +117,8 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = summary;
     // Özetteki "Satılan" bekleyen siparişleri de sayar (committed); kartlar da aynı sayıyı göstersin.
-    // Summary'deki düz Listing'de bu alan yok → ilanlarım (MerchantListing.committed_quantity) ile eşle.
+    // Sayı özet satırından gelir (`todaySold`). Alanları göndermeyen eski sunucuda ilanlarım ile eşlenir; o liste
+    // tükenen ilanı içermez (yalnız 'active'), bu yüzden tek başına yetmez.
     final sold = ref.watch(
       merchantListingsProvider('active').select(
         (v) => {for (final m in v.value?.items ?? const <MerchantListing>[]) m.id: (m.committedQuantity, m.totalStock)},
@@ -245,8 +246,10 @@ class _Body extends ConsumerWidget {
                     scrollDirection: Axis.horizontal,
                     itemCount: s.todayListings.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (_, i) =>
-                        _TodayListingCard(listing: s.todayListings[i], sold: sold[s.todayListings[i].id]),
+                    itemBuilder: (_, i) => _TodayListingCard(
+                      listing: s.todayListings[i],
+                      sold: s.todaySold[s.todayListings[i].id] ?? sold[s.todayListings[i].id],
+                    ),
                   ),
                 ),
             ],
@@ -288,7 +291,7 @@ class _TodayListingCard extends StatelessWidget {
   const _TodayListingCard({required this.listing, this.sold});
   final Listing listing;
 
-  /// (satılan = ödenmiş + teslim edilmiş, toplam stok)
+  /// (satılan = satılmış + teslim bekleyen, ilana konan toplam adet)
   final (int, int)? sold;
 
   @override

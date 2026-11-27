@@ -262,6 +262,7 @@ class MockMerchantRepository implements MerchantRepository {
       totalCount: todayListings.fold(0, (s, m) => s + m.totalStock),
       pendingOrders: pending.take(3).toList(),
       todayListings: todayListings.map((m) => m.listing).toList(),
+      todaySold: {for (final m in todayListings) m.id: (m.committedQuantity, m.totalStock)},
     );
   }
 

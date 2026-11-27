@@ -85,6 +85,7 @@ class MerchantSummary {
     this.totalCount = 0,
     this.pendingOrders = const [],
     this.todayListings = const [],
+    this.todaySold = const {},
   });
 
   final Business? business;
@@ -98,8 +99,13 @@ class MerchantSummary {
   final List<MerchantOrder> pendingOrders;
   final List<Listing> todayListings;
 
+  /// İlan kimliği → (`committed_quantity` = satılmış + teslim bekleyen, `total_stock` = ilana konan toplam adet).
+  /// Yalnız sunucunun bu iki alanı gönderdiği satırlar için dolu (eski sunucuda boş → ekran eski hesaba düşer).
+  final Map<String, (int, int)> todaySold;
+
   factory MerchantSummary.fromJson(Json j) {
     final e = asJsonOrNull(j['earnings']) ?? const {};
+    final rows = asJsonList(j['today_listings']);
     return MerchantSummary(
       business: asJsonOrNull(j['business']) == null ? null : Business.fromJson(asJsonOrNull(j['business'])!),
       date: asDateOrNull(j['date']),
@@ -110,7 +116,12 @@ class MerchantSummary {
       soldCount: asInt(j['sold_count']),
       totalCount: asInt(j['total_count']),
       pendingOrders: asJsonList(j['pending_orders']).map(MerchantOrder.fromJson).toList(),
-      todayListings: asJsonList(j['today_listings']).map(Listing.fromJson).toList(),
+      todayListings: rows.map(Listing.fromJson).toList(),
+      todaySold: {
+        for (final r in rows)
+          if (r['total_stock'] != null && r['committed_quantity'] != null)
+            '${r['id']}': (asInt(r['committed_quantity']), asInt(r['total_stock'])),
+      },
     );
   }
 }
