@@ -44,6 +44,9 @@ abstract final class AppRoutes {
   static String addressEdit(String id) => '/adres/$id/duzenle'; // M11.b
   static const myAnalytics = '/analitigim'; // M11.c
 
+  // ---- Ortak (oturumlu, tam ekran) ----
+  static const settings = '/ayarlar'; // Ayarlar (müşteri ve esnaf)
+
   // ---- Esnaf ----
   static const merchantPrefix = '/esnaf';
   static const merchantRegister = '/esnaf/kayit'; // E1
@@ -57,6 +60,7 @@ abstract final class AppRoutes {
   static const merchantDeliver = '/esnaf/teslim'; // E5 (E5.a onay sheet'i bu ekranda)
   static const merchantAnalytics = '/esnaf/analitik'; // E8
   static const merchantBusiness = '/esnaf/isletmem'; // E9
+  static const merchantBusinessEdit = '/esnaf/isletme/duzenle'; // E9.a (tam ekran)
   // tam ekran
   static const merchantListingNew = '/esnaf/ilan/yeni'; // E4
   static String merchantListingEdit(String id) => '/esnaf/ilan/$id/duzenle'; // E4
