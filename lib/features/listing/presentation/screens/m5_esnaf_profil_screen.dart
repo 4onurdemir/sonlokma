@@ -234,6 +234,10 @@ class _Identity extends StatelessWidget {
               Text('Henüz değerlendirme yok', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
           ],
         ),
+        if (p.business.description != null && p.business.description!.trim().isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(p.business.description!.trim(), style: AppTextStyles.small),
+        ],
         if (!p.isServing) ...[
           const SizedBox(height: 12),
           const NoteBox(variant: NoteVariant.warn, text: 'Bu işletme şu an hizmet vermiyor.'),
@@ -345,6 +349,8 @@ class _BranchCard extends StatelessWidget {
                         style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700),
                       ),
                       Text(b.address, style: AppTextStyles.caption),
+                      if (b.workingHours != null && b.workingHours!.trim().isNotEmpty)
+                        Text(b.workingHours!.trim(), style: AppTextStyles.caption),
                     ],
                   ),
                 ),
