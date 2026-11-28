@@ -93,6 +93,19 @@ void main() {
     expect(find.text('Şube sayısı'), findsOneWidget);
   });
 
+  testWidgets('E2: inceleniyor → Bilgileri düzenle → E1 dolu', (tester) async {
+    await pumpMerchant(
+      tester,
+      AppRoutes.merchantPending,
+      overrides: [sessionProvider.overrideWithValue(_session(status: 'pending'))],
+    );
+    await tester.ensureVisible(find.text('Bilgileri düzenle'));
+    await tester.tap(find.text('Bilgileri düzenle'));
+    await tester.pumpAndSettle();
+    expect(find.text('İşletme kaydı'), findsOneWidget);
+    expect(find.text('Lale Pastacılık Gıda Ltd. Şti.'), findsOneWidget);
+  });
+
   testWidgets('E2: reddedildi → gerekçe + Bilgileri düzelt → E1 dolu', (tester) async {
     await pumpMerchant(
       tester,
@@ -118,6 +131,7 @@ void main() {
       overrides: [sessionProvider.overrideWithValue(_session(status: 'approved'))],
     );
     expect(find.text('İşletmen onaylandı!'), findsOneWidget);
+    expect(find.text('Bilgileri düzenle'), findsNothing);
     expect(find.text('İlan oluştur'), findsOneWidget);
   });
 

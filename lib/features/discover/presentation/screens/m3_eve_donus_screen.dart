@@ -355,7 +355,7 @@ class _Guidance extends StatelessWidget {
                   icon: Icons.add_rounded,
                   size: AppButtonSize.medium,
                   variant: AppButtonVariant.outline,
-                  onPressed: () => context.push(AppRoutes.addresses),
+                  onPressed: () => context.push(AppRoutes.addressNew),
                 ),
               ],
             ),

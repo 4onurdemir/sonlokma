@@ -107,13 +107,16 @@ class _E2OnayBekleniyorScreenState extends ConsumerState<E2OnayBekleniyorScreen>
               const SizedBox(height: 16),
               const _SummaryCard(),
               const SizedBox(height: 16),
-              if (!rejected)
+              if (!rejected) ...[
                 AppButton.outline(
                   label: 'Durumu yenile',
                   icon: Icons.refresh_rounded,
                   loading: _refreshing,
                   onPressed: _refresh,
                 ),
+                const SizedBox(height: 8),
+                AppButton.text(label: 'Bilgileri düzenle', icon: Icons.edit_outlined, onPressed: _fix),
+              ],
               const SizedBox(height: 12),
               Center(
                 child: TextButton(

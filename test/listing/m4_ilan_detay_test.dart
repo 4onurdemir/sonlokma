@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/mock/mock_data.dart';
+import 'package:gunsonu/core/models/domain.dart';
 import 'package:gunsonu/features/listing/presentation/screens/m4_ilan_detay_screen.dart';
+
+import 'package:gunsonu/features/listing/providers/listing_providers.dart';
 
 import '../orders/test_harness.dart';
 
@@ -13,6 +17,23 @@ Future<void> _open(WidgetTester tester, String id) => pumpScreen(
 );
 
 void main() {
+  testWidgets('M4 hata ve yükleme durumunda da geri butonu var', (tester) async {
+    for (final state in <AsyncValue<Listing>>[const AsyncError('x', StackTrace.empty), const AsyncLoading()]) {
+      await pumpScreen(
+        tester,
+        path: '/ilan/:id',
+        initialLocation: '/ilan/${MockIds.listing}',
+        builder: (s) => M4IlanDetayScreen(listingId: s.pathParameters['id']!),
+        overrides: [listingProvider(MockIds.listing).overrideWithValue(state)],
+      );
+      expect(find.byTooltip('Geri'), findsOneWidget);
+      await tester.tap(find.byTooltip('Geri'));
+      await settle(tester);
+      expect(find.text('nav:/kesfet'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('M4 açılır: başlık, fiyat, alerjen, Satın al', (tester) async {
     await _open(tester, MockIds.listing);
     expect(find.text('Çikolatalı yaş pasta (8 kişilik)'), findsOneWidget);

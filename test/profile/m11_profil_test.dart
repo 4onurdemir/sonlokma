@@ -36,6 +36,16 @@ void main() {
     expect(find.text('Çıkış yap'), findsOneWidget);
   });
 
+  testWidgets('M11 hiç adres yokken Adreslerim alt yazısı "Adres ekle"', (tester) async {
+    await pumpScreen(
+      tester,
+      const M11ProfilScreen(),
+      overrides: [...overrides, addressesProvider.overrideWith((ref) async => const <Address>[])],
+    );
+    expect(find.text('Adres ekle'), findsOneWidget);
+    expect(find.text('Ev, İş'), findsNothing);
+  });
+
   testWidgets('M11 "Tüm zamanlar" sekmesi toplamı değiştirir', (tester) async {
     await pumpScreen(tester, const M11ProfilScreen(), overrides: overrides);
     await tester.tap(find.text('Tüm zamanlar'));

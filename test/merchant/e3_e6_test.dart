@@ -82,6 +82,20 @@ void main() {
     expect(find.text('Sürpriz pastane kutusu'), findsOneWidget);
   });
 
+  testWidgets('E3.a: Geçmiş boşsa "Geçmiş ilan yok." yazar, İlan oluştur çıkmaz', (tester) async {
+    await pumpMerchant(
+      tester,
+      AppRoutes.merchantListings,
+      overrides: [merchantListingsProvider.overrideWith2(_EmptyListingsPager.new)],
+    );
+    expect(find.text('Henüz ilanın yok.'), findsOneWidget);
+    expect(find.text('İlan oluştur'), findsOneWidget);
+    await tester.tap(find.text('Geçmiş'));
+    await tester.pumpAndSettle();
+    expect(find.text('Geçmiş ilan yok.'), findsOneWidget);
+    expect(find.text('İlan oluştur'), findsNothing);
+  });
+
   testWidgets('E6: Bekleyen sekmesi, Tümü aralığı, Teslim edilen sekmesine geçiş', (tester) async {
     await pumpMerchant(tester, AppRoutes.merchantOrders);
     expect(find.text('Siparişler'), findsOneWidget);
@@ -137,5 +151,15 @@ MerchantSummary _soldOutSummary() {
     totalCount: 3,
     todayListings: [listing],
     todaySold: const {'SOLDOUT1': (3, 3)},
+  );
+}
+
+class _EmptyListingsPager extends MerchantListingsPager {
+  _EmptyListingsPager(super.status);
+
+  @override
+  Future<CountedPage<MerchantListing>> fetch(int page) async => CountedPage(
+    page: Paginated.slice(const <MerchantListing>[], page: page),
+    counts: const {'active': 0, 'past': 0},
   );
 }
