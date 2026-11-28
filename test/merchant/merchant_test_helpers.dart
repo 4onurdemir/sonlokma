@@ -24,6 +24,7 @@ import 'package:gunsonu/features/merchant/presentation/screens/e6_siparisler_scr
 import 'package:gunsonu/features/merchant/presentation/screens/e6a_siparis_detay_screen.dart';
 import 'package:gunsonu/features/merchant/presentation/screens/e7_musteriyi_puanla_screen.dart';
 import 'package:gunsonu/features/merchant/presentation/screens/e9_isletmem_screen.dart';
+import 'package:gunsonu/features/merchant/presentation/screens/e9a_isletme_duzenle_screen.dart';
 import 'package:gunsonu/features/merchant/providers/merchant_providers.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -56,10 +57,13 @@ Future<void> pumpMerchant(
     routes: [
       ...extraRoutes,
       GoRoute(path: AppRoutes.merchantRegister, builder: (_, _) => const E1IsletmeKaydiScreen()),
-      GoRoute(path: AppRoutes.merchantBranchNew, builder: (_, _) => const E1aSubeFormScreen()),
+      GoRoute(
+        path: AppRoutes.merchantBranchNew,
+        builder: (_, s) => E1aSubeFormScreen(live: s.extra == true),
+      ),
       GoRoute(
         path: '/esnaf/sube/:id/duzenle',
-        builder: (_, s) => E1aSubeFormScreen(branchId: s.pathParameters['id']),
+        builder: (_, s) => E1aSubeFormScreen(branchId: s.pathParameters['id'], live: s.extra == true),
       ),
       GoRoute(path: AppRoutes.merchantPending, builder: (_, _) => const E2OnayBekleniyorScreen()),
       GoRoute(
@@ -71,6 +75,11 @@ Future<void> pumpMerchant(
       GoRoute(path: AppRoutes.merchantDeliver, builder: (_, _) => const E5TeslimEtScreen()),
       GoRoute(path: AppRoutes.merchantAnalytics, builder: (_, _) => const Scaffold()),
       GoRoute(path: AppRoutes.merchantBusiness, builder: (_, _) => const E9IsletmemScreen()),
+      GoRoute(path: AppRoutes.merchantBusinessEdit, builder: (_, _) => const E9aIsletmeDuzenleScreen()),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const Scaffold(body: Text('AYARLAR')),
+      ),
       GoRoute(path: AppRoutes.merchantListingNew, builder: (_, _) => const E4IlanFormScreen()),
       GoRoute(path: AppRoutes.merchantListingPreview, builder: (_, _) => const E4aOnizlemeScreen()),
       GoRoute(
