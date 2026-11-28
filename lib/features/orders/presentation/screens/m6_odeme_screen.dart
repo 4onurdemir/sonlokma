@@ -342,7 +342,9 @@ class _SummaryView extends ConsumerWidget {
                 _InfoLine(
                   icon: Icons.person_off_rounded,
                   color: AppColors.err,
-                  text: const TextSpan(text: 'Teslim aralığında gelmezsen sipariş "gelmedi" sayılır ve ödeme iade edilmez.'),
+                  text: const TextSpan(
+                    text: 'Teslim aralığında gelmezsen sipariş "gelmedi" sayılır ve ödeme iade edilmez.',
+                  ),
                 ),
                 const _InfoLine(
                   icon: Icons.storefront_rounded,

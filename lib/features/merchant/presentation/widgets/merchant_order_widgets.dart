@@ -94,10 +94,7 @@ class MerchantOrderRow extends ConsumerWidget {
         ],
         'no_show' => [Text('Gelmedi · ödeme sana aktarıldı', style: AppTextStyles.caption)],
         'disputed' => [
-          Text(
-            'Müşteri dükkânda olduğunu bildirdi, teslim onaylanmadı. İnceleniyor.',
-            style: AppTextStyles.caption,
-          ),
+          Text('Müşteri dükkânda olduğunu bildirdi, teslim onaylanmadı. İnceleniyor.', style: AppTextStyles.caption),
         ],
         'refunded' when o.merchantWarned => [Text('İade edildi · uyarı aldın', style: AppTextStyles.caption)],
         _ => [if (window != null) Text(window, style: AppTextStyles.caption)],

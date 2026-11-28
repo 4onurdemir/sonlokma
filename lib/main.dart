@@ -23,10 +23,5 @@ Future<void> main() async {
   AppColors.apply(brightness);
   SystemChrome.setSystemUIOverlayStyle(AppTheme.overlayStyle(brightness));
   debugPrint('${AppInfo.name} ${AppInfo.buildNumber} · API ${AppEnv.apiBase} · MOCK=${AppEnv.useMock}');
-  runApp(
-    ProviderScope(
-      overrides: [initialThemeModeProvider.overrideWithValue(themeMode)],
-      child: const GunSonuApp(),
-    ),
-  );
+  runApp(ProviderScope(overrides: [initialThemeModeProvider.overrideWithValue(themeMode)], child: const GunSonuApp()));
 }

@@ -66,18 +66,16 @@ abstract final class AppTextStyles {
   // Metin
   static TextStyle get bodyLg => TextStyle(fontFamily: AppFonts.text, fontSize: 15, height: 1.45, color: AppColors.ink);
   static TextStyle get body => TextStyle(fontFamily: AppFonts.text, fontSize: 14, height: 1.45, color: AppColors.ink);
-  static TextStyle get bodyMute => TextStyle(fontFamily: AppFonts.text, fontSize: 14, height: 1.45, color: AppColors.mute);
+  static TextStyle get bodyMute =>
+      TextStyle(fontFamily: AppFonts.text, fontSize: 14, height: 1.45, color: AppColors.mute);
   static TextStyle get small => TextStyle(fontFamily: AppFonts.text, fontSize: 13, height: 1.45, color: AppColors.ink);
-  static TextStyle get caption => TextStyle(fontFamily: AppFonts.text, fontSize: 12, height: 1.4, color: AppColors.mute);
+  static TextStyle get caption =>
+      TextStyle(fontFamily: AppFonts.text, fontSize: 12, height: 1.4, color: AppColors.mute);
   static TextStyle get tiny => TextStyle(fontFamily: AppFonts.text, fontSize: 11, height: 1.3, color: AppColors.mute);
 
   /// Form etiketi (.fl .lb).
-  static TextStyle get label => TextStyle(
-    fontFamily: AppFonts.text,
-    fontSize: 12.5,
-    fontWeight: FontWeight.w700,
-    color: AppColors.ink,
-  );
+  static TextStyle get label =>
+      TextStyle(fontFamily: AppFonts.text, fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink);
 
   /// Küçük büyük harf bölüm başlığı (.ovl).
   static TextStyle get overline => TextStyle(
@@ -89,12 +87,8 @@ abstract final class AppTextStyles {
   );
 
   /// Bağlantı (.lnk).
-  static TextStyle get link => TextStyle(
-    fontFamily: AppFonts.text,
-    fontSize: 13,
-    fontWeight: FontWeight.w800,
-    color: AppColors.secondary,
-  );
+  static TextStyle get link =>
+      TextStyle(fontFamily: AppFonts.text, fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.secondary);
   static const button = TextStyle(
     fontFamily: AppFonts.text,
     fontSize: 15,

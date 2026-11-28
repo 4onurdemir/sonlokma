@@ -171,11 +171,7 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                     style: AppTextStyles.body,
                     decoration: InputDecoration(
                       hintText: 'Ürün ya da esnaf ara',
-                      hintStyle: TextStyle(
-                        color: AppColors.placeholder,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      hintStyle: TextStyle(color: AppColors.placeholder, fontSize: 14, fontWeight: FontWeight.w500),
                       prefixIcon: Icon(Icons.search_rounded, color: AppColors.mute),
                       suffixIcon: !hasSearch
                           ? null

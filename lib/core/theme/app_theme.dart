@@ -185,16 +185,12 @@ abstract final class AppTheme {
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         side: BorderSide(color: AppColors.checkboxBorder, width: 2),
-        fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? control : surface,
-        ),
+        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? control : surface),
         checkColor: WidgetStatePropertyAll(onControl),
       ),
       radioTheme: RadioThemeData(fillColor: WidgetStatePropertyAll(control)),
       switchTheme: SwitchThemeData(
-        trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? control : switchTrackOff,
-        ),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? control : switchTrackOff),
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? control : placeholder,
         ),

@@ -32,6 +32,7 @@ import '../../features/merchant/presentation/screens/e6a_siparis_detay_screen.da
 import '../../features/merchant/presentation/screens/e7_musteriyi_puanla_screen.dart';
 import '../../features/merchant/presentation/screens/e8_analitik_screen.dart';
 import '../../features/merchant/presentation/screens/e9_isletmem_screen.dart';
+import '../../features/merchant/presentation/screens/e9a_isletme_duzenle_screen.dart';
 import '../../features/orders/presentation/screens/m6_odeme_screen.dart';
 import '../../features/orders/presentation/screens/m6b_siparis_alindi_screen.dart';
 import '../../features/orders/presentation/screens/m7_siparislerim_screen.dart';
@@ -163,10 +164,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // ---------------- Esnaf: kayıt/onay ----------------
       GoRoute(path: AppRoutes.merchantRegister, builder: (_, _) => const E1IsletmeKaydiScreen()),
-      GoRoute(path: AppRoutes.merchantBranchNew, builder: (_, _) => const E1aSubeFormScreen()),
+      // `extra: true` → E9'dan (onaylı işletme): taslak yerine doğrudan şube uçlarına yazar.
+      GoRoute(
+        path: AppRoutes.merchantBranchNew,
+        builder: (_, s) => E1aSubeFormScreen(live: s.extra == true),
+      ),
       GoRoute(
         path: '/esnaf/sube/:id/duzenle',
-        builder: (_, s) => E1aSubeFormScreen(branchId: s.pathParameters['id']),
+        builder: (_, s) => E1aSubeFormScreen(branchId: s.pathParameters['id'], live: s.extra == true),
       ),
       GoRoute(path: AppRoutes.merchantPending, builder: (_, _) => const E2OnayBekleniyorScreen()),
 
@@ -199,6 +204,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // ---------------- Esnaf: tam ekran ----------------
+      GoRoute(path: AppRoutes.merchantBusinessEdit, builder: (_, _) => const E9aIsletmeDuzenleScreen()),
       GoRoute(path: AppRoutes.merchantListingNew, builder: (_, _) => const E4IlanFormScreen()),
       GoRoute(path: AppRoutes.merchantListingPreview, builder: (_, _) => const E4aOnizlemeScreen()),
       GoRoute(

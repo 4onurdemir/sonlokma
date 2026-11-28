@@ -146,7 +146,10 @@ class AppToggle extends StatelessWidget {
               margin: EdgeInsets.symmetric(horizontal: value ? 2 : 6),
               width: value ? 24 : 16,
               height: value ? 24 : 16,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: value ? AppColors.onControl : AppColors.switchThumbOff),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: value ? AppColors.onControl : AppColors.switchThumbOff,
+              ),
             ),
           ),
         ),

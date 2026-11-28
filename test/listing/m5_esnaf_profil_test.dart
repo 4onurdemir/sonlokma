@@ -32,12 +32,16 @@ void main() {
     );
     expect(find.text('Lale Pastanesi'), findsOneWidget);
     expect(find.text('Onaylı işletme'), findsOneWidget);
+    // Açıklama ve şubenin çalışma saatleri (varsa) görünür.
+    expect(find.text(MockData.lale.description!), findsOneWidget);
+    expect(find.text(MockData.laleBranch.workingHours!), findsOneWidget);
     expect(find.text('124 kg'), findsOneWidget);
     expect(find.text('Ara'), findsOneWidget);
-    expect(find.text('Çikolatalı yaş pasta (8 kişilik)'), findsOneWidget);
 
+    // Açıklama ve çalışma saati üst bölümü uzattı; ilan ızgarası (tembel) kaydırınca kurulur.
     await tester.drag(find.text('124 kg'), const Offset(0, -400));
     await settle(tester);
+    expect(find.text('Çikolatalı yaş pasta (8 kişilik)'), findsOneWidget);
     await tester.tap(find.text('Geçmişte sattıkları'));
     await settle(tester);
     expect(find.text('Tereyağlı kurabiye (500 g)'), findsOneWidget);

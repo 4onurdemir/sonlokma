@@ -283,7 +283,6 @@ abstract final class AppColors {
     return true;
   }
 
-
   // Marka
   static Color get primary => _p.primary;
   static Color get heading => _p.heading;

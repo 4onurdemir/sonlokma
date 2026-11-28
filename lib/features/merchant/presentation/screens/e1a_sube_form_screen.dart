@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
+import '../../../../core/api/api_exception.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/location_service.dart';
@@ -50,25 +51,30 @@ Future<({String address, String? district})?> _reverseGeocode(LatLng p, CancelTo
 
 /// E1.a · Şube ekle / düzenle: haritada ortadaki iğne, "Konumumu kullan", şube adı, açık adres, telefon (isteğe bağlı).
 /// Kayıt taslağına (E1) yazar; [branchId] taslaktaki şubenin `localId`'si.
+/// [live] (E9, onaylı işletme): taslak yerine doğrudan şube uçlarına yazar; [branchId] sunucu kimliği.
 class E1aSubeFormScreen extends ConsumerStatefulWidget {
-  const E1aSubeFormScreen({super.key, this.branchId});
+  const E1aSubeFormScreen({super.key, this.branchId, this.live = false});
   final String? branchId;
+  final bool live;
 
   @override
   ConsumerState<E1aSubeFormScreen> createState() => _E1aSubeFormScreenState();
 }
 
 class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
-  late final BranchInput? _existing = ref
-      .read(registrationDraftProvider)
-      .branches
-      .where((b) => b.localId == widget.branchId)
-      .firstOrNull;
+  // Canlı modda ilk kez işletme yüklendikten sonra okunur (bkz. build).
+  late final BranchInput? _existing =
+      (widget.live
+              ? (ref.read(ownBusinessProvider).value?.branches ?? const []).map(BranchInput.fromBranch)
+              : ref.read(registrationDraftProvider).branches)
+          .where((b) => b.localId == widget.branchId)
+          .firstOrNull;
   late final _name = TextEditingController(
-    text: _existing?.name ?? (ref.read(registrationDraftProvider).branches.isEmpty ? 'Merkez' : ''),
+    text: _existing?.name ?? (!widget.live && ref.read(registrationDraftProvider).branches.isEmpty ? 'Merkez' : ''),
   );
   late final _address = TextEditingController(text: _existing?.address ?? '');
   late final _phone = TextEditingController(text: _existing?.phone ?? '');
+  late final _hours = TextEditingController(text: _existing?.workingHours ?? '');
   final _map = MapController();
   late LatLng _center = _existing == null
       ? const LatLng(kDefaultCenterLat, kDefaultCenterLng)
@@ -78,6 +84,8 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
   bool _addressEdited = false;
   bool _locating = false;
   bool _submitted = false;
+  bool _saving = false;
+  Map<String, String> _serverErrors = const {};
   Timer? _debounce;
   CancelToken? _geoToken;
 
@@ -86,7 +94,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
     _debounce?.cancel();
     _geoToken?.cancel();
     _map.dispose();
-    for (final c in [_name, _address, _phone]) {
+    for (final c in [_name, _address, _phone, _hours]) {
       c.dispose();
     }
     super.dispose();
@@ -154,45 +162,74 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
 
   String? get _nameError {
     final n = _name.text.trim();
-    return _submitted && (n.length < 2 || n.length > 60) ? 'Şube adını yaz.' : null;
+    return _submitted && (n.length < 2 || n.length > 60) ? 'Şube adını yaz.' : _serverErrors['name'];
   }
 
   String? get _addressError {
     final a = _address.text.trim();
-    return _submitted && (a.length < 10 || a.length > 250) ? 'Açık adresi yaz.' : null;
+    return _submitted && (a.length < 10 || a.length > 250) ? 'Açık adresi yaz.' : _serverErrors['address'];
   }
 
   String? get _phoneError {
     final p = _phone.text.trim();
     return _submitted && p.isNotEmpty && !RegExp(r'^[+0-9 ()\-]{10,20}$').hasMatch(p)
         ? 'Geçerli bir telefon numarası yaz.'
-        : null;
+        : _serverErrors['phone'];
   }
 
   String? get _mapError => _submitted && !_picked ? 'Haritada şubenin yerini seç.' : null;
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     FocusScope.of(context).unfocus();
-    setState(() => _submitted = true);
+    setState(() {
+      _submitted = true;
+      _serverErrors = const {};
+    });
     if (_nameError != null || _addressError != null || _phoneError != null || _mapError != null) return;
-    ref
-        .read(registrationDraftProvider.notifier)
-        .upsertBranch(
-          BranchInput(
-            localId: _existing?.localId ?? 'local-${DateTime.now().microsecondsSinceEpoch}',
-            serverId: _existing?.serverId,
-            name: _name.text,
-            address: _address.text,
-            district: _district,
-            phone: _phone.text.trim().isEmpty ? null : _phone.text,
-            lat: _center.latitude,
-            lng: _center.longitude,
-          ),
-        );
+    final input = BranchInput(
+      localId: _existing?.localId ?? 'local-${DateTime.now().microsecondsSinceEpoch}',
+      serverId: _existing?.serverId,
+      name: _name.text,
+      address: _address.text,
+      district: _district,
+      phone: _phone.text.trim().isEmpty ? null : _phone.text,
+      workingHours: _hours.text.trim().isEmpty ? null : _hours.text,
+      lat: _center.latitude,
+      lng: _center.longitude,
+    );
+    if (!widget.live) {
+      ref.read(registrationDraftProvider.notifier).upsertBranch(input);
+      context.pop();
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final repo = ref.read(merchantRepositoryProvider);
+      final id = _existing?.serverId;
+      id == null ? await repo.createBranch(input) : await repo.updateBranch(id, input);
+      if (!mounted) return;
+      _afterLiveChange();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _serverErrors = e.fieldErrors;
+      });
+      AppSnack.show(e.message);
+    }
+  }
+
+  /// Canlı modda kayıt/silme sonrası: işletme ve şube adını taşıyan listeler tazelenir, E9'a dönülür.
+  void _afterLiveChange() {
+    ref.invalidate(ownBusinessProvider);
+    refreshMerchantData(ref);
+    AppSnack.show('Kaydedildi');
     context.pop();
   }
 
   Future<void> _delete() async {
+    if (widget.live) return _deleteLive();
     final branches = ref.read(registrationDraftProvider).branches;
     if (branches.length <= 1) {
       AppSnack.show('En az bir şube kalmalı.');
@@ -209,8 +246,47 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
     context.pop();
   }
 
+  /// Son şube (409 `last_branch`) ve ilanı/siparişi olan şube (409 `branch_in_use`) kararı sunucuda; mesajı gösterilir.
+  Future<void> _deleteLive() async {
+    if (_saving) return;
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Bu şubeyi silmek istiyor musun?',
+      confirmLabel: 'Sil',
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(merchantRepositoryProvider).deleteBranch(_existing!.serverId!);
+      if (!mounted) return;
+      ref.invalidate(ownBusinessProvider);
+      refreshMerchantData(ref);
+      AppSnack.show('Şube silindi');
+      context.pop();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppSnack.show(e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.live) {
+      // Mevcut değerler işletmeden okunur; yüklenmeden form kurulmaz (izlemek provider'ı da canlı tutar).
+      final business = ref.watch(ownBusinessProvider);
+      if (!business.hasValue) {
+        return Scaffold(
+          appBar: AppBar(title: Text(widget.branchId == null ? 'Şube ekle' : 'Şubeyi düzenle')),
+          body: AsyncView(
+            value: business,
+            onRetry: () => ref.invalidate(ownBusinessProvider),
+            data: (_) => const SizedBox.shrink(),
+          ),
+        );
+      }
+    }
     final tiles = ref.watch(mapTilesEnabledProvider);
     return Scaffold(
       appBar: AppBar(
@@ -222,8 +298,14 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.line)),
         ),
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
-        child: AppButton(label: 'Kaydet', onPressed: _save),
+        // Alt çubuk klavyenin arkasında kalmasın: klavye yüksekliği kadar yukarı taşınır.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          12 + MediaQuery.paddingOf(context).bottom + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: AppButton(label: 'Kaydet', loading: _saving, onPressed: _save),
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -339,6 +421,21 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                       FilteringTextInputFormatter.allow(RegExp(r'[+0-9 ()\-]')),
                       LengthLimitingTextInputFormatter(20),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FieldBlock(
+                  label: 'Çalışma saatleri',
+                  optional: true,
+                  hint: 'Müşteri şubenin adresinin altında görür.',
+                  hintIcon: Icons.visibility_outlined,
+                  child: AppTextField(
+                    key: const ValueKey('working-hours'),
+                    controller: _hours,
+                    hint: 'Hafta içi 08:00–20:00, Cmt 09:00–18:00',
+                    prefixIcon: Icons.schedule_outlined,
+                    errorText: _serverErrors['working_hours'],
+                    inputFormatters: [LengthLimitingTextInputFormatter(160)],
                   ),
                 ),
                 if (_existing != null) ...[

@@ -35,6 +35,7 @@ class Business {
     required this.displayName,
     this.logoUrl,
     this.coverUrl,
+    this.description,
     required this.status,
     this.rating,
     this.branches = const [],
@@ -44,6 +45,7 @@ class Business {
   final String displayName;
   final String? logoUrl;
   final String? coverUrl;
+  final String? description; // tanıtım metni (≤500); eski backend'de yok → null
   final LabeledValue status; // pending | approved | rejected | suspended
   final Rating? rating;
   final List<Branch> branches;
@@ -53,6 +55,7 @@ class Business {
     displayName: '${j['display_name'] ?? ''}',
     logoUrl: j['logo_url'] as String?,
     coverUrl: j['cover_url'] as String?,
+    description: j['description'] as String?,
     status: LabeledValue.fromJson(j['status']),
     rating: asJsonOrNull(j['rating']) == null ? null : Rating.fromJson(asJsonOrNull(j['rating'])!),
     branches: asJsonList(j['branches']).map(Branch.fromJson).toList(),
@@ -66,6 +69,7 @@ class Branch {
     required this.address,
     this.district,
     this.phone,
+    this.workingHours,
     required this.lat,
     required this.lng,
     this.business,
@@ -76,6 +80,7 @@ class Branch {
   final String address;
   final String? district;
   final String? phone;
+  final String? workingHours; // serbest metin (≤160); eski backend'de yok → null
   final double lat;
   final double lng;
   final Business? business;
@@ -86,6 +91,7 @@ class Branch {
     address: '${j['address'] ?? ''}',
     district: j['district'] as String?,
     phone: j['phone'] as String?,
+    workingHours: j['working_hours'] as String?,
     lat: asDouble(j['lat']),
     lng: asDouble(j['lng']),
     business: asJsonOrNull(j['business']) == null ? null : Business.fromJson(asJsonOrNull(j['business'])!),
