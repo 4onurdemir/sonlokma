@@ -95,7 +95,7 @@ class _Body extends ConsumerWidget {
                     KvRow('VKN', b.vkn ?? '—'),
                     KvRow('IBAN', maskIban(b.iban)),
                     const SizedBox(height: 6),
-                    const Text('IBAN değişikliği için destekle iletişime geç.', style: AppTextStyles.tiny),
+                    Text('IBAN değişikliği için destekle iletişime geç.', style: AppTextStyles.tiny),
                   ],
                 ),
               ),
@@ -113,7 +113,7 @@ class _Body extends ConsumerWidget {
                     onTap: () => showAppSheet<void>(context, title: 'Koşullar', child: const _TermsText()),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.logout_rounded, color: AppColors.err),
+                    leading: Icon(Icons.logout_rounded, color: AppColors.err),
                     title: Text(
                       'Çıkış yap',
                       style: AppTextStyles.body.copyWith(color: AppColors.err, fontWeight: FontWeight.w700),
@@ -162,7 +162,7 @@ class _Header extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         '★ ${Fmt.rating(rating.average)}',
-                        style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w800, fontSize: 13),
+                        style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w800, fontSize: 13),
                       ),
                     ],
                   ],
@@ -267,7 +267,7 @@ class _HelpText extends StatelessWidget {
   const _HelpText();
 
   @override
-  Widget build(BuildContext context) => const Text(
+  Widget build(BuildContext context) => Text(
     'İlanını "İlan oluştur" ile aç, müşteri geldiğinde "Teslim et" sekmesinden QR kodu okut ya da 4 haneli kodu gir. '
     'Teslim edilince ödeme hesabına aktarılmak üzere serbest bırakılır.',
     style: AppTextStyles.body,

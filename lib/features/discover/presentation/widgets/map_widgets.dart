@@ -94,7 +94,7 @@ class BusinessPin extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(6)),
-                        child: const Text(
+                        child: Text(
                           'Yeni',
                           style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary),
                         ),
@@ -132,7 +132,7 @@ class BusinessPin extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   color: bg,
-                  border: const Border(
+                  border: Border(
                     right: BorderSide(color: AppColors.primary, width: 1.5),
                     bottom: BorderSide(color: AppColors.primary, width: 1.5),
                   ),
@@ -224,10 +224,10 @@ class PinPreviewSheet extends StatelessWidget {
       if (pin.distanceM != null) Fmt.distance(pin.distanceM),
     ].join(' · ');
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-        boxShadow: [BoxShadow(color: Color(0x382A1812), blurRadius: 24, offset: Offset(0, -6))],
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        boxShadow: [const BoxShadow(color: Color(0x382A1812), blurRadius: 24, offset: Offset(0, -6))],
       ),
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       child: Column(
@@ -262,7 +262,7 @@ class PinPreviewSheet extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(Icons.verified_rounded, size: 18, color: AppColors.secondary),
+                        Icon(Icons.verified_rounded, size: 18, color: AppColors.secondary),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -272,7 +272,7 @@ class PinPreviewSheet extends StatelessWidget {
                           if (RatingText.hasRating(r))
                             TextSpan(
                               text: '★ ${Fmt.rating(r!.average)} · ',
-                              style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
+                              style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
                             ),
                           TextSpan(text: meta),
                         ],
@@ -324,7 +324,7 @@ class _PreviewRow extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.button),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -346,7 +346,7 @@ class _PreviewRow extends StatelessWidget {
                       l.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
                     ),
                     const SizedBox(height: 1),
                     Text(

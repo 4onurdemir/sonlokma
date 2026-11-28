@@ -18,12 +18,12 @@ class CodeErrorText extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_rounded, size: 16, color: AppColors.err),
+                  Icon(Icons.error_rounded, size: 16, color: AppColors.err),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       error!,
-                      style: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
                   ),

@@ -150,7 +150,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                 if (!widget.routeMode) ...[
                   Row(
                     children: [
-                      const Expanded(child: Text('Uzaklık', style: _bold)),
+                      Expanded(child: Text('Uzaklık', style: _bold)),
                       AppBadge(
                         widget.hasLocation ? _km(_draft.radiusKm) : 'Konum kapalı',
                         variant: widget.hasLocation ? BadgeVariant.accent : BadgeVariant.mute,
@@ -167,17 +167,17 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     onChangeEnd: (v) => _update(_draft.copyWith(radiusKm: v)),
                   ),
                   if (widget.hasLocation)
-                    const Row(
+                    Row(
                       children: [
                         Expanded(child: Text('0,5 km', style: _tiny)),
                         Text('10 km', style: _tiny),
                       ],
                     )
                   else
-                    const Text('Konum kapalı', style: _tiny),
+                    Text('Konum kapalı', style: _tiny),
                   const SizedBox(height: 20),
                 ],
-                const Text('Fiyat', style: _bold),
+                Text('Fiyat', style: _bold),
                 RangeSlider(
                   values: RangeValues(lo, hi),
                   min: 0,
@@ -223,7 +223,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Text('Kategori', style: _bold),
+                Text('Kategori', style: _bold),
                 const SizedBox(height: 8),
                 cats.when(
                   data: (list) => Wrap(
@@ -251,7 +251,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text('İlan tipi', style: _bold),
+                Text('İlan tipi', style: _bold),
                 const SizedBox(height: 8),
                 LightSegment<String?>(
                   value: _draft.type,
@@ -261,7 +261,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -280,7 +280,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
             ),
           ),
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(top: BorderSide(color: AppColors.line)),
             ),
             padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + safeBottom),
@@ -298,8 +298,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   static String _km(double v) => '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1).replaceAll('.', ',')} km';
 }
 
-const _bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink);
-const _tiny = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.mute);
+final _bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink);
+final _tiny = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.mute);
 
 class _PriceBox extends StatelessWidget {
   const _PriceBox({required this.label, required this.controller, required this.hint, required this.onChanged});
@@ -408,14 +408,14 @@ Future<void> showSortSheet(BuildContext context, WidgetRef ref) async {
           selected: current == 'distance' && hasLocation,
           enabled: hasLocation,
         ),
-        const Divider(height: 1, color: AppColors.line),
+        Divider(height: 1, color: AppColors.line),
         _SortRow(
           label: 'Fiyat (artan)',
           icon: Icons.trending_up_rounded,
           value: 'price_asc',
           selected: current == 'price_asc',
         ),
-        const Divider(height: 1, color: AppColors.line),
+        Divider(height: 1, color: AppColors.line),
         _SortRow(
           label: 'Fiyat (azalan)',
           icon: Icons.trending_down_rounded,
@@ -493,7 +493,7 @@ class RadioDot extends StatelessWidget {
           ? Container(
               width: 10,
               height: 10,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
             )
           : null,
     );

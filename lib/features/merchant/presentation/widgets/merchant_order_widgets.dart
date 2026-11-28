@@ -92,14 +92,14 @@ class MerchantOrderRow extends ConsumerWidget {
             style: AppTextStyles.caption,
           ),
         ],
-        'no_show' => [const Text('Gelmedi · ödeme sana aktarıldı', style: AppTextStyles.caption)],
+        'no_show' => [Text('Gelmedi · ödeme sana aktarıldı', style: AppTextStyles.caption)],
         'disputed' => [
-          const Text(
+          Text(
             'Müşteri dükkânda olduğunu bildirdi, teslim onaylanmadı. İnceleniyor.',
             style: AppTextStyles.caption,
           ),
         ],
-        'refunded' when o.merchantWarned => [const Text('İade edildi · uyarı aldın', style: AppTextStyles.caption)],
+        'refunded' when o.merchantWarned => [Text('İade edildi · uyarı aldın', style: AppTextStyles.caption)],
         _ => [if (window != null) Text(window, style: AppTextStyles.caption)],
       },
       if (badges.isNotEmpty) ...[const SizedBox(height: 4), Wrap(spacing: 6, runSpacing: 4, children: badges)],
@@ -118,7 +118,7 @@ class MerchantOrderRow extends ConsumerWidget {
       trailing = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.star_rounded, size: 18, color: AppColors.secondary),
+          Icon(Icons.star_rounded, size: 18, color: AppColors.secondary),
           const SizedBox(width: 2),
           Text('${o.rating!.score}', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800)),
         ],

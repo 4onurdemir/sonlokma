@@ -281,11 +281,11 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                     ),
                     Transform.translate(
                       offset: const Offset(0, -24),
-                      child: const Icon(
+                      child: Icon(
                         Icons.location_on_rounded,
                         size: 52,
                         color: AppColors.primary,
-                        shadows: [Shadow(color: Color(0x4D000000), blurRadius: 6, offset: Offset(0, 4))],
+                        shadows: [const Shadow(color: Color(0x4D000000), blurRadius: 6, offset: Offset(0, 4))],
                       ),
                     ),
                   ],
@@ -337,7 +337,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
                         onTap: () => _useCurrentLocation(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 48,
                           height: 48,
                           child: Tooltip(
@@ -408,10 +408,10 @@ class _AddressPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + MediaQuery.paddingOf(context).bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-        boxShadow: [BoxShadow(color: Color(0x332A1812), blurRadius: 30, offset: Offset(0, -10))],
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        boxShadow: [const BoxShadow(color: Color(0x332A1812), blurRadius: 30, offset: Offset(0, -10))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -436,7 +436,7 @@ class _AddressPanel extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   labelError!,
-                  style: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
+                  style: TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
                 ),
               ),
             const SizedBox(height: 12),
@@ -444,7 +444,7 @@ class _AddressPanel extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.place_rounded, color: AppColors.primary),
+              Icon(Icons.place_rounded, color: AppColors.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

@@ -45,7 +45,7 @@ class O6SuspendedScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('NEDEN', style: AppTextStyles.overline),
+                    Text('NEDEN', style: AppTextStyles.overline),
                     const SizedBox(height: 6),
                     Text(reason, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
                   ],

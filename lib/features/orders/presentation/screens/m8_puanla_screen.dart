@@ -115,14 +115,14 @@ class _M8PuanlaScreenState extends ConsumerState<M8PuanlaScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('Yemek nasıldı?', style: AppTextStyles.h3),
+            Text('Yemek nasıldı?', style: AppTextStyles.h3),
             const SizedBox(height: 8),
             StarPicker(key: const Key('m8-food'), value: _food, onChanged: (v) => setState(() => _food = v)),
             if (_fieldErrors['food_score'] != null || (_submitted && _food == 0))
               _ErrText(_fieldErrors['food_score'] ?? missing),
             const SizedBox(height: 20),
-            const Text('Esnaf nasıldı?', style: AppTextStyles.h3),
-            const Text('Güler yüz, zamanında teslim, ilanla uyum', style: AppTextStyles.caption),
+            Text('Esnaf nasıldı?', style: AppTextStyles.h3),
+            Text('Güler yüz, zamanında teslim, ilanla uyum', style: AppTextStyles.caption),
             const SizedBox(height: 8),
             StarPicker(
               key: const Key('m8-business'),

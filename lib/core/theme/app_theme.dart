@@ -13,7 +13,7 @@ export 'app_text_styles.dart';
 /// çoğunlukla `core/widgets` altındaki hazır bileşenleri kullanır.
 abstract final class AppTheme {
   static ThemeData light() {
-    const scheme = ColorScheme(
+    final scheme = ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
@@ -43,7 +43,7 @@ abstract final class AppTheme {
       onInverseSurface: AppColors.snackText,
       inversePrimary: AppColors.accent,
       scrim: AppColors.scrim,
-      shadow: Color(0x402A1812),
+      shadow: const Color(0x402A1812),
     );
 
     OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
@@ -59,7 +59,7 @@ abstract final class AppTheme {
       fontFamily: AppFonts.text,
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkSparkle.splashFactory,
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         displayLarge: AppTextStyles.display,
         headlineLarge: AppTextStyles.h1,
         headlineMedium: AppTextStyles.h2,
@@ -74,7 +74,7 @@ abstract final class AppTheme {
         labelMedium: AppTextStyles.label,
         labelSmall: AppTextStyles.overline,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
         surfaceTintColor: Colors.transparent,
@@ -83,7 +83,7 @@ abstract final class AppTheme {
         centerTitle: false,
         toolbarHeight: AppSpacing.appBarHeight,
         titleTextStyle: AppTextStyles.appBar,
-        systemOverlayStyle: SystemUiOverlayStyle(
+        systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.dark,
           statusBarBrightness: Brightness.light,
@@ -115,7 +115,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
           minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-          side: const BorderSide(color: AppColors.line2, width: 1.5),
+          side: BorderSide(color: AppColors.line2, width: 1.5),
           shape: buttonShape,
           textStyle: AppTextStyles.button,
         ),
@@ -131,10 +131,10 @@ abstract final class AppTheme {
         fillColor: AppColors.surface,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        hintStyle: const TextStyle(color: AppColors.placeholder, fontWeight: FontWeight.w500, fontSize: 15),
+        hintStyle: TextStyle(color: AppColors.placeholder, fontWeight: FontWeight.w500, fontSize: 15),
         prefixIconColor: AppColors.mute,
         suffixIconColor: AppColors.mute,
-        errorStyle: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
+        errorStyle: TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
         errorMaxLines: 3,
         border: border(AppColors.line2, 1.5),
         enabledBorder: border(AppColors.line2, 1.5),
@@ -143,20 +143,20 @@ abstract final class AppTheme {
         focusedErrorBorder: border(AppColors.err, 2),
         disabledBorder: border(AppColors.line, 1.5),
       ),
-      textSelectionTheme: const TextSelectionThemeData(
+      textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.primary,
         selectionColor: AppColors.accentSoft,
         selectionHandleColor: AppColors.primary,
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: const BorderSide(color: AppColors.checkboxBorder, width: 2),
+        side: BorderSide(color: AppColors.checkboxBorder, width: 2),
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.surface,
         ),
         checkColor: const WidgetStatePropertyAll(Colors.white),
       ),
-      radioTheme: const RadioThemeData(fillColor: WidgetStatePropertyAll(AppColors.primary)),
+      radioTheme: RadioThemeData(fillColor: WidgetStatePropertyAll(AppColors.primary)),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? AppColors.primary : const Color(0xFFEADCCE),
@@ -168,12 +168,12 @@ abstract final class AppTheme {
           (s) => s.contains(WidgetState.selected) ? Colors.white : const Color(0xFF8F7A6C),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.accent,
         circularTrackColor: AppColors.accentSoft,
         linearTrackColor: AppColors.accentSoft,
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
       cardTheme: CardThemeData(
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
@@ -181,21 +181,21 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: AppColors.line),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.accentSoft,
-        side: const BorderSide(color: AppColors.line2, width: 1.3),
+        side: BorderSide(color: AppColors.line2, width: 1.3),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
-        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
+        labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
         showCheckmark: false,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.snack,
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
           fontFamily: AppFonts.text,
           color: AppColors.snackText,
           fontSize: 13.5,
@@ -205,19 +205,19 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         modalBarrierColor: AppColors.scrim,
         showDragHandle: false,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         barrierColor: AppColors.scrim,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sheet)),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontFamily: AppFonts.display,
           fontWeight: FontWeight.w700,
           fontSize: 21,
@@ -225,13 +225,13 @@ abstract final class AppTheme {
         ),
         contentTextStyle: AppTextStyles.bodyMute,
       ),
-      tabBarTheme: const TabBarThemeData(
+      tabBarTheme: TabBarThemeData(
         labelColor: AppColors.primary,
         unselectedLabelColor: AppColors.mute,
         indicatorColor: AppColors.primary,
         dividerColor: AppColors.line,
-        labelStyle: TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
-        unselectedLabelStyle: TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
+        labelStyle: const TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},

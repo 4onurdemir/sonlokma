@@ -81,12 +81,12 @@ class _AppTextFieldState extends State<AppTextField> {
           onFieldSubmitted: widget.onSubmitted,
           validator: widget.validator,
           forceErrorText: widget.errorText,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.ink),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.ink),
           decoration: InputDecoration(
             hintText: widget.hint,
             helperText: widget.helper,
             helperStyle: AppTextStyles.caption,
-            errorStyle: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
+            errorStyle: TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
             prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon, size: 21),
             suffixIcon: widget.obscure
                 // ExcludeFocus: klavyede "İleri" göz ikonuna değil sonraki alana geçsin.

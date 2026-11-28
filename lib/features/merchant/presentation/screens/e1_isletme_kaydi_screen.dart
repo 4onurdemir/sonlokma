@@ -316,7 +316,7 @@ class _BottomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),
@@ -499,7 +499,7 @@ class _DocumentStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Vergi levhası', style: AppTextStyles.h3),
+        Text('Vergi levhası', style: AppTextStyles.h3),
         const SizedBox(height: 16),
         if (path == null)
           UploadBox(
@@ -550,7 +550,7 @@ class _DocumentStep extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
-                const Icon(Icons.check_rounded, size: 18, color: AppColors.ok),
+                Icon(Icons.check_rounded, size: 18, color: AppColors.ok),
                 const SizedBox(width: 8),
                 Text(t, style: AppTextStyles.small),
               ],
@@ -623,7 +623,7 @@ class _BranchCard extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.call_outlined, size: 15, color: AppColors.mute),
+                        Icon(Icons.call_outlined, size: 15, color: AppColors.mute),
                         const SizedBox(width: 6),
                         Text(b.phone!, style: AppTextStyles.caption.copyWith(color: AppColors.ink)),
                       ],

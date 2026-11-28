@@ -81,7 +81,7 @@ class _Body extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(o.customerName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-                        const Text('Müşteri', style: AppTextStyles.caption),
+                        Text('Müşteri', style: AppTextStyles.caption),
                       ],
                     ),
                   ),

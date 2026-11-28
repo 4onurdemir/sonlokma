@@ -137,17 +137,17 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                     style: AppTextStyles.body,
                     decoration: InputDecoration(
                       hintText: 'Ürün ya da esnaf ara',
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                         color: AppColors.placeholder,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
-                      prefixIcon: const Icon(Icons.search_rounded, color: AppColors.mute),
+                      prefixIcon: Icon(Icons.search_rounded, color: AppColors.mute),
                       suffixIcon: !hasSearch
                           ? null
                           : IconButton(
                               tooltip: 'Aramayı temizle',
-                              icon: const Icon(Icons.close_rounded, color: AppColors.mute, size: 20),
+                              icon: Icon(Icons.close_rounded, color: AppColors.mute, size: 20),
                               onPressed: () {
                                 _debounce?.cancel();
                                 _search.clear();
@@ -168,7 +168,7 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppRadius.button),
-                        borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+                        borderSide: BorderSide(color: AppColors.accent, width: 1.5),
                       ),
                     ),
                   ),
@@ -223,14 +223,14 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
                       child: Text.rich(
                         TextSpan(
                           text: '$count filtre açık · ',
-                          children: const [
+                          children: [
                             TextSpan(
                               text: 'Temizle',
                               style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
                             ),
                           ],
                         ),
-                        style: const TextStyle(fontSize: 12, color: AppColors.mute, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 12, color: AppColors.mute, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
@@ -324,9 +324,9 @@ class _NoLocationBanner extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
       child: Row(
         children: [
-          const Icon(Icons.location_off_rounded, size: 16, color: AppColors.accent),
+          Icon(Icons.location_off_rounded, size: 16, color: AppColors.accent),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text(
               'Konum kapalı. Uzaklıklar gösterilmiyor.',
               style: TextStyle(color: AppColors.snackText, fontSize: 12, fontWeight: FontWeight.w600),

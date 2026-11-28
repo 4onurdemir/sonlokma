@@ -169,7 +169,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
           ],
           if (widget.mandatory && _stage == _Stage.idle) ...[
             const SizedBox(height: AppSpacing.md),
-            const Text(
+            Text(
               'Devam etmek için bu güncellemeyi kurman gerekiyor.',
               style: AppTextStyles.small,
               textAlign: TextAlign.center,

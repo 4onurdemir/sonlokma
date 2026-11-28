@@ -55,7 +55,7 @@ class _E4aOnizlemeScreenState extends ConsumerState<E4aOnizlemeScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Önizleme')),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.line)),
         ),
@@ -105,7 +105,7 @@ class _PreviewBody extends StatelessWidget {
     Widget row(IconData icon, String label, String value, {bool first = false}) => Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        border: first ? null : const Border(top: BorderSide(color: AppColors.line)),
+        border: first ? null : Border(top: BorderSide(color: AppColors.line)),
       ),
       child: Row(
         children: [
@@ -140,7 +140,7 @@ class _PreviewBody extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              const Icon(Icons.visibility_outlined, size: 19, color: AppColors.secondary),
+              Icon(Icons.visibility_outlined, size: 19, color: AppColors.secondary),
               const SizedBox(width: 10),
               Text('Müşteriler ilanını böyle görecek.', style: AppTextStyles.small.copyWith(color: AppColors.noteInk)),
             ],

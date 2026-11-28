@@ -301,7 +301,7 @@ class _CheckInSection extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.info_outline_rounded, size: 14, color: AppColors.mute),
+              Icon(Icons.info_outline_rounded, size: 14, color: AppColors.mute),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -312,7 +312,7 @@ class _CheckInSection extends StatelessWidget {
             ],
           )
         else
-          const Text('Teslim aralığında aktif olur.', style: AppTextStyles.caption, textAlign: TextAlign.center),
+          Text('Teslim aralığında aktif olur.', style: AppTextStyles.caption, textAlign: TextAlign.center),
       ],
     );
   }
@@ -385,7 +385,7 @@ class _PastStatus extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: AppColors.ok),
+                Icon(Icons.check_circle_rounded, color: AppColors.ok),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -411,10 +411,10 @@ class _PastStatus extends StatelessWidget {
               Row(
                 children: [
                   Text('Yemek ', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
-                  Text(starString(o.rating!.foodScore ?? 0), style: const TextStyle(color: AppColors.secondary)),
+                  Text(starString(o.rating!.foodScore ?? 0), style: TextStyle(color: AppColors.secondary)),
                   const SizedBox(width: 16),
                   Text('Esnaf ', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
-                  Text(starString(o.rating!.businessScore ?? 0), style: const TextStyle(color: AppColors.secondary)),
+                  Text(starString(o.rating!.businessScore ?? 0), style: TextStyle(color: AppColors.secondary)),
                 ],
               ),
           ],
@@ -525,13 +525,13 @@ class _DeliveryCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.radio_button_checked_rounded, size: 16, color: AppColors.ok),
+                Icon(Icons.radio_button_checked_rounded, size: 16, color: AppColors.ok),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     'TESLİM ŞİMDİ · ${TrTime.dative(order.pickupEnd).toUpperCase()} KADAR',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ok),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ok),
                   ),
                 ),
               ],
@@ -568,14 +568,14 @@ class _DeliveryCard extends StatelessWidget {
                       Container(
                         width: 52,
                         height: 52,
-                        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                         child: const Icon(Icons.lock_rounded, color: Colors.white, size: 26),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'QR ${TrTime.locative(opensAt)} açılır',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary),
                       ),
                     ],
                   ),
@@ -585,7 +585,7 @@ class _DeliveryCard extends StatelessWidget {
             const SizedBox(height: 12),
             const _Code4(chars: ['•', '•', '•', '•'], hidden: true),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Teslim aralığı başlayınca QR ve kod görünür.',
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyMute,
@@ -619,7 +619,7 @@ class _QrBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: const [BoxShadow(color: AppColors.line, spreadRadius: 1)],
+        boxShadow: [BoxShadow(color: AppColors.line, spreadRadius: 1)],
       ),
       child: child,
     );
@@ -707,7 +707,7 @@ class _OrderInfoCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.recycling_rounded, size: 18, color: AppColors.ok),
+                Icon(Icons.recycling_rounded, size: 18, color: AppColors.ok),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -725,7 +725,7 @@ class _OrderInfoCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.storefront_rounded, color: AppColors.primary),
+                Icon(Icons.storefront_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: InkWell(

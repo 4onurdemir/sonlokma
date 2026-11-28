@@ -53,7 +53,7 @@ class KvRow extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.only(top: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.line2)),
       ),
       child: row,
@@ -229,13 +229,13 @@ class AccordionCard extends StatefulWidget {
     required this.title,
     required this.child,
     this.initiallyOpen = true,
-    this.iconColor = AppColors.primary,
+    this.iconColor,
   });
   final IconData icon;
   final String title;
   final Widget child;
   final bool initiallyOpen;
-  final Color iconColor;
+  final Color? iconColor; // varsayılan: heading
 
   @override
   State<AccordionCard> createState() => _AccordionCardState();
@@ -262,7 +262,7 @@ class _AccordionCardState extends State<AccordionCard> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  Icon(widget.icon, color: widget.iconColor, size: 22),
+                  Icon(widget.icon, color: widget.iconColor ?? AppColors.primary, size: 22),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(widget.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -287,7 +287,7 @@ class BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),

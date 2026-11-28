@@ -109,7 +109,7 @@ class StatTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.mute),
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.mute),
           ),
           const SizedBox(height: 2),
           Text(
@@ -126,7 +126,7 @@ class StatTile extends StatelessWidget {
           ),
           if (note != null) ...[
             const SizedBox(height: 2),
-            Text(note!, style: const TextStyle(fontSize: 11, color: AppColors.mute)),
+            Text(note!, style: TextStyle(fontSize: 11, color: AppColors.mute)),
           ],
         ],
       ),
@@ -255,12 +255,12 @@ class MeterRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink),
               ),
             ),
             Text(
               '${percent.round()}%',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ink),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ink),
             ),
           ],
         ),
@@ -348,10 +348,10 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ink),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ink),
           ),
         ),
-        if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 11, color: AppColors.mute)),
+        if (trailing != null) Text(trailing!, style: TextStyle(fontSize: 11, color: AppColors.mute)),
       ],
     );
   }

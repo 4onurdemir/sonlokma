@@ -98,9 +98,9 @@ class _O5LocationPermissionScreenState extends ConsumerState<O5LocationPermissio
                   children: [
                     const _MapBadge(),
                     const SizedBox(height: 32),
-                    const Text('Yakınındaki yemekleri görelim', style: AppTextStyles.h1, textAlign: TextAlign.center),
+                    Text('Yakınındaki yemekleri görelim', style: AppTextStyles.h1, textAlign: TextAlign.center),
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       'Konumunu yalnızca çevrendeki ilanları göstermek, uzaklığı hesaplamak ve dükkândayken '
                       'teslim için check-in yapabilmen için kullanırız.',
                       style: AppTextStyles.bodyMute,
@@ -138,7 +138,7 @@ class _MapBadge extends StatelessWidget {
     return Container(
       width: 210,
       height: 210,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [BoxShadow(color: AppColors.accentSoft, spreadRadius: 10)],
       ),
@@ -210,7 +210,7 @@ class _Pin extends StatelessWidget {
             children: [
               Text(
                 rating,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary),
               ),
               const SizedBox(width: 5),
               Container(
@@ -234,7 +234,7 @@ class _Pin extends StatelessWidget {
             child: Container(
               width: 10,
               height: 10,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(
                   right: BorderSide(color: AppColors.primary, width: 1.5),

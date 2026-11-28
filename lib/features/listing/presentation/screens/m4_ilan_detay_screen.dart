@@ -168,14 +168,14 @@ class _M4BodyState extends ConsumerState<_M4Body> {
                       child: PopupMenuButton<String>(
                         tooltip: 'Diğer',
                         onSelected: (_) => _report(),
-                        itemBuilder: (_) => const [
+                        itemBuilder: (_) => [
                           PopupMenuItem(
                             value: 'report',
                             child: Row(
                               children: [
                                 Icon(Icons.flag_outlined, size: 20, color: AppColors.primary),
-                                SizedBox(width: 10),
-                                Text('İlanı raporla'),
+                                const SizedBox(width: 10),
+                                const Text('İlanı raporla'),
                               ],
                             ),
                           ),
@@ -456,7 +456,7 @@ class _AllergenCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (l.allergens.isEmpty)
-            const Text('Esnaf alerjen bilgisi girmedi.', style: AppTextStyles.small)
+            Text('Esnaf alerjen bilgisi girmedi.', style: AppTextStyles.small)
           else
             Wrap(
               spacing: 8,
@@ -493,7 +493,7 @@ class _ContainerCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.recycling_rounded, color: AppColors.ok),
+              Icon(Icons.recycling_rounded, color: AppColors.ok),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -585,7 +585,7 @@ class _InfoRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: divider
-          ? const BoxDecoration(
+          ? BoxDecoration(
               border: Border(top: BorderSide(color: AppColors.line)),
             )
           : null,
@@ -618,7 +618,7 @@ class _Description extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 13, height: 1.45, color: AppColors.noteInk);
+    final style = TextStyle(fontSize: 13, height: 1.45, color: AppColors.noteInk);
     return LayoutBuilder(
       builder: (context, c) {
         final tp = TextPainter(
@@ -634,8 +634,8 @@ class _Description extends StatelessWidget {
             if (long && !open)
               GestureDetector(
                 onTap: onOpen,
-                child: const Padding(
-                  padding: EdgeInsets.only(top: 4),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
                   child: Text('Devamını oku', style: AppTextStyles.link),
                 ),
               ),
@@ -676,7 +676,7 @@ class _BusinessCard extends StatelessWidget {
                       if (r != null && r.count > 0)
                         TextSpan(
                           text: '★ ${Fmt.rating(r.average)} · ',
-                          style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
+                          style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
                         ),
                       TextSpan(text: parts.join(' · ')),
                     ],
@@ -686,7 +686,7 @@ class _BusinessCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
+          Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
         ],
       ),
     );

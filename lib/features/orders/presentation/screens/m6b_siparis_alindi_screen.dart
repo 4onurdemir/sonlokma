@@ -38,17 +38,17 @@ class M6bSiparisAlindiScreen extends ConsumerWidget {
                     Container(
                       width: 112,
                       height: 112,
-                      decoration: const BoxDecoration(color: AppColors.okSoft, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppColors.okSoft, shape: BoxShape.circle),
                       alignment: Alignment.center,
                       child: Container(
                         width: 76,
                         height: 76,
-                        decoration: const BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
                         child: const Icon(Icons.check_rounded, size: 44, color: Colors.white, weight: 700),
                       ),
                     ),
                     const SizedBox(height: 22),
-                    const Text('Siparişin alındı!', style: AppTextStyles.h1, textAlign: TextAlign.center),
+                    Text('Siparişin alındı!', style: AppTextStyles.h1, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     AppCard(
                       child: Column(

@@ -120,8 +120,8 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
                       onSwap: ref.read(routeEndpointsProvider.notifier).swap,
                     ),
                     if (e.same)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 6, left: 4),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, left: 4),
                         child: Text(
                           'Başlangıç ve varış aynı olamaz.',
                           style: TextStyle(color: AppColors.err, fontSize: 12, fontWeight: FontWeight.w600),
@@ -182,17 +182,17 @@ class _M3EveDonusScreenState extends ConsumerState<M3EveDonusScreen> {
                           children: [
                             Text(
                               total != null ? 'Yolunun üstünde $total ilan' : 'Yolunun üstündeki ilanlar',
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
                             ),
                             InkWell(
                               onTap: () => AppSnack.show(
                                 'Şimdilik iki nokta arası düz çizgiye 1 km\'den yakın ilanları gösteriyoruz.',
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text('Koridor ~1 km', style: AppTextStyles.caption),
-                                  SizedBox(width: 4),
+                                  const SizedBox(width: 4),
                                   Icon(Icons.info_outline_rounded, size: 15, color: AppColors.mute),
                                 ],
                               ),
@@ -255,7 +255,7 @@ class _RouteCard extends StatelessWidget {
                   iconColor: AppColors.user,
                   onTap: onFrom,
                 ),
-                const Divider(height: 1, color: AppColors.line),
+                Divider(height: 1, color: AppColors.line),
                 _PointRow(
                   key: const Key('route-to'),
                   label: 'Nereye',
@@ -270,7 +270,7 @@ class _RouteCard extends StatelessWidget {
           IconButton(
             tooltip: 'Yer değiştir',
             onPressed: onSwap,
-            icon: const Icon(Icons.swap_vert_rounded, color: AppColors.primary),
+            icon: Icon(Icons.swap_vert_rounded, color: AppColors.primary),
           ),
         ],
       ),
@@ -310,7 +310,7 @@ class _PointRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.mute),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.mute),
                   ),
                   Text(
                     point?.display ?? 'Seç',
@@ -348,7 +348,7 @@ class _Guidance extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Ev ve iş adresini kaydedersen tek dokunuşla seçersin.', style: AppTextStyles.body),
+                Text('Ev ve iş adresini kaydedersen tek dokunuşla seçersin.', style: AppTextStyles.body),
                 const SizedBox(height: 10),
                 AppButton(
                   label: 'Adres ekle',

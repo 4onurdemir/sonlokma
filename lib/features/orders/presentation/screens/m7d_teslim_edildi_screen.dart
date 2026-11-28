@@ -32,15 +32,15 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const _Confetti(left: 10, top: 20, w: 10, h: 10, color: AppColors.accent, angle: .35),
-                    const _Confetti(right: 16, top: 8, w: 8, h: 14, color: AppColors.secondary, angle: -.44),
-                    const _Confetti(left: 30, bottom: 10, w: 12, h: 6, color: AppColors.ok, angle: -.17),
-                    const _Confetti(right: 30, bottom: 18, w: 9, h: 9, color: AppColors.accent, circle: true),
-                    const _Confetti(left: 4, top: 80, w: 7, h: 7, color: AppColors.secondary, circle: true),
+                    _Confetti(left: 10, top: 20, w: 10, h: 10, color: AppColors.accent, angle: .35),
+                    _Confetti(right: 16, top: 8, w: 8, h: 14, color: AppColors.secondary, angle: -.44),
+                    _Confetti(left: 30, bottom: 10, w: 12, h: 6, color: AppColors.ok, angle: -.17),
+                    _Confetti(right: 30, bottom: 18, w: 9, h: 9, color: AppColors.accent, circle: true),
+                    _Confetti(left: 4, top: 80, w: 7, h: 7, color: AppColors.secondary, circle: true),
                     Container(
                       width: 120,
                       height: 120,
-                      decoration: const BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
                       clipBehavior: Clip.antiAlias,
                       child: OrderThumb(order: order, size: 120, radius: 60),
                     ),
@@ -48,7 +48,7 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Afiyet olsun!\nTeslim aldın.', style: AppTextStyles.h1, textAlign: TextAlign.center),
+              Text('Afiyet olsun!\nTeslim aldın.', style: AppTextStyles.h1, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,

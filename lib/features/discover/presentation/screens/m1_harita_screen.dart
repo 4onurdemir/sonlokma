@@ -154,8 +154,8 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
                       color: AppColors.errSoft,
                       child: InkWell(
                         onTap: () => ref.invalidate(mapPinsProvider),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           child: Text(
                             'İlanlar yüklenemedi · Tekrar dene',
                             style: TextStyle(color: AppColors.err, fontWeight: FontWeight.w700, fontSize: 13),
@@ -236,11 +236,11 @@ class _InfoPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.storefront_rounded, size: 17, color: AppColors.secondary),
+          Icon(Icons.storefront_rounded, size: 17, color: AppColors.secondary),
           const SizedBox(width: 6),
           Text(
             text,
-            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink),
           ),
         ],
       ),
@@ -260,7 +260,7 @@ class _EmptyMapCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             'Yakınında şu an ilan yok. Uzaklığı artırmayı ya da filtreleri temizlemeyi dene.',
             style: AppTextStyles.body,
           ),

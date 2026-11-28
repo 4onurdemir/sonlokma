@@ -26,8 +26,8 @@ Future<bool> confirmAndRemoveListing(BuildContext context, WidgetRef ref, Mercha
       icon: Container(
         width: 44,
         height: 44,
-        decoration: const BoxDecoration(color: AppColors.errSoft, shape: BoxShape.circle),
-        child: const Icon(Icons.visibility_off_rounded, color: AppColors.err),
+        decoration: BoxDecoration(color: AppColors.errSoft, shape: BoxShape.circle),
+        child: Icon(Icons.visibility_off_rounded, color: AppColors.err),
       ),
       title: const Text('İlanı yayından kaldırmak istiyor musun?', textAlign: TextAlign.center),
       content: Column(

@@ -128,7 +128,7 @@ class _Cover extends StatelessWidget {
     final fallback = first != null
         ? Opacity(opacity: .85, child: ListingPhoto(listing: first, emojiSize: 64))
         : Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -169,14 +169,14 @@ class _Cover extends StatelessWidget {
               tooltip: 'Diğer',
               onSelected: (_) =>
                   showReportSheet(context, targetType: 'business', targetId: profile.id, subtitle: profile.name),
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'report',
                   child: Row(
                     children: [
                       Icon(Icons.flag_outlined, size: 20, color: AppColors.primary),
-                      SizedBox(width: 10),
-                      Text('Esnafı raporla'),
+                      const SizedBox(width: 10),
+                      const Text('Esnafı raporla'),
                     ],
                   ),
                 ),
@@ -334,7 +334,7 @@ class _BranchCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.place_rounded, color: AppColors.primary),
+                Icon(Icons.place_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -355,7 +355,7 @@ class _BranchCard extends StatelessWidget {
           Row(
             children: [
               if (phone != null && phone.isNotEmpty) ...[
-                const Icon(Icons.call_rounded, color: AppColors.primary),
+                Icon(Icons.call_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -382,7 +382,7 @@ class _BranchCard extends StatelessWidget {
                 child: IconButton(
                   tooltip: 'Yol tarifi al',
                   onPressed: directions,
-                  icon: const Icon(Icons.directions_rounded, color: AppColors.primary, size: 20),
+                  icon: Icon(Icons.directions_rounded, color: AppColors.primary, size: 20),
                   constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                   padding: EdgeInsets.zero,
                 ),
@@ -404,7 +404,7 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.line)),
       ),
       child: Row(
@@ -556,7 +556,7 @@ class _PastSaleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = Container(
       color: AppColors.accentSoft,
-      child: const Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 22),
+      child: Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 22),
     );
     final url = sale.photoUrl;
     return Padding(
@@ -612,7 +612,7 @@ class _Reviews extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Expanded(child: Text('Değerlendirmeler', style: AppTextStyles.h3)),
+            Expanded(child: Text('Değerlendirmeler', style: AppTextStyles.h3)),
             if (profile.recentReviews.isNotEmpty)
               InkWell(
                 onTap: () => showAppSheet<void>(
@@ -626,7 +626,7 @@ class _Reviews extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (profile.recentReviews.isEmpty)
-          const Text('Henüz değerlendirme yok', style: AppTextStyles.bodyMute)
+          Text('Henüz değerlendirme yok', style: AppTextStyles.bodyMute)
         else
           for (final r in profile.recentReviews) ...[ReviewCard(review: r), const SizedBox(height: 10)],
       ],
@@ -645,7 +645,7 @@ class _AllReviews extends ConsumerWidget {
       onRetry: () => ref.invalidate(reviewsProvider(businessId)),
       loading: const SizedBox(height: 330, child: SkeletonList(count: 3, itemHeight: 90)),
       data: (page) => page.items.isEmpty
-          ? const Text('Henüz değerlendirme yok', style: AppTextStyles.bodyMute)
+          ? Text('Henüz değerlendirme yok', style: AppTextStyles.bodyMute)
           : Column(
               children: [
                 for (final r in page.items) ...[ReviewCard(review: r), const SizedBox(height: 10)],
@@ -704,10 +704,10 @@ class ReviewCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
                 child: Text(
                   r.authorInitials,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary),
                 ),
               ),
               const SizedBox(width: 10),
@@ -751,7 +751,7 @@ class _ScoreText extends StatelessWidget {
       children: [
         TextSpan(
           text: '★ ${score ?? '—'}',
-          style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
+          style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
         ),
       ],
     ),

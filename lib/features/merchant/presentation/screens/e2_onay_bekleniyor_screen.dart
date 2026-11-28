@@ -100,7 +100,7 @@ class _E2OnayBekleniyorScreenState extends ConsumerState<E2OnayBekleniyorScreen>
                 const SizedBox(height: 16),
                 AppButton(label: 'Bilgileri düzelt ve tekrar gönder', icon: Icons.edit_outlined, onPressed: _fix),
               ] else ...[
-                const Text('Onaylanınca bu ekran kendiliğinden açılacak.', style: AppTextStyles.bodyMute),
+                Text('Onaylanınca bu ekran kendiliğinden açılacak.', style: AppTextStyles.bodyMute),
                 const SizedBox(height: 24),
                 const _Timeline(),
               ],
@@ -200,7 +200,7 @@ class _Step extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: border, width: 2),
                     boxShadow: state == _StepState.current
-                        ? const [BoxShadow(color: AppColors.secondarySoft, spreadRadius: 5)]
+                        ? [BoxShadow(color: AppColors.secondarySoft, spreadRadius: 5)]
                         : null,
                   ),
                   child: Icon(icon, size: 17, color: fg),
@@ -266,7 +266,7 @@ class _SummaryCardState extends ConsumerState<_SummaryCard> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  const Icon(Icons.description_outlined, color: AppColors.primary),
+                  Icon(Icons.description_outlined, color: AppColors.primary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text('Başvuru özeti', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -325,17 +325,17 @@ class _Approved extends StatelessWidget {
               Container(
                 width: 120,
                 height: 120,
-                decoration: const BoxDecoration(color: AppColors.okSoft, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.okSoft, shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: Container(
                   width: 82,
                   height: 82,
-                  decoration: const BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
                   child: const Icon(Icons.verified_rounded, size: 44, color: Colors.white),
                 ),
               ),
               const SizedBox(height: 24),
-              const Text('İşletmen onaylandı!', style: AppTextStyles.h1, textAlign: TextAlign.center),
+              Text('İşletmen onaylandı!', style: AppTextStyles.h1, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 260),

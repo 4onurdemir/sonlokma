@@ -87,7 +87,7 @@ class _RoutePointOptions extends ConsumerWidget {
           icon: Icons.pin_drop_outlined,
           title: 'Haritadan seç',
           subtitle: 'Haritayı kaydırıp bir nokta seç',
-          trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
+          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
           onTap: () async {
             final nav = Navigator.of(context);
             final picked = await nav.push<LatLng>(
@@ -130,7 +130,7 @@ class _SavedAddressRow extends StatelessWidget {
         icon: icon,
         title: label,
         subtitle: '$label adresi ekle',
-        trailing: const Icon(Icons.add_rounded, color: AppColors.secondary),
+        trailing: Icon(Icons.add_rounded, color: AppColors.secondary),
         onTap: () {
           final router = GoRouter.of(context);
           Navigator.of(context).pop();
@@ -153,7 +153,7 @@ class _OptionRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
-    this.iconColor = AppColors.primary,
+    this.iconColor,
     this.selected = false,
     this.enabled = true,
     this.trailing,
@@ -161,7 +161,7 @@ class _OptionRow extends StatelessWidget {
   });
 
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor; // varsayılan: heading
   final String title;
   final String? subtitle;
   final bool selected;
@@ -175,12 +175,12 @@ class _OptionRow extends StatelessWidget {
       onTap: enabled ? onTap : null,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: AppColors.line)),
         ),
         child: Row(
           children: [
-            Icon(icon, color: enabled ? iconColor : AppColors.disabledFg),
+            Icon(icon, color: enabled ? (iconColor ?? AppColors.primary) : AppColors.disabledFg),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -201,7 +201,7 @@ class _OptionRow extends StatelessWidget {
             if (trailing != null)
               trailing!
             else if (selected)
-              const Icon(Icons.check_circle_rounded, color: AppColors.primary),
+              Icon(Icons.check_circle_rounded, color: AppColors.primary),
           ],
         ),
       ),
@@ -239,10 +239,10 @@ class _MapPointPickerPageState extends ConsumerState<MapPointPickerPage> {
               children: const [DiscoverTileLayer()],
             ),
           ),
-          const IgnorePointer(
+          IgnorePointer(
             child: Center(
               child: Padding(
-                padding: EdgeInsets.only(bottom: 40),
+                padding: const EdgeInsets.only(bottom: 40),
                 child: Icon(Icons.location_on_rounded, size: 44, color: AppColors.primary),
               ),
             ),

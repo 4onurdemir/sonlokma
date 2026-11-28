@@ -118,7 +118,7 @@ class PhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -176,10 +176,10 @@ class BusinessLogo extends StatelessWidget {
 
 /// Müşteri baş harfleri (.avatar).
 class CustomerAvatar extends StatelessWidget {
-  const CustomerAvatar(this.initials, {super.key, this.size = 40, this.background = AppColors.accentSoft});
+  const CustomerAvatar(this.initials, {super.key, this.size = 40, this.background});
   final String initials;
   final double size;
-  final Color background;
+  final Color? background; // varsayılan: accentSoft
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +187,7 @@ class CustomerAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: background ?? AppColors.accentSoft, shape: BoxShape.circle),
       child: Text(
         initials,
         style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .34, color: AppColors.primary),
@@ -230,7 +230,7 @@ class KvRow extends StatelessWidget {
     if (!total) return row;
     return Container(
       margin: const EdgeInsets.only(top: 6),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.line2)),
       ),
       child: row,
@@ -374,7 +374,7 @@ class CountTabs extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: dark ? AppColors.primary : AppColors.background,
-        border: dark ? null : const Border(bottom: BorderSide(color: AppColors.line)),
+        border: dark ? null : Border(bottom: BorderSide(color: AppColors.line)),
       ),
       child: scrollable
           ? SingleChildScrollView(
@@ -512,7 +512,7 @@ class ListBox extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: AppColors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, color: AppColors.line),
             children[i],
           ],
         ],
@@ -644,7 +644,7 @@ class UploadBox extends StatelessWidget {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
               ),
             ],
           ),
@@ -707,7 +707,7 @@ class MapPreview extends ConsumerWidget {
               ),
             )
           else
-            const ColoredBox(color: AppColors.muteSoft),
+            ColoredBox(color: AppColors.muteSoft),
           const MapCenterPin(size: 38),
         ],
       ),
@@ -835,7 +835,7 @@ class BoxedListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const r = Radius.circular(AppRadius.card);
-    const side = BorderSide(color: AppColors.line);
+    final side = BorderSide(color: AppColors.line);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,

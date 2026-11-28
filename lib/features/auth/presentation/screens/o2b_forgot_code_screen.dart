@@ -78,7 +78,7 @@ class _O2bForgotCodeScreenState extends ConsumerState<O2bForgotCodeScreen> {
             children: [
               TextSpan(
                 text: widget.email,
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
+                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
               ),
               const TextSpan(text: ' adresine gönderdiğimiz 6 haneli kodu yaz.'),
             ],

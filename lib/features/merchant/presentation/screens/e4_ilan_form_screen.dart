@@ -483,7 +483,7 @@ class _E4IlanFormScreenState extends ConsumerState<E4IlanFormScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            const Text('Temel bilgiler', style: AppTextStyles.overline),
+            Text('Temel bilgiler', style: AppTextStyles.overline),
             const SizedBox(height: 10),
             _PhotoStrip(
               key: _photoKey,
@@ -665,7 +665,7 @@ class _PhotoStrip extends StatelessWidget {
                           child: Container(
                             width: 24,
                             height: 24,
-                            decoration: const BoxDecoration(color: AppColors.scrim, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: AppColors.scrim, shape: BoxShape.circle),
                             child: const Icon(Icons.close_rounded, size: 16, color: Colors.white),
                           ),
                         ),
@@ -761,8 +761,8 @@ class _PickupField extends StatelessWidget {
                       onTap: locked ? null : () => onPickTime(true),
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text('–', style: TextStyle(color: AppColors.mute)),
                   ),
                   Expanded(
@@ -923,7 +923,7 @@ class _MoreInfo extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Stok', style: AppTextStyles.label),
+                          Text('Stok', style: AppTextStyles.label),
                           const SizedBox(height: 6),
                           _Stepper(value: stock, min: minStock, onChanged: onStock),
                         ],
@@ -1016,7 +1016,7 @@ class _MoreInfo extends StatelessWidget {
                               'Kabını getirene indirim',
                               style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700),
                             ),
-                            const Text('Plastik kap kurtarılır', style: AppTextStyles.caption),
+                            Text('Plastik kap kurtarılır', style: AppTextStyles.caption),
                           ],
                         ),
                       ),
@@ -1045,7 +1045,7 @@ class _MoreInfo extends StatelessWidget {
                     controlAffinity: ListTileControlAffinity.leading,
                     value: stt,
                     onChanged: (v) => onStt(v ?? false),
-                    title: const Text('Son tüketim tarihi geçmiş ürün koymadım.', style: AppTextStyles.small),
+                    title: Text('Son tüketim tarihi geçmiş ürün koymadım.', style: AppTextStyles.small),
                   ),
                   if (errors['stt_confirmed'] != null)
                     HintLine(errors['stt_confirmed']!, icon: Icons.error_rounded, error: true),
@@ -1106,8 +1106,8 @@ class _CommissionHint extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 1),
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
           child: Icon(Icons.percent_rounded, size: 15, color: AppColors.mute),
         ),
         const SizedBox(width: 6),
@@ -1118,7 +1118,7 @@ class _CommissionHint extends StatelessWidget {
               children: [
                 TextSpan(
                   text: Fmt.money(price - commission),
-                  style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700),
                 ),
                 const TextSpan(text: ' geçer.'),
               ],
@@ -1142,7 +1142,7 @@ class _Suffix extends StatelessWidget {
       widthFactor: 1,
       child: Text(
         text,
-        style: const TextStyle(color: AppColors.mute, fontWeight: FontWeight.w700),
+        style: TextStyle(color: AppColors.mute, fontWeight: FontWeight.w700),
       ),
     ),
   );
@@ -1260,7 +1260,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),

@@ -199,9 +199,9 @@ class _O3RegisterScreenState extends ConsumerState<O3RegisterScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Text.rich(
-                        const TextSpan(
+                        TextSpan(
                           children: [
-                            TextSpan(text: 'Zaten hesabın var mı? '),
+                            const TextSpan(text: 'Zaten hesabın var mı? '),
                             TextSpan(text: 'Giriş yap', style: AppTextStyles.link),
                           ],
                         ),
@@ -276,7 +276,7 @@ class _RoleCard extends StatelessWidget {
                 ),
               ),
               if (selected)
-                const Positioned(
+                Positioned(
                   right: 10,
                   top: 10,
                   child: Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 22),
@@ -361,12 +361,12 @@ class _InlineError extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
-          const Icon(Icons.error_rounded, size: 15, color: AppColors.err),
+          Icon(Icons.error_rounded, size: 15, color: AppColors.err),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
+              style: TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
             ),
           ),
         ],
