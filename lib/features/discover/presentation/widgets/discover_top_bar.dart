@@ -9,6 +9,7 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../providers/discover_providers.dart';
 import 'discover_sheets.dart';
+import 'route_point_sheet.dart';
 
 enum DiscoverView { map, list }
 
@@ -52,6 +53,33 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
     context.go(v == DiscoverView.map ? AppRoutes.discover : AppRoutes.discoverList);
   }
 
+  /// Konum başlığı (yazı + ok): Keşfet'in merkezini seç — şu anki konum / Ev / İş / haritadan nokta.
+  Future<void> _pickCenter() async {
+    final picked = await showRoutePointSheet(
+      context,
+      isFrom: true,
+      title: 'Konum seç',
+      current:
+          ref.read(discoverCenterProvider) ??
+          (ref.read(discoverOriginProvider).value == null
+              ? null
+              : RoutePoint(
+                  kind: RoutePointKind.current,
+                  title: 'Şu anki konumum',
+                  point: ref.read(discoverOriginProvider).value!,
+                )),
+    );
+    if (picked == null || !mounted) return;
+    // Harita "Bu bölgede ara" alanında kalmasın: yeni merkeze dönsün.
+    ref.read(mapSearchAreaProvider.notifier).set(null);
+    if (picked.kind == RoutePointKind.current) {
+      ref.read(discoverCenterProvider.notifier).set(null);
+      refreshDiscoverLocation(ref);
+    } else {
+      ref.read(discoverCenterProvider.notifier).set(picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final (hasSearch, surprise, container, count) = ref.watch(
@@ -66,10 +94,15 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
       if ((s ?? '') != _search.text) _search.text = s ?? '';
     });
 
+    // Elle seçilen merkez: Ev/İş adıyla, haritadan seçilen nokta yer adıyla görünür.
+    final pickedTitle = ref.watch(
+      discoverCenterProvider.select((c) => c == null || c.kind == RoutePointKind.map ? null : c.title),
+    );
+
     final placeText = !locationKnown
         ? 'Konum alınıyor…'
         : hasLocation
-        ? (placeName ?? 'Konum açık')
+        ? (pickedTitle ?? placeName ?? 'Konum açık')
         : null;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -85,7 +118,8 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 InkWell(
-                  onTap: () => refreshDiscoverLocation(ref),
+                  key: const Key('discover-location-title'),
+                  onTap: _pickCenter,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(

@@ -25,10 +25,16 @@ RoutePoint routePointFromAddress(Address a) {
 Address? addressOf(List<Address> list, String label) => list.where((a) => a.label.value == label).firstOrNull;
 
 /// M3.a Nokta seç sheet'i: tek dokunuşla seçilir ve kapanır. [isFrom] → "Nereden?", değilse "Nereye?".
-Future<RoutePoint?> showRoutePointSheet(BuildContext context, {required bool isFrom, RoutePoint? current}) {
+/// [title] verilirse başlık odur (Keşfet konum başlığı: "Konum seç").
+Future<RoutePoint?> showRoutePointSheet(
+  BuildContext context, {
+  required bool isFrom,
+  RoutePoint? current,
+  String? title,
+}) {
   return showAppSheet<RoutePoint>(
     context,
-    title: isFrom ? 'Nereden?' : 'Nereye?',
+    title: title ?? (isFrom ? 'Nereden?' : 'Nereye?'),
     showClose: false,
     child: _RoutePointOptions(current: current),
   );
@@ -40,8 +46,12 @@ class _RoutePointOptions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final origin = ref.watch(discoverOriginProvider.select((a) => a.value));
-    final place = ref.watch(discoverPlaceNameProvider.select((a) => a.value));
+    // "Şu anki konumum" her zaman cihaz konumudur (Keşfet merkezi elle değiştirilmiş olabilir).
+    final hasPickedCenter = ref.watch(discoverCenterProvider.select((c) => c != null));
+    final origin = hasPickedCenter
+        ? ref.watch(deviceOriginProvider.select((a) => a.value))
+        : ref.watch(discoverOriginProvider.select((a) => a.value));
+    final place = hasPickedCenter ? null : ref.watch(discoverPlaceNameProvider.select((a) => a.value));
     final addresses = ref.watch(addressesProvider.select((a) => a.value)) ?? const <Address>[];
     final home = addressOf(addresses, 'home');
     final work = addressOf(addresses, 'work');

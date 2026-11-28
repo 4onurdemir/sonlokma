@@ -28,10 +28,32 @@ final businessRulesProvider = FutureProvider<BusinessRules>(
   (ref) => ref.read(discoverRepositoryProvider).businessRules(),
 );
 
-/// Kullanıcı konumu (izin yoksa null → konumsuz mod). Testte override edilir.
-final discoverOriginProvider = FutureProvider<LatLng?>((ref) async {
+/// Cihazın konumu (izin yoksa null). Testte override edilir.
+final deviceOriginProvider = FutureProvider<LatLng?>((ref) async {
   final p = await ref.watch(currentPositionProvider.future);
   return p == null ? null : LatLng(p.latitude, p.longitude);
+});
+
+/// Konum başlığından elle seçilen Keşfet merkezi (Ev / İş / haritadan nokta). `null` → cihaz konumu.
+/// Oturum değişince sıfırlanır.
+class DiscoverCenterNotifier extends Notifier<RoutePoint?> {
+  @override
+  RoutePoint? build() {
+    ref.watch(sessionProvider.select((s) => s?.user.id));
+    return null;
+  }
+
+  void set(RoutePoint? p) => state = p;
+}
+
+final discoverCenterProvider = NotifierProvider<DiscoverCenterNotifier, RoutePoint?>(DiscoverCenterNotifier.new);
+
+/// Keşfet'in merkezi: elle seçilen nokta, yoksa cihaz konumu (o da yoksa null → konumsuz mod).
+/// Liste uzaklıkları ve harita buna göre hesaplanır. Testte override edilir.
+final discoverOriginProvider = FutureProvider<LatLng?>((ref) async {
+  final picked = ref.watch(discoverCenterProvider);
+  if (picked != null) return picked.point;
+  return ref.watch(deviceOriginProvider.future);
 });
 
 /// Konum satırındaki yer adı ("Avcılar, Cihangir").
