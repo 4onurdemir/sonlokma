@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/config/env.dart';
 import '../../../../core/models/domain.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -10,7 +14,8 @@ import '../../../discover/providers/discover_providers.dart' show businessRulesP
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_widgets.dart';
 
-/// E9 · İşletmem: işletme kartı, müşteri gözüyle profil önizleme, şubeler, unvan/VKN/IBAN (salt okunur), çıkış.
+/// E9 · İşletmem: işletme kartı, işletme bilgileri (E9.a), müşteri gözüyle profil önizleme, şubeler (E1.a ile
+/// ekle/düzenle/sil), unvan/VKN/IBAN (salt okunur), ayarlar, çıkış.
 class E9IsletmemScreen extends ConsumerWidget {
   const E9IsletmemScreen({super.key});
 
@@ -58,6 +63,12 @@ class _Body extends ConsumerWidget {
               AppListCard(
                 children: [
                   AppListTile(
+                    leading: Icons.storefront_outlined,
+                    title: 'İşletme bilgileri',
+                    subtitle: 'Tabela adı, logo, kapak görseli, açıklama',
+                    onTap: () => context.push(AppRoutes.merchantBusinessEdit),
+                  ),
+                  AppListTile(
                     leading: Icons.visibility_outlined,
                     title: 'Müşterinin gördüğü profil',
                     subtitle: 'Önizleme (salt okunur)',
@@ -80,7 +91,18 @@ class _Body extends ConsumerWidget {
                     onTap: () => showAppSheet<void>(
                       context,
                       title: 'Şubeler',
-                      child: _BranchList(branches: b.branches),
+                      child: _BranchList(
+                        branches: b.branches,
+                        // Sheet kapanır, form E9'un üstüne açılır (`extra: true` → doğrudan şube uçları).
+                        onEdit: (br) {
+                          Navigator.of(context, rootNavigator: true).pop();
+                          context.push(AppRoutes.merchantBranchEdit(br.id), extra: true);
+                        },
+                        onAdd: () {
+                          Navigator.of(context, rootNavigator: true).pop();
+                          context.push(AppRoutes.merchantBranchNew, extra: true);
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -95,13 +117,29 @@ class _Body extends ConsumerWidget {
                     KvRow('VKN', b.vkn ?? '—'),
                     KvRow('IBAN', maskIban(b.iban)),
                     const SizedBox(height: 6),
-                    const Text('IBAN değişikliği için destekle iletişime geç.', style: AppTextStyles.tiny),
+                    const Text(
+                      'Unvan, VKN ve IBAN değişikliği yeniden onay gerektirir; destekle iletişime geç.',
+                      style: AppTextStyles.tiny,
+                    ),
+                    InkWell(
+                      onTap: () => launchUrl(Uri(scheme: 'mailto', path: AppEnv.supportEmail)),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text(AppEnv.supportEmail, style: AppTextStyles.link),
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
               AppListCard(
                 children: [
+                  AppListTile(
+                    leading: Icons.settings_outlined,
+                    title: 'Ayarlar',
+                    subtitle: 'Profil fotoğrafı, şifre, tema',
+                    onTap: () => context.push(AppRoutes.settings),
+                  ),
                   AppListTile(
                     leading: Icons.help_outline_rounded,
                     title: 'Yardım',
@@ -216,6 +254,10 @@ class _ProfilePreview extends StatelessWidget {
             ),
           ],
         ),
+        if (b.description != null && b.description!.trim().isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(b.description!.trim(), style: AppTextStyles.small),
+        ],
         const SizedBox(height: 12),
         _BranchList(branches: b.branches),
       ],
@@ -224,8 +266,12 @@ class _ProfilePreview extends StatelessWidget {
 }
 
 class _BranchList extends StatelessWidget {
-  const _BranchList({required this.branches});
+  const _BranchList({required this.branches, this.onEdit, this.onAdd});
   final List<Branch> branches;
+
+  /// Doluysa her şubede "Düzenle" / altta "Şube ekle" çıkar (önizlemede yok).
+  final ValueChanged<Branch>? onEdit;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -248,7 +294,20 @@ class _BranchList extends StatelessWidget {
                       children: [
                         Text(br.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                         Text(br.address, style: AppTextStyles.caption),
+                        if (br.workingHours != null && br.workingHours!.trim().isNotEmpty)
+                          Text(br.workingHours!.trim(), style: AppTextStyles.caption),
                         if (br.phone != null) Text(br.phone!, style: AppTextStyles.caption),
+                        if (onEdit != null) ...[
+                          const SizedBox(height: 8),
+                          AppButton.outline(
+                            key: ValueKey('edit-branch-${br.id}'),
+                            label: 'Düzenle',
+                            icon: Icons.edit_outlined,
+                            size: AppButtonSize.small,
+                            expand: false,
+                            onPressed: () => onEdit!(br),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -258,6 +317,7 @@ class _BranchList extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
+        if (onAdd != null) AppButton.outline(label: 'Şube ekle', icon: Icons.add_rounded, onPressed: onAdd),
       ],
     );
   }
