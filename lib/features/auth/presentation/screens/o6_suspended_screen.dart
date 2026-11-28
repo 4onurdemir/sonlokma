@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/env.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/launch.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../providers/auth_providers.dart';
 import '../widgets/auth_page.dart';
@@ -52,9 +53,12 @@ class O6SuspendedScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          const NoteBox(
-            icon: Icons.support_agent_rounded,
-            text: 'Bir hata olduğunu düşünüyorsan bize yaz: ${AppEnv.supportEmail}',
+          GestureDetector(
+            onTap: () => openExternal(Uri(scheme: 'mailto', path: AppEnv.supportEmail)),
+            child: const NoteBox(
+              icon: Icons.support_agent_rounded,
+              text: 'Bir hata olduğunu düşünüyorsan bize yaz: ${AppEnv.supportEmail}',
+            ),
           ),
         ],
       ),

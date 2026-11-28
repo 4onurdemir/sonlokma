@@ -11,6 +11,7 @@ import '../../../../core/api/api_exception.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/launch.dart';
 import '../../../../core/utils/location_service.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../providers/orders_providers.dart';
@@ -665,9 +666,9 @@ class _OrderInfoCard extends StatelessWidget {
   const _OrderInfoCard({required this.order});
   final CustomerOrder order;
 
-  Future<void> _call(String phone) => launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^\d+]'), '')));
+  Future<void> _call(String phone) => openExternal(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^\d+]'), '')));
 
-  Future<void> _directions(double lat, double lng) => launchUrl(
+  Future<void> _directions(double lat, double lng) => openExternal(
     Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '$lat,$lng'}),
     mode: LaunchMode.externalApplication,
   );
