@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../profile/presentation/screens/m11b_adres_form_screen.dart' show addressNewRoute;
 import '../../../profile/providers/profile_providers.dart';
 import '../../providers/discover_providers.dart';
 import 'map_widgets.dart';
@@ -144,7 +145,7 @@ class _SavedAddressRow extends StatelessWidget {
         onTap: () {
           final router = GoRouter.of(context);
           Navigator.of(context).pop();
-          router.push(AppRoutes.addressNew);
+          router.push(addressNewRoute(kind == RoutePointKind.home ? AddressLabels.home : AddressLabels.work));
         },
       );
     }

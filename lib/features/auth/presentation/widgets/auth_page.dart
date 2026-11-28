@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 
 /// Giriş öncesi ekranların ortak iskeleti: (isteğe bağlı) geri oku, 16 yan boşluk, kaydırılabilir
@@ -33,7 +34,7 @@ class AuthPage extends StatelessWidget {
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
                 tooltip: 'Geri',
-                onPressed: onBack ?? () => context.canPop() ? context.pop() : null,
+                onPressed: onBack ?? () => context.canPop() ? context.pop() : context.go(AppRoutes.login),
               ),
             )
           : null,

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/config/app_info.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/launch.dart';
 import '../../../../core/widgets/stat_widgets.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -28,7 +28,8 @@ class M11ProfilScreen extends ConsumerWidget {
     final addressSummary = ref.watch(
       addressesProvider.select((v) {
         final list = v.value;
-        return list == null || list.isEmpty ? 'Ev, İş' : list.map((a) => a.label.label).toSet().join(', ');
+        if (list == null) return 'Ev, İş';
+        return list.isEmpty ? 'Adres ekle' : list.map((a) => a.label.label).toSet().join(', ');
       }),
     );
 
@@ -131,7 +132,7 @@ class M11ProfilScreen extends ConsumerWidget {
             label: AppEnv.supportEmail,
             icon: Icons.mail_outline_rounded,
             variant: AppButtonVariant.tonal,
-            onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppEnv.supportEmail)),
+            onPressed: () => openExternal(Uri(scheme: 'mailto', path: AppEnv.supportEmail)),
           ),
         ],
       ),

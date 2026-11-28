@@ -305,7 +305,14 @@ class PinPreviewSheet extends StatelessWidget {
           ),
           if (pin.moreCount > 0) ...[
             const SizedBox(height: 8),
-            Text('+${pin.moreCount} ilan daha', textAlign: TextAlign.center, style: AppTextStyles.caption),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => context.push(AppRoutes.business(b.id)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('+${pin.moreCount} ilan daha', textAlign: TextAlign.center, style: AppTextStyles.caption),
+              ),
+            ),
           ],
         ],
       ),

@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/mock/mock_data.dart';
 import 'package:gunsonu/features/listing/presentation/screens/m5_esnaf_profil_screen.dart';
 
+import 'package:gunsonu/features/listing/providers/listing_providers.dart';
+
 import '../orders/test_harness.dart';
 
 void main() {
+  testWidgets('M5 hata durumunda da geri butonu var', (tester) async {
+    await pumpScreen(
+      tester,
+      path: '/isletme/:id',
+      initialLocation: '/isletme/${MockIds.business}',
+      builder: (s) => M5EsnafProfilScreen(businessId: s.pathParameters['id']!),
+      overrides: [businessProfileProvider(MockIds.business).overrideWithValue(const AsyncError('x', StackTrace.empty))],
+    );
+    expect(find.text('Tekrar dene'), findsOneWidget);
+    await tester.tap(find.byTooltip('Geri'));
+    await settle(tester);
+    expect(find.text('nav:/kesfet'), findsOneWidget);
+  });
+
   testWidgets('M5 açılır; Geçmişte sattıkları sekmesi', (tester) async {
     await pumpScreen(
       tester,

@@ -9,6 +9,7 @@ import '../../../../core/models/domain.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/location_service.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_order_widgets.dart';
@@ -501,14 +502,14 @@ class _QrModeState extends ConsumerState<_QrMode> with WidgetsBindingObserver {
   }
 }
 
-class _NoCamera extends StatelessWidget {
+class _NoCamera extends ConsumerWidget {
   const _NoCamera({required this.text, required this.onCode, this.permission = false});
   final String text;
   final VoidCallback onCode;
   final bool permission;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -528,6 +529,17 @@ class _NoCamera extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             AppButton(label: 'Kod ile devam et', expand: false, size: AppButtonSize.medium, onPressed: onCode),
+            if (permission) ...[
+              const SizedBox(height: 8),
+              AppButton(
+                label: 'Ayarları aç',
+                icon: Icons.settings_rounded,
+                variant: AppButtonVariant.tonal,
+                expand: false,
+                size: AppButtonSize.medium,
+                onPressed: () => ref.read(locationServiceProvider).openAppSettings(),
+              ),
+            ],
           ],
         ),
       ),

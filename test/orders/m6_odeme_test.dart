@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/api/api_exception.dart';
 import 'package:gunsonu/core/mock/mock_data.dart';
 import 'package:gunsonu/core/models/domain.dart' show BusinessRules;
+import 'package:gunsonu/features/listing/providers/listing_providers.dart';
 import 'package:gunsonu/features/orders/data/card_validation.dart';
 import 'package:gunsonu/features/orders/data/orders_mock_repository.dart';
 import 'package:gunsonu/features/orders/data/uuid.dart';
@@ -97,6 +99,18 @@ void main() {
     await tester.scrollUntilVisible(line, 200, scrollable: find.byType(Scrollable).first);
     expect(line, findsOneWidget);
     expect(find.textContaining('paranın tamamı iade edilir', findRichText: true), findsNothing);
+  });
+
+  testWidgets('M6: ilan yüklenemezse hata AppBar\'lı Scaffold içinde çizilir', (tester) async {
+    await pumpScreen(
+      tester,
+      path: '/odeme/:listingId',
+      initialLocation: '/odeme/${MockIds.listing}',
+      builder: (s) => M6OdemeScreen(listingId: s.pathParameters['listingId']!),
+      overrides: [listingProvider(MockIds.listing).overrideWithValue(const AsyncError('x', StackTrace.empty))],
+    );
+    expect(find.widgetWithText(AppBar, 'Ödeme'), findsOneWidget);
+    expect(find.text('Tekrar dene'), findsOneWidget);
   });
 
   testWidgets('M6 özet açılır, Öde → M6.a; boş formda hatalar', (tester) async {

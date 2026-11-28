@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/launch.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../discover/presentation/widgets/listing_card.dart';
 import '../../../orders/presentation/widgets/report_form.dart';
@@ -32,17 +33,40 @@ class _M5EsnafProfilScreenState extends ConsumerState<M5EsnafProfilScreen> {
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(businessProfileProvider(widget.businessId));
+    // Veri gelince geri okunu kapak çizer; yüklenirken ve hatada burada.
+    if (value is AsyncLoading || value.hasError) {
+      return Scaffold(
+        body: Stack(
+          children: [
+            AsyncView(
+              value: value,
+              onRetry: () => ref.invalidate(businessProfileProvider(widget.businessId)),
+              loading: ListView(
+                padding: EdgeInsets.zero,
+                children: const [
+                  Skeleton(height: 150, radius: 0),
+                  SizedBox(height: 300, child: SkeletonList(count: 3, itemHeight: 80)),
+                ],
+              ),
+              data: (_) => const SizedBox.shrink(),
+            ),
+            Positioned(
+              left: 12,
+              top: MediaQuery.paddingOf(context).top + 8,
+              child: OverlayIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: 'Geri',
+                onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.discover),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: AsyncView(
         value: value,
         onRetry: () => ref.invalidate(businessProfileProvider(widget.businessId)),
-        loading: ListView(
-          padding: EdgeInsets.zero,
-          children: const [
-            Skeleton(height: 150, radius: 0),
-            SizedBox(height: 300, child: SkeletonList(count: 3, itemHeight: 80)),
-          ],
-        ),
         data: (p) => CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -321,7 +345,7 @@ class _BranchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = branch.branch;
     final phone = b.phone?.trim();
-    void directions() => launchUrl(
+    void directions() => openExternal(
       Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '${b.lat},${b.lng}'}),
       mode: LaunchMode.externalApplication,
     );
@@ -371,7 +395,7 @@ class _BranchCard extends StatelessWidget {
                   icon: Icons.call_rounded,
                   size: AppButtonSize.small,
                   expand: false,
-                  onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^\d+]'), ''))),
+                  onPressed: () => openExternal(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^\d+]'), ''))),
                 ),
                 const SizedBox(width: 8),
               ] else

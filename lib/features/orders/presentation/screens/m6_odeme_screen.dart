@@ -187,6 +187,12 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(listingProvider(widget.listingId));
+    if (value.hasError && value is! AsyncLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Ödeme')),
+        body: ErrorState(error: value.error, onRetry: () => ref.invalidate(listingProvider(widget.listingId))),
+      );
+    }
     return AsyncView(
       value: value,
       onRetry: () => ref.invalidate(listingProvider(widget.listingId)),

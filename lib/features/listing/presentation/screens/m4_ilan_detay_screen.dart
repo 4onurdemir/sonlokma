@@ -25,12 +25,27 @@ class M4IlanDetayScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(listingProvider(listingId));
     return Scaffold(
-      body: AsyncView(
-        value: value,
-        onRetry: () => ref.invalidate(listingProvider(listingId)),
-        loading: const _M4Skeleton(),
-        data: (l) =>
-            const {'expired', 'removed'}.contains(l.status.value) ? const _NotAvailable() : _M4Body(listing: l),
+      body: Stack(
+        children: [
+          AsyncView(
+            value: value,
+            onRetry: () => ref.invalidate(listingProvider(listingId)),
+            loading: const _M4Skeleton(),
+            data: (l) =>
+                const {'expired', 'removed'}.contains(l.status.value) ? const _NotAvailable() : _M4Body(listing: l),
+          ),
+          // Veri gelince geri okunu gövde çizer; yüklenirken ve hatada burada.
+          if (value is AsyncLoading || value.hasError)
+            Positioned(
+              left: 12,
+              top: MediaQuery.paddingOf(context).top + 8,
+              child: OverlayIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: 'Geri',
+                onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.discover),
+              ),
+            ),
+        ],
       ),
     );
   }

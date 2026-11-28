@@ -56,14 +56,15 @@ class _E3aIlanlarimScreenState extends ConsumerState<E3aIlanlarimScreen> {
                   data: (page) => page.items.isEmpty
                       ? EmptyState(
                           icon: Icons.storefront_outlined,
-                          title: 'Henüz ilanın yok.',
+                          title: _tab == 0 ? 'Henüz ilanın yok.' : 'Geçmiş ilan yok.',
                           actions: [
-                            AppButton(
-                              label: 'İlan oluştur',
-                              icon: Icons.add_rounded,
-                              expand: false,
-                              onPressed: () => context.push(AppRoutes.merchantListingNew),
-                            ),
+                            if (_tab == 0)
+                              AppButton(
+                                label: 'İlan oluştur',
+                                icon: Icons.add_rounded,
+                                expand: false,
+                                onPressed: () => context.push(AppRoutes.merchantListingNew),
+                              ),
                           ],
                         )
                       : ListView.builder(
