@@ -298,8 +298,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   static String _km(double v) => '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1).replaceAll('.', ',')} km';
 }
 
-final _bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink);
-final _tiny = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.mute);
+TextStyle get _bold => TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink);
+TextStyle get _tiny => TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.mute);
 
 class _PriceBox extends StatelessWidget {
   const _PriceBox({required this.label, required this.controller, required this.hint, required this.onChanged});

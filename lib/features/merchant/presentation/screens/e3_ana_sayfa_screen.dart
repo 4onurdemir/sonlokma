@@ -149,7 +149,7 @@ class _Body extends ConsumerWidget {
               border: Border.all(color: AppColors.line),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.ink.withValues(alpha: .35),
+                  color: AppPalette.light.ink.withValues(alpha: .35),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                   spreadRadius: -10,

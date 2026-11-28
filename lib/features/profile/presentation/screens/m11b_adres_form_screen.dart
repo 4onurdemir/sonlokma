@@ -275,7 +275,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                       width: 14,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: AppColors.ink.withValues(alpha: .3),
+                        color: AppPalette.light.ink.withValues(alpha: .3),
                         borderRadius: const BorderRadius.all(Radius.elliptical(7, 3)),
                       ),
                     ),

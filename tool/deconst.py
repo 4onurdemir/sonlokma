@@ -4,7 +4,8 @@ kullanılamaz. Bu betik `dart analyze` çıktısındaki const hatalarını MEKAN
 
   * hatayı saran en içteki `const` anahtar sözcüğünü kaldırır
     (`const Text(..., style: AppTextStyles.h1)` → `Text(...)`),
-  * `const x = <token içeren ifade>` bildirimini `final` yapar,
+  * yerel `const x = <token içeren ifade>` bildirimini `final`, `static const` / üst düzey const'ı
+    getter yapar (`static TextStyle get x => ...`; `final` paleti ilk erişimde dondururdu),
   * `this.renk = AppColors.x` varsayılan parametresini `Color? renk` + başlatıcı listesinde
     `renk = renk ?? AppColors.x` yapar (kurucu const olmaktan çıkar),
   * hata kalmayınca `dart fix --apply` ile const'ı mümkün olan alt ifadelere geri koyar.
@@ -32,6 +33,7 @@ CONST_CODES = re.compile(
 FIX_CODES = 'prefer_const_constructors,prefer_const_literals_to_create_immutables,prefer_const_declarations,unnecessary_const'
 
 OPEN, CLOSE = '([{', ')]}'
+WARNINGS = []  # tipi çıkarılamayan static/üst düzey const → final (satır no); elle getter yapılmalı
 
 
 def analyze():
@@ -133,6 +135,26 @@ def flatten(segment):
     return segment
 
 
+DECL_PARTS = re.compile(r'const\s+(?:(?P<type>[\w.<>?, ]+?)\s+)?(?P<name>\w+)\s*=\s*(?P<init>[A-Z]\w*)?')
+
+
+def is_static(masked, const_pos):
+    return masked[:const_pos].rstrip().endswith('static')
+
+
+def decl_edit(masked, start, end, member):
+    """Yerel `const x = ...` → `final`. Üst düzey / `static const` ise `final` paleti ilk erişimde
+    dondurur (tema değişince eski renk kalır); o yüzden getter yapılır: `static Tip get x => ...`."""
+    if not member:
+        return (start, end, 'final')
+    m = DECL_PARTS.match(masked, start)
+    kind = m and (m.group('type') or m.group('init'))
+    if not kind:
+        WARNINGS.append(masked.count('\n', 0, start) + 1)
+        return (start, end, 'final')
+    return (start, m.end() - len(m.group('init') or ''), '%s get %s => ' % (kind, m.group('name')))
+
+
 def find_const_edit(masked, offset):
     """Hata konumunu saran en içteki const için (başlangıç, bitiş, yeni_metin) ya da None."""
     stack = opener_stack(masked, offset)
@@ -148,7 +170,7 @@ def find_const_edit(masked, offset):
         for m in CONST_DECL.finditer(stmt):
             pass
         if m:
-            return (base + m.start(), base + m.end(), 'final')
+            return decl_edit(masked, base + m.start(), base + m.end(), member=(k == 0 or is_static(masked, base + m.start())))
         if k > 0:
             op = stack[k - 1]
             m = CONST_BEFORE_OPENER.search(masked[:op])
@@ -239,6 +261,9 @@ def fix_round(errors):
             found = None
             if 'DEFAULT_VALUE' in code.upper():
                 found = fix_default_value(src, masked, off)
+            if found is None and re.match(r'const\b[ \t]*', masked[off:]):
+                # hata doğrudan `const` sözcüğünde (ör. const olmayan kurucuya `const Foo()`)
+                found = [(off, off + re.match(r'const\b[ \t]*', masked[off:]).end(), '')]
             if found is None:
                 one = find_const_edit(masked, off)
                 found = [one] if one else None
@@ -247,6 +272,9 @@ def fix_round(errors):
                 continue
             for start, end, text in found:
                 edits.setdefault((start, end), text)
+        while WARNINGS:
+            print('deconst: UYARI %s:%d static/üst düzey const → final oldu; paleti dondurur, getter yap.'
+                  % (path, WARNINGS.pop()))
         if not edits:
             continue
         # çakışan aralıkları at (aynı tur içinde bir dosyada örtüşen iki düzenleme olmasın)

@@ -184,7 +184,7 @@ class ListingPhoto extends StatelessWidget {
     'market-paketli-urun': [Color(0xFFF5E2C4), Color(0xFFD7A060), Color(0xFF8E5630)],
     'surpriz': [Color(0xFFF1E1D0), Color(0xFFCFA27B), Color(0xFF7E4A33)],
   };
-  static final _fallback = [const Color(0xFFF1DCC6), AppColors.accent, AppColors.secondary];
+  static const _fallback = [Color(0xFFF1DCC6), Color(0xFFD69A63), Color(0xFFA8693F)]; // accent, secondary (açık palet)
   static const _emoji = <String, String>{
     'pastane-tatli': '🎂',
     'firin-ekmek-pogaca': '🥖',

@@ -213,7 +213,7 @@ class AppPalette {
     ink: Color(0xFFF5E9DC),
     mute: Color(0xFFBCA698),
     line: Color(0xFF3A2A22),
-    line2: Color(0xFF54402F),
+    line2: Color(0xFF65503F),
     placeholder: Color(0xFF937E71),
     // Durum
     ok: Color(0xFF74C389),
@@ -243,7 +243,7 @@ class AppPalette {
     mapInk: Color(0xFF4A2419),
     disabledBg: Color(0xFF2E221C),
     disabledFg: Color(0xFF7A675D),
-    segmentBg: Color(0xFF2F221B),
+    segmentBg: Color(0xFF150E0B),
     skeleton: Color(0xFF2C201A),
     skeletonHi: Color(0xFF3A2B23),
     chevron: Color(0xFF7D685C),

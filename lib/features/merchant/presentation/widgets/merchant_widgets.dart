@@ -122,12 +122,12 @@ class PhotoPlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.accentSoft, AppColors.accent, AppColors.secondary],
+          colors: [AppPalette.light.accentSoft, AppPalette.light.accent, AppPalette.light.secondary],
           stops: [0, .6, 1],
         ),
       ),
       child: Center(
-        child: Icon(icon, size: iconSize, color: AppColors.surface),
+        child: Icon(icon, size: iconSize, color: AppPalette.light.surface),
       ),
     );
   }
@@ -252,7 +252,7 @@ class AppSegment<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: dark ? AppColors.surface.withValues(alpha: .16) : AppColors.segmentBg,
+        color: dark ? AppPalette.light.surface.withValues(alpha: .16) : AppColors.segmentBg,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
@@ -271,7 +271,7 @@ class AppSegment<T> extends StatelessWidget {
                     boxShadow: v == value
                         ? [
                             BoxShadow(
-                              color: AppColors.ink.withValues(alpha: .14),
+                              color: AppPalette.light.ink.withValues(alpha: .14),
                               blurRadius: 3,
                               offset: const Offset(0, 1),
                             ),

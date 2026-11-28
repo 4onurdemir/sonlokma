@@ -132,7 +132,7 @@ class _Cover extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.accentSoft, AppColors.accent, AppColors.secondary],
+                colors: [AppPalette.light.accentSoft, AppPalette.light.accent, AppPalette.light.secondary],
               ),
             ),
             child: const Icon(Icons.storefront_rounded, size: 56, color: Colors.white),

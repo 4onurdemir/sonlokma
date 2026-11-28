@@ -156,7 +156,7 @@ class _MapBadge extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.accent.withValues(alpha: .08),
-                  border: Border.all(color: AppColors.heading.withValues(alpha: .45), width: 1.5),
+                  border: Border.all(color: AppColors.mapInk.withValues(alpha: .45), width: 1.5),
                 ),
               ),
             ),
