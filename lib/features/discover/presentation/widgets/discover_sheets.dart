@@ -21,13 +21,17 @@ Future<void> showFilterSheet(BuildContext context, WidgetRef ref, {bool routeMod
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    builder: (_) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: .9,
-      minChildSize: .5,
-      maxChildSize: 1,
-      builder: (context, scroll) =>
-          FilterSheet(initial: current, hasLocation: hasLocation, routeMode: routeMode, scrollController: scroll),
+    // Klavye açılınca sheet yukarı çekilir; alttaki "Uygula" klavyenin altında kalmaz.
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .9,
+        minChildSize: .5,
+        maxChildSize: 1,
+        builder: (context, scroll) =>
+            FilterSheet(initial: current, hasLocation: hasLocation, routeMode: routeMode, scrollController: scroll),
+      ),
     ),
   );
   if (result == null) return;

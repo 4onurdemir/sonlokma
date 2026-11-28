@@ -63,85 +63,91 @@ class _E7MusteriyiPuanlaScreenState extends ConsumerState<E7MusteriyiPuanlaScree
             child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _close),
           ),
           Container(
+            // Klavye açıkken panel ekrana sığmazsa içerik kayar ("Gönder" erişilebilir kalır).
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).top,
+            ),
             decoration: const BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
             ),
             padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
-            child: AsyncView(
-              value: value,
-              onRetry: () => ref.invalidate(merchantOrderProvider(widget.orderId)),
-              loading: const SizedBox(height: 280, child: Center(child: GunSonuLoader())),
-              data: (o) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 14),
-                      decoration: BoxDecoration(color: AppColors.sheetHandle, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Expanded(child: Text('Müşteriyi puanla', style: AppTextStyles.h2.copyWith(fontSize: 20))),
-                      GestureDetector(
-                        onTap: _close,
-                        child: Text('Daha sonra', style: AppTextStyles.link.copyWith(fontSize: 13)),
+            child: SingleChildScrollView(
+              child: AsyncView(
+                value: value,
+                onRetry: () => ref.invalidate(merchantOrderProvider(widget.orderId)),
+                loading: const SizedBox(height: 280, child: Center(child: GunSonuLoader())),
+                data: (o) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 14),
+                        decoration: BoxDecoration(color: AppColors.sheetHandle, borderRadius: BorderRadius.circular(2)),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      CustomerAvatar(o.initials),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(o.customerName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-                            Text(
-                              [
-                                orderLine(o),
-                                if (o.order.deliveredAt != null) Fmt.time(o.order.deliveredAt!),
-                              ].join(' · '),
-                              style: AppTextStyles.caption,
-                            ),
-                          ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(child: Text('Müşteriyi puanla', style: AppTextStyles.h2.copyWith(fontSize: 20))),
+                        GestureDetector(
+                          onTap: _close,
+                          child: Text('Daha sonra', style: AppTextStyles.link.copyWith(fontSize: 13)),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Text('Müşteri nasıldı?', style: AppTextStyles.h3),
-                  const SizedBox(height: 8),
-                  StarPicker(value: _score, onChanged: _loading ? null : (v) => setState(() => _score = v)),
-                  if (_submitted && _score == 0) ...[
-                    const SizedBox(height: 6),
-                    const HintLine('Puan vermek için yıldızlara dokun.', icon: Icons.error_rounded, error: true),
-                  ],
-                  const SizedBox(height: 14),
-                  FieldBlock(
-                    label: 'Not',
-                    optional: true,
-                    child: AppTextField(
-                      controller: _note,
-                      hint: 'Ör. Zamanında geldi, kibardı.',
-                      maxLines: 3,
-                      inputFormatters: [LengthLimitingTextInputFormatter(300)],
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  const NoteBox(
-                    icon: Icons.visibility_off_outlined,
-                    text: 'Puanın müşteriye gösterilmez, güvenliği artırmak için kullanılır.',
-                  ),
-                  const SizedBox(height: 14),
-                  AppButton(label: 'Gönder', loading: _loading, onPressed: _send),
-                ],
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        CustomerAvatar(o.initials),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(o.customerName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                              Text(
+                                [
+                                  orderLine(o),
+                                  if (o.order.deliveredAt != null) Fmt.time(o.order.deliveredAt!),
+                                ].join(' · '),
+                                style: AppTextStyles.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('Müşteri nasıldı?', style: AppTextStyles.h3),
+                    const SizedBox(height: 8),
+                    StarPicker(value: _score, onChanged: _loading ? null : (v) => setState(() => _score = v)),
+                    if (_submitted && _score == 0) ...[
+                      const SizedBox(height: 6),
+                      const HintLine('Puan vermek için yıldızlara dokun.', icon: Icons.error_rounded, error: true),
+                    ],
+                    const SizedBox(height: 14),
+                    FieldBlock(
+                      label: 'Not',
+                      optional: true,
+                      child: AppTextField(
+                        controller: _note,
+                        hint: 'Ör. Zamanında geldi, kibardı.',
+                        maxLines: 3,
+                        inputFormatters: [LengthLimitingTextInputFormatter(300)],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const NoteBox(
+                      icon: Icons.visibility_off_outlined,
+                      text: 'Puanın müşteriye gösterilmez, güvenliği artırmak için kullanılır.',
+                    ),
+                    const SizedBox(height: 14),
+                    AppButton(label: 'Gönder', loading: _loading, onPressed: _send),
+                  ],
+                ),
               ),
             ),
           ),

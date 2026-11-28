@@ -72,9 +72,21 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        _SavedFigure(value: Fmt.money(o.savedAmount), label: 'tasarruf ettin'),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: _SavedFigure(value: Fmt.money(o.savedAmount), label: 'tasarruf ettin'),
+                          ),
+                        ),
                         const SizedBox(width: 18),
-                        _SavedFigure(value: Fmt.kg(o.savedKg), label: 'yemek kurtardın'),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: _SavedFigure(value: Fmt.kg(o.savedKg), label: 'yemek kurtardın'),
+                          ),
+                        ),
                       ],
                     ),
                   ],
