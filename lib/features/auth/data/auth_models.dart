@@ -41,20 +41,30 @@ abstract final class BusinessStatus {
 }
 
 class AppUser {
-  const AppUser({required this.id, required this.name, required this.email, required this.emailVerified});
+  const AppUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.emailVerified,
+    this.avatarUrl,
+  });
   final String id;
   final String name;
   final String email;
   final bool emailVerified;
+
+  /// Profil fotoğrafının tam adresi; yoksa (ya da 1.0.0 backend'de alan yoksa) null.
+  final String? avatarUrl;
 
   factory AppUser.fromJson(Json j) => AppUser(
     id: '${j['id'] ?? ''}',
     name: '${j['name'] ?? ''}',
     email: '${j['email'] ?? ''}',
     emailVerified: j['email_verified'] == true,
+    avatarUrl: j['avatar_url'] is String && (j['avatar_url'] as String).isNotEmpty ? j['avatar_url'] as String : null,
   );
 
-  Json toJson() => {'id': id, 'name': name, 'email': email, 'email_verified': emailVerified};
+  Json toJson() => {'id': id, 'name': name, 'email': email, 'email_verified': emailVerified, 'avatar_url': avatarUrl};
 }
 
 class AppProfile {

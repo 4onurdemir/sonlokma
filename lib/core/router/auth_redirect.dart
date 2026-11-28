@@ -29,6 +29,9 @@ String? authRedirect(AuthState auth, GoRouterState state) {
   final home = homeFor(auth);
   if (AppRoutes.publicRoutes.contains(loc)) return home;
 
+  // Ayarlar iki role de açık (işletmesi olmayan / onay bekleyen esnaf dahil).
+  if (loc == AppRoutes.settings) return null;
+
   final isMerchantRoute = loc.startsWith(AppRoutes.merchantPrefix);
 
   if (s.isCustomer) {

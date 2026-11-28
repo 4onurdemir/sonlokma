@@ -42,6 +42,7 @@ import '../../features/profile/presentation/screens/m11_profil_screen.dart';
 import '../../features/profile/presentation/screens/m11a_adreslerim_screen.dart';
 import '../../features/profile/presentation/screens/m11b_adres_form_screen.dart';
 import '../../features/profile/presentation/screens/m11c_analitigim_screen.dart';
+import '../../features/profile/presentation/screens/m12_ayarlar_screen.dart';
 import 'auth_redirect.dart';
 import 'routes.dart';
 import 'shells.dart';
@@ -156,6 +157,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => M11bAdresFormScreen(addressId: s.pathParameters['id']),
       ),
       GoRoute(path: AppRoutes.myAnalytics, builder: (_, _) => const M11cAnalitigimScreen()),
+
+      // ---------------- Ortak (oturumlu, tam ekran) ----------------
+      GoRoute(path: AppRoutes.settings, builder: (_, _) => const M12AyarlarScreen()),
 
       // ---------------- Esnaf: kayıt/onay ----------------
       GoRoute(path: AppRoutes.merchantRegister, builder: (_, _) => const E1IsletmeKaydiScreen()),

@@ -157,6 +157,26 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(session: session);
   }
 
+  // ---- Ayarlar: `me` gövdesi dönen çağrılar oturumu yerinde günceller (ad/fotoğraf her yerde anında değişir). ----
+
+  Future<void> updateName(String name) async => _setSession(await _repo.updateName(name));
+  Future<void> uploadAvatar(String filePath) async => _setSession(await _repo.uploadAvatar(filePath));
+  Future<void> removeAvatar() async => _setSession(await _repo.removeAvatar());
+
+  Future<String> changePassword({required String currentPassword, required String password}) =>
+      _repo.changePassword(currentPassword: currentPassword, password: password);
+
+  /// Hesabı siler (204) ve yerel oturumu temizler → router girişe götürür.
+  Future<void> deleteAccount(String password) async {
+    await _repo.deleteAccount(password: password);
+    await _storage.clear();
+    state = AuthState(status: AuthStatus.unauthenticated, locationPrompted: state.locationPrompted);
+  }
+
+  void _setSession(AppSession session) {
+    if (state.isAuthenticated) state = state.copyWith(session: session);
+  }
+
   Future<void> logout() async {
     if (state.isAuthenticated) {
       try {

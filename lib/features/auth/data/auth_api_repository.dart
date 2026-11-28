@@ -1,5 +1,7 @@
 import 'dart:io' show Platform;
 
+import 'package:dio/dio.dart' show FormData, MultipartFile;
+
 import '../../../core/config/app_info.dart';
 import '../../../core/api/api_client.dart';
 import 'auth_models.dart';
@@ -77,5 +79,35 @@ class ApiAuthRepository implements AuthRepository {
       body: {'email': email, 'code': code, 'password': password, 'password_confirmation': password},
     );
     return '${body['message'] ?? 'Şifren güncellendi. Yeni şifrenle giriş yap.'}';
+  }
+
+  @override
+  Future<AppSession> updateName(String name) async =>
+      AppSession.fromJson(await _api.patchJson('/auth/me', body: {'name': name.trim()}));
+
+  @override
+  Future<AppSession> uploadAvatar(String filePath) async {
+    final form = FormData()
+      ..files.add(
+        MapEntry('avatar', await MultipartFile.fromFile(filePath, filename: filePath.split(RegExp(r'[/\\]')).last)),
+      );
+    return AppSession.fromJson(await _api.postMultipart('/auth/me/avatar', form));
+  }
+
+  @override
+  Future<AppSession> removeAvatar() async => AppSession.fromJson(await _api.deleteJson('/auth/me/avatar'));
+
+  @override
+  Future<String> changePassword({required String currentPassword, required String password}) async {
+    final body = await _api.postJson(
+      '/auth/change-password',
+      body: {'current_password': currentPassword, 'password': password, 'password_confirmation': password},
+    );
+    return '${body['message'] ?? 'Şifren güncellendi.'}';
+  }
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    await _api.deleteJson('/auth/me', body: {'password': password});
   }
 }

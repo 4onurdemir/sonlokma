@@ -14,13 +14,19 @@ import 'auth_repository.dart';
 /// - `askida@gunsonu.test`    askıya alınmış müşteri (→ O6)
 /// - `dogrulanmamis@gunsonu.test` e-postası doğrulanmamış (→ O4)
 class MockAuthRepository implements AuthRepository {
-  MockAuthRepository(this._storage);
+  MockAuthRepository(this._storage, {this._latency = const Duration(milliseconds: 450)});
   final TokenStorage _storage;
+  final Duration _latency;
 
   static const mockCode = '123456';
-  static const _latency = Duration(milliseconds: 450);
+  static final Map<String, _MockUser> _users = _seed();
 
-  static final Map<String, _MockUser> _users = {
+  /// Testler arasında hazır hesaplara dön.
+  static void reset() => _users
+    ..clear()
+    ..addAll(_seed());
+
+  static Map<String, _MockUser> _seed() => {
     for (final u in [
       _MockUser('01MOCKUSER0000000000000001', 'Elif Yıldız', 'musteri@gunsonu.test', AppRole.customer),
       _MockUser(
@@ -146,6 +152,11 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<AppSession> me() async {
     await Future<void>.delayed(_latency);
+    return (await _current()).session;
+  }
+
+  /// Token'ın sahibi; yoksa 401.
+  Future<_MockUser> _current() async {
     final token = _storage.token ?? await _storage.read();
     final email = token != null && token.startsWith('mock:') ? token.substring(5) : null;
     final user = email == null ? null : _users[email];
@@ -156,7 +167,69 @@ class MockAuthRepository implements AuthRepository {
         statusCode: 401,
       );
     }
+    return user;
+  }
+
+  @override
+  Future<AppSession> updateName(String name) async {
+    await Future<void>.delayed(_latency);
+    final user = await _current();
+    user.name = name.trim();
     return user.session;
+  }
+
+  @override
+  Future<AppSession> uploadAvatar(String filePath) async {
+    await Future<void>.delayed(_latency);
+    final user = await _current();
+    user.avatarUrl = Uri.file(filePath).toString(); // mock: yerel dosya (UserAvatar `file://` de çizer)
+    return user.session;
+  }
+
+  @override
+  Future<AppSession> removeAvatar() async {
+    await Future<void>.delayed(_latency);
+    final user = await _current();
+    user.avatarUrl = null;
+    return user.session;
+  }
+
+  @override
+  Future<String> changePassword({required String currentPassword, required String password}) async {
+    await Future<void>.delayed(_latency);
+    final user = await _current();
+    if (user.password != currentPassword) {
+      throw const ApiException(
+        message: 'Mevcut şifren hatalı.',
+        code: ApiErrorCode.validationFailed,
+        statusCode: 422,
+        fieldErrors: {'current_password': 'Mevcut şifren hatalı.'},
+      );
+    }
+    user.password = password;
+    return 'Şifren güncellendi.';
+  }
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    await Future<void>.delayed(_latency);
+    final user = await _current();
+    if (user.password != password) {
+      throw const ApiException(
+        message: 'Şifren hatalı.',
+        code: ApiErrorCode.validationFailed,
+        statusCode: 422,
+        fieldErrors: {'password': 'Şifren hatalı.'},
+      );
+    }
+    if (user.role == AppRole.merchant) {
+      throw const ApiException(
+        message: 'İşletme hesabını silmek için destekle iletişime geç.',
+        code: 'merchant_account',
+        statusCode: 409,
+      );
+    }
+    _users.remove(user.email);
   }
 
   @override
@@ -206,7 +279,8 @@ class _MockUser {
   });
 
   final String id;
-  final String name;
+  String name;
+  String? avatarUrl;
   final String email;
   final String role;
   final SessionBusiness? business;
@@ -216,7 +290,7 @@ class _MockUser {
   String password;
 
   AppSession get session => AppSession(
-    user: AppUser(id: id, name: name, email: email, emailVerified: verified),
+    user: AppUser(id: id, name: name, email: email, emailVerified: verified, avatarUrl: avatarUrl),
     profile: AppProfile(
       role: LabeledValue(role, role == AppRole.customer ? 'Müşteri' : 'Esnaf'),
       status: LabeledValue(status, switch (status) {

@@ -35,11 +35,13 @@ final testAddresses = [
 ];
 
 /// Keşfet ekranını ağ/konum/karo olmadan açar. Başlangıç yolu: [initial].
+/// [deviceOriginOnly] → yalnız cihaz konumu sabitlenir; elle seçilen merkez (konum başlığı) gerçek zincirle çalışır.
 Future<void> pumpDiscover(
   WidgetTester tester, {
   required String initial,
   LatLng? origin = testOrigin,
   List<Address>? addresses,
+  bool deviceOriginOnly = false,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.6;
@@ -70,7 +72,10 @@ Future<void> pumpDiscover(
       overrides: [
         discoverRepositoryProvider.overrideWithValue(MockDiscoverRepository(latency: Duration.zero)),
         discoverMapTilesProvider.overrideWithValue(false),
-        discoverOriginProvider.overrideWith((ref) async => origin),
+        if (deviceOriginOnly)
+          deviceOriginProvider.overrideWith((ref) async => origin)
+        else
+          discoverOriginProvider.overrideWith((ref) async => origin),
         addressesProvider.overrideWith((ref) async => addresses ?? testAddresses),
       ],
       child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),

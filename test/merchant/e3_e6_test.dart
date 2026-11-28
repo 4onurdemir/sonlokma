@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/models/domain.dart';
 import 'package:gunsonu/core/router/routes.dart';
 import 'package:gunsonu/features/merchant/providers/merchant_providers.dart';
+import 'package:gunsonu/features/merchant/presentation/screens/e3_ana_sayfa_screen.dart';
+import 'package:gunsonu/features/merchant/presentation/screens/e9_isletmem_screen.dart';
 
 import 'merchant_test_helpers.dart';
 
@@ -58,6 +60,17 @@ void main() {
     });
     expect(legacy.todayListings.single.soldCount, 2);
     expect(legacy.todaySold, isEmpty);
+  });
+
+  testWidgets('E3: sağ üstteki avatara dokununca İşletmem sekmesi açılır', (tester) async {
+    await pumpMerchant(tester, AppRoutes.merchantHome);
+    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'İşletmem'), findsOneWidget);
+    expect(tester.getSize(find.byKey(const Key('e3-avatar'))).shortestSide, greaterThanOrEqualTo(44));
+
+    await tester.tap(find.byKey(const Key('e3-avatar')));
+    await tester.pumpAndSettle();
+    expect(find.byType(E9IsletmemScreen), findsOneWidget);
+    expect(find.byType(E3AnaSayfaScreen), findsNothing);
   });
 
   testWidgets('E3.a: sekmeler + boş olmayan liste, Geçmiş sekmesine geçiş', (tester) async {

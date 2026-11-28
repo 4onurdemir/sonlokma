@@ -25,6 +25,7 @@ class E3AnaSayfaScreen extends ConsumerWidget {
     final sessionName = ref.watch(sessionProvider.select((s) => s?.business?.displayName)) ?? '';
     final summary = value.value;
     final name = summary?.business?.displayName ?? sessionName;
+    final logoUrl = summary?.business?.logoUrl ?? ref.watch(sessionProvider.select((s) => s?.business?.logoUrl));
     final branch =
         summary?.business?.branches.firstOrNull?.name ??
         summary?.todayListings.map((l) => l.branch?.name).whereType<String>().firstOrNull;
@@ -50,7 +51,7 @@ class E3AnaSayfaScreen extends ConsumerWidget {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              _Header(name: name, subtitle: [date, ?branch].join(' · '), logoUrl: summary?.business?.logoUrl),
+              _Header(name: name, subtitle: [date, ?branch].join(' · '), logoUrl: logoUrl),
               AsyncView(
                 value: value,
                 onRetry: () => ref.invalidate(merchantSummaryProvider),
@@ -90,7 +91,17 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          BusinessLogo(name: name, url: logoUrl, border: true),
+          // İşletmem sekmesine kısayol (44x44'ten büyük dokunma alanı).
+          Semantics(
+            button: true,
+            label: 'İşletmem',
+            child: InkWell(
+              key: const Key('e3-avatar'),
+              customBorder: const CircleBorder(),
+              onTap: () => context.go(AppRoutes.merchantBusiness),
+              child: BusinessLogo(name: name, url: logoUrl, border: true),
+            ),
+          ),
         ],
       ),
     );
