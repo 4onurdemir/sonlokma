@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/config/env.dart';
@@ -31,3 +32,16 @@ final reverseGeocoderProvider = Provider<ReverseGeocoder>((ref) => NominatimReve
 
 /// M11.b haritada OSM karoları yüklensin mi (testte `false`).
 final mapTilesEnabledProvider = Provider<bool>((ref) => true);
+
+/// Profil fotoğrafı seçici (kamera / galeri). Yükleme öncesi küçültür. Testte sahte alt sınıfla değiştir.
+class AvatarPicker {
+  const AvatarPicker();
+
+  /// Seçilen dosyanın yolu; vazgeçilirse `null`. İzin reddinde [PlatformException] fırlayabilir.
+  Future<String?> pick(ImageSource source) async {
+    final file = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 80);
+    return file?.path;
+  }
+}
+
+final avatarPickerProvider = Provider<AvatarPicker>((ref) => const AvatarPicker());

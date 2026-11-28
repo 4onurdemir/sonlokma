@@ -10,6 +10,7 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/stat_widgets.dart';
+import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/widgets/legal_texts.dart';
 import '../../../auth/providers/auth_providers.dart';
@@ -23,6 +24,7 @@ class M11ProfilScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(sessionProvider.select((s) => s?.user.name ?? ''));
     final email = ref.watch(sessionProvider.select((s) => s?.user.email ?? ''));
+    final avatarUrl = ref.watch(sessionProvider.select((s) => s?.user.avatarUrl));
     final addressSummary = ref.watch(
       addressesProvider.select((v) {
         final list = v.value;
@@ -33,7 +35,12 @@ class M11ProfilScreen extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          _ProfileHeader(name: name, email: email),
+          _ProfileHeader(
+            name: name,
+            email: email,
+            avatarUrl: avatarUrl,
+            onAvatarTap: () => context.push(AppRoutes.settings),
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
@@ -67,6 +74,12 @@ class M11ProfilScreen extends ConsumerWidget {
                         leading: Icons.history_rounded,
                         title: 'Sipariş geçmişi',
                         onTap: () => context.go(AppRoutes.orders),
+                      ),
+                      AppListTile(
+                        leading: Icons.settings_outlined,
+                        title: 'Ayarlar',
+                        subtitle: 'Profil fotoğrafı, ad, şifre, tema',
+                        onTap: () => context.push(AppRoutes.settings),
                       ),
                       AppListTile(
                         leading: Icons.help_outline_rounded,
@@ -160,9 +173,11 @@ class M11ProfilScreen extends ConsumerWidget {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.name, required this.email});
+  const _ProfileHeader({required this.name, required this.email, this.avatarUrl, required this.onAvatarTap});
   final String name;
   final String email;
+  final String? avatarUrl;
+  final VoidCallback onAvatarTap;
 
   @override
   Widget build(BuildContext context) {
@@ -174,14 +189,14 @@ class _ProfileHeader extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(18, MediaQuery.paddingOf(context).top + 6, 18, 20),
         child: Row(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
-              child: Text(
-                BusinessLogo.initials(name.isEmpty ? '?' : name),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.onAccent),
+            Semantics(
+              button: true,
+              label: 'Ayarlar',
+              child: InkWell(
+                key: const Key('profile-avatar'),
+                customBorder: const CircleBorder(),
+                onTap: onAvatarTap,
+                child: UserAvatar(name: name, url: avatarUrl),
               ),
             ),
             const SizedBox(width: 12),

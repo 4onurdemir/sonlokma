@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gunsonu/core/api/api_exception.dart';
 import 'package:gunsonu/core/models/domain.dart';
 import 'package:gunsonu/core/router/auth_redirect.dart';
@@ -22,7 +23,36 @@ SessionBusiness _biz(String status) =>
 AuthState _auth(AppSession s, {bool prompted = true}) =>
     AuthState(status: AuthStatus.authenticated, session: s, locationPrompted: prompted);
 
+class _At extends Fake implements GoRouterState {
+  _At(this.matchedLocation);
+  @override
+  final String matchedLocation;
+}
+
 void main() {
+  group('/ayarlar izinleri', () {
+    String? go(AuthState a) => authRedirect(a, _At(AppRoutes.settings));
+
+    test('müşteri ve esnaf (onaylı, onay bekleyen, işletmesiz) açabilir', () {
+      expect(go(_auth(_session())), isNull);
+      expect(go(_auth(_session(role: AppRole.merchant, business: _biz('approved')))), isNull);
+      expect(go(_auth(_session(role: AppRole.merchant, business: _biz('pending')))), isNull);
+      expect(go(_auth(_session(role: AppRole.merchant))), isNull);
+    });
+
+    test('oturumsuz girişe, doğrulanmamış O4\'e, askıdaki O6\'ya gider', () {
+      expect(go(const AuthState(status: AuthStatus.unauthenticated)), AppRoutes.login);
+      expect(go(_auth(_session(verified: false))), AppRoutes.verifyEmailFor('e@x.com'));
+      expect(go(_auth(_session(status: AccountStatus.suspended))), AppRoutes.suspended);
+    });
+
+    test('rol sınırı Ayarlar dışında değişmedi', () {
+      final merchant = _auth(_session(role: AppRole.merchant, business: _biz('approved')));
+      expect(authRedirect(merchant, _At(AppRoutes.profile)), AppRoutes.merchantHome);
+      expect(authRedirect(_auth(_session()), _At(AppRoutes.merchantHome)), AppRoutes.discover);
+    });
+  });
+
   test('oturum bilinmiyorken splash', () {
     expect(homeFor(const AuthState()), AppRoutes.login);
   });
