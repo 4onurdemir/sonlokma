@@ -87,10 +87,28 @@ void main() {
       overrides: [sessionProvider.overrideWithValue(_session(status: 'pending'))],
     );
     expect(find.text('Başvurun inceleniyor'), findsOneWidget);
-    expect(find.text('Ekibimiz son onayı veriyor'), findsOneWidget);
+    expect(find.text('Ekibimiz başvurunu inceliyor'), findsOneWidget);
+    expect(find.textContaining('Ön kontrol'), findsNothing);
     await tester.tap(find.text('Başvuru özeti'));
     await tester.pumpAndSettle();
     expect(find.text('Şube sayısı'), findsOneWidget);
+  });
+
+  testWidgets('E2: onay beklerken Ayarlar ikonu Ayarlar rotasını açar', (tester) async {
+    await pumpMerchant(
+      tester,
+      AppRoutes.merchantPending,
+      overrides: [sessionProvider.overrideWithValue(_session(status: 'pending'))],
+    );
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    expect(find.text('AYARLAR'), findsOneWidget);
+  });
+
+  testWidgets('E1: üst barda Ayarlar ikonu var', (tester) async {
+    await pumpMerchant(tester, AppRoutes.merchantRegister);
+    expect(find.byTooltip('Ayarlar'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
   });
 
   testWidgets('E2: inceleniyor → Bilgileri düzenle → E1 dolu', (tester) async {

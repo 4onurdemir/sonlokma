@@ -7,6 +7,8 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../guide/guide_controller.dart';
+import '../../../guide/presentation/coach_trigger.dart';
 import '../../providers/discover_providers.dart';
 import '../widgets/discover_sheets.dart';
 import '../widgets/discover_top_bar.dart';
@@ -79,142 +81,146 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
     final circleCenter = area?.center ?? origin;
     final circleKm = area?.radiusKm ?? radiusKm;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          const DiscoverTopBar(view: DiscoverView.map),
-          Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ColoredBox(
-                    color: AppColors.segmentBg,
-                    child: FlutterMap(
-                      mapController: _map,
-                      options: MapOptions(
-                        initialCenter: origin ?? _defaultCenter,
-                        initialZoom: _zoom,
-                        minZoom: 10,
-                        maxZoom: 18,
-                        backgroundColor: AppColors.segmentBg,
-                        interactionOptions: const InteractionOptions(
-                          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+    return CoachTrigger(
+      role: GuideRole.customer,
+      location: AppRoutes.discover,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          children: [
+            const DiscoverTopBar(view: DiscoverView.map, guideTargets: true),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: AppColors.segmentBg,
+                      child: FlutterMap(
+                        mapController: _map,
+                        options: MapOptions(
+                          initialCenter: origin ?? _defaultCenter,
+                          initialZoom: _zoom,
+                          minZoom: 10,
+                          maxZoom: 18,
+                          backgroundColor: AppColors.segmentBg,
+                          interactionOptions: const InteractionOptions(
+                            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                          ),
+                          onMapReady: () => _mapReady = true,
+                          onTap: (_, _) => setState(() => _selectedBranchId = null),
+                          onPositionChanged: (_, hasGesture) {
+                            if (hasGesture && !_moved) setState(() => _moved = true);
+                          },
                         ),
-                        onMapReady: () => _mapReady = true,
-                        onTap: (_, _) => setState(() => _selectedBranchId = null),
-                        onPositionChanged: (_, hasGesture) {
-                          if (hasGesture && !_moved) setState(() => _moved = true);
-                        },
-                      ),
-                      children: [
-                        const DiscoverTileLayer(),
-                        if (circleCenter != null)
-                          CircleLayer(
-                            circles: [
-                              CircleMarker(
-                                point: circleCenter,
-                                radius: circleKm * 1000,
-                                useRadiusInMeter: true,
-                                color: AppColors.accent.withValues(alpha: .08),
-                                borderColor: AppColors.mapInk.withValues(alpha: .45),
-                                borderStrokeWidth: 1.5,
-                              ),
+                        children: [
+                          const DiscoverTileLayer(),
+                          if (circleCenter != null)
+                            CircleLayer(
+                              circles: [
+                                CircleMarker(
+                                  point: circleCenter,
+                                  radius: circleKm * 1000,
+                                  useRadiusInMeter: true,
+                                  color: AppColors.accent.withValues(alpha: .08),
+                                  borderColor: AppColors.mapInk.withValues(alpha: .45),
+                                  borderStrokeWidth: 1.5,
+                                ),
+                              ],
+                            ),
+                          MarkerLayer(
+                            markers: [
+                              if (origin != null) userMarker(origin),
+                              for (final p in pins)
+                                businessPinMarker(
+                                  key: ValueKey('pin-${p.branch.id}'),
+                                  point: LatLng(p.branch.lat, p.branch.lng),
+                                  rating: p.business.rating,
+                                  count: p.activeListingCount,
+                                  selected: p.branch.id == _selectedBranchId,
+                                  onTap: () {
+                                    setState(() => _selectedBranchId = p.branch.id);
+                                    _moveTo(LatLng(p.branch.lat, p.branch.lng));
+                                  },
+                                ),
                             ],
                           ),
-                        MarkerLayer(
-                          markers: [
-                            if (origin != null) userMarker(origin),
-                            for (final p in pins)
-                              businessPinMarker(
-                                key: ValueKey('pin-${p.branch.id}'),
-                                point: LatLng(p.branch.lat, p.branch.lng),
-                                rating: p.business.rating,
-                                count: p.activeListingCount,
-                                selected: p.branch.id == _selectedBranchId,
-                                onTap: () {
-                                  setState(() => _selectedBranchId = p.branch.id);
-                                  _moveTo(LatLng(p.branch.lat, p.branch.lng));
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (pinsAsync.isLoading)
-                  const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 3)),
-                if (pinsAsync.hasError && !pinsAsync.isLoading)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Material(
-                      color: AppColors.errSoft,
-                      child: InkWell(
-                        onTap: () => ref.invalidate(mapPinsProvider),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          child: Text(
-                            'İlanlar yüklenemedi · Tekrar dene',
-                            style: TextStyle(color: AppColors.err, fontWeight: FontWeight.w700, fontSize: 13),
+                  if (pinsAsync.isLoading)
+                    const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 3)),
+                  if (pinsAsync.hasError && !pinsAsync.isLoading)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: Material(
+                        color: AppColors.errSoft,
+                        child: InkWell(
+                          onTap: () => ref.invalidate(mapPinsProvider),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            child: Text(
+                              'İlanlar yüklenemedi · Tekrar dene',
+                              style: TextStyle(color: AppColors.err, fontWeight: FontWeight.w700, fontSize: 13),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                if (_moved)
-                  Positioned(
-                    top: 12,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: AppButton(
-                        label: 'Bu bölgede ara',
-                        icon: Icons.search_rounded,
-                        size: AppButtonSize.small,
-                        variant: AppButtonVariant.secondary,
-                        expand: false,
-                        onPressed: _searchHere,
+                  if (_moved)
+                    Positioned(
+                      top: 12,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: AppButton(
+                          label: 'Bu bölgede ara',
+                          icon: Icons.search_rounded,
+                          size: AppButtonSize.small,
+                          variant: AppButtonVariant.secondary,
+                          expand: false,
+                          onPressed: _searchHere,
+                        ),
                       ),
                     ),
-                  ),
-                if (selected == null) ...[
-                  Positioned(
-                    right: 14,
-                    bottom: 60,
-                    child: MapFab(icon: Icons.my_location_rounded, tooltip: 'Konumuma dön', onTap: _myLocation),
-                  ),
-                  if (pinsAsync.hasValue && pins.isEmpty && !pinsAsync.isLoading)
-                    Positioned(left: 12, right: 12, bottom: 12, child: _EmptyMapCard(hasLocation: origin != null))
-                  else if (pinsAsync.hasValue)
+                  if (selected == null) ...[
+                    Positioned(
+                      right: 14,
+                      bottom: 60,
+                      child: MapFab(icon: Icons.my_location_rounded, tooltip: 'Konumuma dön', onTap: _myLocation),
+                    ),
+                    if (pinsAsync.hasValue && pins.isEmpty && !pinsAsync.isLoading)
+                      Positioned(left: 12, right: 12, bottom: 12, child: _EmptyMapCard(hasLocation: origin != null))
+                    else if (pinsAsync.hasValue)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 14,
+                        child: Center(
+                          child: _InfoPill(
+                            text:
+                                'Yakınında ${pinsAsync.value!.businessCount} esnaf, ${pinsAsync.value!.listingCount} ilan',
+                          ),
+                        ),
+                      ),
+                  ] else
                     Positioned(
                       left: 0,
                       right: 0,
-                      bottom: 14,
-                      child: Center(
-                        child: _InfoPill(
-                          text:
-                              'Yakınında ${pinsAsync.value!.businessCount} esnaf, ${pinsAsync.value!.listingCount} ilan',
-                        ),
+                      bottom: 0,
+                      child: PinPreviewSheet(
+                        key: const Key('pin-preview'),
+                        pin: selected,
+                        onClose: () => setState(() => _selectedBranchId = null),
                       ),
                     ),
-                ] else
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: PinPreviewSheet(
-                      key: const Key('pin-preview'),
-                      pin: selected,
-                      onClose: () => setState(() => _selectedBranchId = null),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

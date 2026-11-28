@@ -29,6 +29,7 @@ class _O3RegisterScreenState extends ConsumerState<O3RegisterScreen> {
   bool _terms = false;
   bool _loading = false;
   bool _submitted = false;
+  final _roleKey = GlobalKey();
   Map<String, String> _fieldErrors = const {};
 
   @override
@@ -51,6 +52,13 @@ class _O3RegisterScreenState extends ConsumerState<O3RegisterScreen> {
       _fieldErrors = const {};
     });
     final formOk = _form.currentState!.validate();
+    if (_role == null) {
+      // Uyarı ekranın üstünde: klavye/kaydırma yüzünden gözden kaçmasın.
+      final roleContext = _roleKey.currentContext;
+      if (roleContext != null) {
+        Scrollable.ensureVisible(roleContext, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      }
+    }
     if (!formOk || _role == null || !_terms) return;
 
     setState(() => _loading = true);
@@ -82,6 +90,8 @@ class _O3RegisterScreenState extends ConsumerState<O3RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Yığında geri gidilecek ekran yoksa ok görünmez (alttaki "Giriş yap" bağlantısı girişe götürür).
+    final canPop = context.canPop();
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -94,47 +104,53 @@ class _O3RegisterScreenState extends ConsumerState<O3RegisterScreen> {
               children: [
                 Row(
                   children: [
-                    Transform.translate(
-                      offset: const Offset(-10, 0),
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        tooltip: 'Geri',
-                        onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.login),
+                    if (canPop)
+                      Transform.translate(
+                        offset: const Offset(-10, 0),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          tooltip: 'Geri',
+                          onPressed: () => context.pop(),
+                        ),
+                      ),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text('Hesap oluştur', style: AppTextStyles.h1.copyWith(fontSize: 26)),
                       ),
                     ),
-                    Text('Hesap oluştur', style: AppTextStyles.h1.copyWith(fontSize: 26)),
                   ],
                 ),
                 const SizedBox(height: 14),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _RoleCard(
-                          icon: Icons.shopping_bag_outlined,
-                          title: 'Müşteriyim',
-                          text: 'Yakınımdaki gün sonu yemeklerini ucuza almak istiyorum.',
-                          selected: _role == AppRole.customer,
-                          error: _roleError != null,
-                          onTap: () => setState(() => _role = AppRole.customer),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _RoleCard(
-                          icon: Icons.storefront_outlined,
-                          title: 'Esnafım',
-                          text: 'Dükkânımda kalan ürünleri satmak istiyorum.',
-                          selected: _role == AppRole.merchant,
-                          error: _roleError != null,
-                          onTap: () => setState(() => _role = AppRole.merchant),
-                        ),
-                      ),
-                    ],
-                  ),
+                Column(
+                  key: _roleKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Nasıl kullanacaksın?', style: AppTextStyles.label),
+                    const SizedBox(height: 8),
+                    _RoleCard(
+                      key: const Key('role-customer'),
+                      icon: Icons.shopping_bag_rounded,
+                      title: 'Müşteriyim',
+                      text: 'Fırsatları bul, satın al',
+                      selected: _role == AppRole.customer,
+                      error: _roleError != null,
+                      onTap: () => setState(() => _role = AppRole.customer),
+                    ),
+                    const SizedBox(height: 10),
+                    _RoleCard(
+                      key: const Key('role-merchant'),
+                      icon: Icons.storefront_rounded,
+                      title: 'Esnafım',
+                      text: 'Ürünlerini ilan et, sat',
+                      selected: _role == AppRole.merchant,
+                      error: _roleError != null,
+                      onTap: () => setState(() => _role = AppRole.merchant),
+                    ),
+                    if (_roleError != null) _InlineError(_roleError!),
+                  ],
                 ),
-                if (_roleError != null) _InlineError(_roleError!),
                 const SizedBox(height: 14),
                 AutofillGroup(
                   child: Column(
@@ -219,8 +235,11 @@ class _O3RegisterScreenState extends ConsumerState<O3RegisterScreen> {
   }
 }
 
+/// Rol seçim kartı (tek seçimli): ikon + başlık + tek satır açıklama + sağda radyo işareti.
+/// Seçilmemişken de kart olduğu bellidir (kenarlık + yüzey + boş halka); seçiliyken kalın kenarlık, dolgu, dolu onay.
 class _RoleCard extends StatelessWidget {
   const _RoleCard({
+    super.key,
     required this.icon,
     required this.title,
     required this.text,
@@ -238,50 +257,66 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = selected ? AppColors.heading : (error ? AppColors.err : AppColors.line2);
+    final borderColor = selected ? AppColors.heading : (error ? AppColors.err : AppColors.checkboxBorder);
     return Semantics(
-      selected: selected,
+      container: true,
       button: true,
-      label: title,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      selected: selected,
+      label: '$title. $text',
+      excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: selected ? AppColors.accentSoft : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: BorderSide(color: borderColor, width: selected ? 2 : 1.5),
+          side: BorderSide(color: borderColor, width: selected ? 2.5 : 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.heading : AppColors.muteSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(icon, size: 22, color: selected ? AppColors.onHeading : AppColors.heading),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: selected ? AppColors.heading : AppColors.muteSoft,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
-                    const SizedBox(height: 5),
-                    Text(title, style: AppTextStyles.h3.copyWith(fontSize: 16)),
-                    const SizedBox(height: 5),
-                    Text(text, style: AppTextStyles.tiny.copyWith(fontSize: 11.5, height: 1.35)),
-                  ],
-                ),
+                    child: Icon(icon, size: 24, color: selected ? AppColors.onHeading : AppColors.heading),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(title, style: AppTextStyles.h3.copyWith(fontSize: 16)),
+                        const SizedBox(height: 2),
+                        Text(
+                          text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.small.copyWith(color: selected ? AppColors.heading : AppColors.mute),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                    size: 26,
+                    color: selected ? AppColors.heading : AppColors.checkboxBorder,
+                  ),
+                ],
               ),
-              if (selected)
-                Positioned(
-                  right: 10,
-                  top: 10,
-                  child: Icon(Icons.check_circle_rounded, color: AppColors.heading, size: 22),
-                ),
-            ],
+            ),
           ),
         ),
       ),

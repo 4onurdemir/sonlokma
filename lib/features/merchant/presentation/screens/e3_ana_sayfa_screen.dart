@@ -11,6 +11,9 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/providers/auth_providers.dart';
 import '../../../discover/providers/discover_providers.dart' show businessRulesProvider;
+import '../../../guide/guide_controller.dart';
+import '../../../guide/guide_keys.dart';
+import '../../../guide/presentation/coach_trigger.dart';
 import '../../providers/merchant_providers.dart';
 import '../widgets/merchant_order_widgets.dart';
 import '../widgets/merchant_widgets.dart';
@@ -31,35 +34,40 @@ class E3AnaSayfaScreen extends ConsumerWidget {
         summary?.todayListings.map((l) => l.branch?.name).whereType<String>().firstOrNull;
     final date = DateFormat('d MMMM EEEE', 'tr_TR').format(summary?.date ?? DateTime.now());
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'e3-fab',
-        backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.onAccent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        onPressed: () => context.push(AppRoutes.merchantListingNew),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('İlan oluştur', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-      ),
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-        child: RefreshIndicator(
-          onRefresh: () async {
-            refreshMerchantData(ref);
-            await ref.read(merchantSummaryProvider.future);
-          },
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              _Header(name: name, subtitle: [date, ?branch].join(' · '), logoUrl: logoUrl),
-              AsyncView(
-                value: value,
-                onRetry: () => ref.invalidate(merchantSummaryProvider),
-                loading: const _Loading(),
-                data: (s) => _Body(summary: s),
-              ),
-              const SizedBox(height: 96),
-            ],
+    return CoachTrigger(
+      role: GuideRole.merchant,
+      location: AppRoutes.merchantHome,
+      child: Scaffold(
+        floatingActionButton: FloatingActionButton.extended(
+          key: GuideKeys.createListing,
+          heroTag: 'e3-fab',
+          backgroundColor: AppColors.accent,
+          foregroundColor: AppColors.onAccent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          onPressed: () => context.push(AppRoutes.merchantListingNew),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('İlan oluştur', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        ),
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+          child: RefreshIndicator(
+            onRefresh: () async {
+              refreshMerchantData(ref);
+              await ref.read(merchantSummaryProvider.future);
+            },
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                _Header(name: name, subtitle: [date, ?branch].join(' · '), logoUrl: logoUrl),
+                AsyncView(
+                  value: value,
+                  onRetry: () => ref.invalidate(merchantSummaryProvider),
+                  loading: const _Loading(),
+                  data: (s) => _Body(summary: s),
+                ),
+                const SizedBox(height: 96),
+              ],
+            ),
           ),
         ),
       ),

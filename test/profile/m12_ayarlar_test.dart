@@ -17,6 +17,9 @@ import 'package:gunsonu/features/profile/data/profile_mock_repository.dart';
 import 'package:gunsonu/features/profile/presentation/screens/m11_profil_screen.dart';
 import 'package:gunsonu/features/profile/presentation/screens/m12_ayarlar_screen.dart';
 import 'package:gunsonu/features/profile/providers/profile_providers.dart';
+import 'package:gunsonu/core/router/app_router.dart';
+import 'package:gunsonu/features/guide/guide_controller.dart';
+import 'package:gunsonu/features/guide/presentation/guide_intro_screen.dart';
 import 'package:image_picker/image_picker.dart';
 
 const _customerEmail = 'musteri@gunsonu.test';
@@ -108,6 +111,7 @@ Future<ProviderContainer> _pump(
     routes: [
       GoRoute(path: AppRoutes.profile, builder: (_, _) => const M11ProfilScreen()),
       GoRoute(path: AppRoutes.settings, builder: (_, _) => const M12AyarlarScreen()),
+      GoRoute(path: AppRoutes.intro, builder: (_, _) => const GuideIntroRoute()),
     ],
     errorBuilder: (_, s) => Scaffold(body: Text('ROUTE ${s.uri}')),
   );
@@ -142,7 +146,9 @@ void main() {
     expect(find.text('Elif Yıldız'), findsOneWidget);
     expect(find.text(_customerEmail), findsOneWidget);
     expect(find.text('Şifre değiştir'), findsOneWidget);
-    expect(find.text('Sistem'), findsOneWidget);
+    expect(find.text('Sistem'), findsNothing);
+    expect(find.text('Açık'), findsOneWidget);
+    expect(find.text('Koyu'), findsOneWidget);
     expect(find.text('Bildirimler'), findsNothing); // push altyapısı yok → ölü anahtar yok
 
     await _reveal(tester, find.byKey(const Key('settings-delete')));
@@ -256,7 +262,7 @@ void main() {
 
   testWidgets('tema seçimi themeModeProvider\'ı değiştirir', (tester) async {
     final container = await _pump(tester);
-    expect(container.read(themeModeProvider), ThemeMode.system);
+    expect(container.read(themeModeProvider), ThemeMode.light);
     await tester.tap(find.text('Koyu'));
     await tester.pumpAndSettle();
     expect(container.read(themeModeProvider), ThemeMode.dark);
@@ -305,6 +311,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(sessionProvider)?.user.avatarUrl, isNull);
     expect(find.text('Profil fotoğrafın güncellendi.'), findsNothing);
+  });
+
+  testWidgets('Nasıl çalışır?: rehber sıfırlanır, tanıtım açılır; bitince Ayarlar\'a dönülür', (tester) async {
+    for (final merchant in [false, true]) {
+      final container = await _pump(tester, merchant: merchant);
+      final guide = container.read(guideControllerProvider.notifier);
+      await guide.load();
+      await guide.markIntroSeen();
+      await guide.markCoachSeen(GuideRole.customer);
+      await guide.markCoachSeen(GuideRole.merchant);
+
+      await _reveal(tester, find.byKey(const Key('settings-guide')));
+      expect(find.text('Rehberi tekrar göster'), findsOneWidget);
+      await tester.tap(find.text('Nasıl çalışır?'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GuideIntroScreen), findsOneWidget);
+      expect(container.read(guideControllerProvider).introSeen, isFalse);
+
+      await tester.tap(find.text('Atla'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GuideIntroScreen), findsNothing);
+      expect(find.byType(M12AyarlarScreen), findsOneWidget);
+      final state = container.read(guideControllerProvider);
+      expect(state.introSeen, isTrue);
+      expect(state.shouldShowCoach(GuideRole.customer), isTrue);
+      expect(state.shouldShowCoach(GuideRole.merchant), isTrue);
+    }
   });
 
   testWidgets('hesabı sil: yanlış şifre alan hatası; doğru şifre oturumu temizler', (tester) async {

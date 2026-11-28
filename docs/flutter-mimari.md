@@ -65,7 +65,7 @@ Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10
    sonra **hem API hem mock** uygulaması (mock olmadan derleme kırılır, bu kasıtlı). Yanıt şekli sözleşme §1:
    `getData` (`{"data":{}}`), `getList`, `getPage` (sayfalı), `getJson/postJson` (sarmalanmamış).
 5. Hata: repository `ApiException` fırlatır. Form → `e.field('alan')` alanın altına, `e.message` Snackbar/NoteBox.
-   401 ve askı 403'ü interceptor yakalar (girişe / O6'ya yönlendirir); ekranda ayrıca ele alma.
+   401 ve askı 403'ü interceptor yakalar (misafir Keşfet'e / O6'ya yönlendirir); ekranda ayrıca ele alma.
 6. Durumlar (şartname "Genel durum davranışları"): yükleniyor → `Skeleton*`, hata → `ErrorState(onRetry:)`,
    boş → `EmptyState`. `AsyncView(value:, data:)` üçünü birden yapar.
 7. Metinler şartnamedekiyle birebir, Türkçe. Para `Fmt.money`, uzaklık `Fmt.distance`, saat `Fmt.pickupWindow`.
@@ -84,9 +84,10 @@ Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10
   const hatası kalmayana dek döner, sonra `dart fix` ile const'ı alt ifadelere geri koyar).
 - Yeni token: `AppPalette`'e alan + `light` ve `dark` değerleri + `AppColors`'a getter; koyu değerin kontrastını
   `test/core/theme_test.dart` listesine ekle. Harita karosu açık kalır: karo üstüne çizilen pin/çizgi `mapInk`.
-- Tema kipi (sistem/açık/koyu): `themeModeProvider` (`theme_controller.dart`), güvenli depoda saklanır, `main` ilk
-  kareden önce okur. Kip ya da sistem parlaklığı değişince `GunSonuApp` paleti değiştirir ve bütün element ağacını
-  yeniden çizdirir (State/kaydırma/rota korunur). Rengi `initState`'te ya da alanda saklama, `build`'de oku;
+- Tema kipi (açık/koyu; varsayılan HER ZAMAN açık): `themeModeProvider` (`theme_controller.dart`), güvenli depoda
+  saklanır, `main` ilk kareden önce okur. Telefonun koyu modu izlenmez; koyu yalnız kullanıcı Ayarlar'dan seçerse
+  açılır (kayıt yok / okunamadı / eski "system" kaydı → açık; parlaklık `themeBrightness(mode)`). Kip değişince
+  `GunSonuApp` paleti değiştirir ve bütün element ağacını yeniden çizdirir (State/kaydırma/rota korunur). Rengi `initState`'te ya da alanda saklama, `build`'de oku;
   `CustomPainter` rengi parametre alsın ve `shouldRepaint`'te karşılaştırsın. Testte palet her testten sonra açığa döner.
 - Yazı: `AppTextStyles.h1/h2/h3` (Bricolage, başlık), `body`, `bodyMute`, `small`, `caption`, `label`, `overline`,
   `link`, `priceNew/priceOld`. Fontlar `assets/fonts` altında gömülü (internetsiz çalışır).
@@ -106,13 +107,36 @@ Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10
 
 - `authControllerProvider` (Notifier) tek kaynak: `status`, `session` (`me`), `locationPrompted`, `blocked`.
   `sessionProvider` kısayol. Çıkış: `ref.read(authControllerProvider.notifier).logout()`; oturum tazele: `refreshSession()`.
-- `core/router/auth_redirect.dart` şartname §0.1'i uygular: O1 → giriş / O4 / O6 / müşteri (ilk kez O5) → Keşfet /
+- `core/router/auth_redirect.dart` şartname §0.1'i uygular: O1 → misafir ya da müşteri (ilk kez O5) → Keşfet / O4 / O6 /
   esnaf → E1 (işletme yok) · E2 (bekliyor/reddedildi) · E3 (onaylı). Esnaf `/esnaf/...` dışına, müşteri içine giremez.
+- **Misafir modu** (oturumsuz = `AuthStatus.unauthenticated`): açık rotalar `AppRoutes.guestCanOpen` (Keşfet M1–M3,
+  Vitrin, `/ilan/:id`, `/isletme/:id`, O5, giriş akışı); başka her rota girişe gider. Hesap isteyen eylem rota açıyorsa
+  ek kod yok (`context.push(AppRoutes.checkout(id))` → giriş ekranı üstüne açılır); rota açmıyorsa (raporla, sekme)
+  `requireLogin(context, returnTo: ...)`. Girişten/kayıttan sonra müşteri istediği rotaya döner (tek değer:
+  `AuthController.returnTo`; esnafta atılır). Çıkış / hesap silme / 401 → misafir Keşfet.
+- Misafire açık ekranda oturum isteyen uç çağırma: provider `sessionProvider`'ı izleyip misafirde istek atmadan boş
+  dönsün (`addressesProvider`, `activeOrderCountProvider`). Siparişlerim/Profil sekmeleri oturum yokken kurulmaz.
 - Müşteri shell: Keşfet · Vitrin · Siparişlerim (aktif sipariş rozeti) · Profil. Esnaf shell: Ana sayfa · Siparişler ·
   **Teslim et** (öne çıkan) · Analitik · İşletmem. Her sekme kendi yığını; aynı sekmeye ikinci dokunuş köke döner.
 - Sistem geri tuşu tek yerde: `core/router/back_handler.dart` (`AppBackButtonDispatcher`, `app.dart`'ta bağlı). Önce
   go_router dener (sheet/dialog, ekranın `PopScope`'u, sekme yığını, `push`). Kimse geri gidemiyorsa: ilk sekme kökünde
   "Çıkmak için tekrar geri bas" (2 sn), başka her yerde `homeFor`'a döner. Ekrana ayrıca çıkış/ana sayfa `PopScope`'u yazma.
+
+## Rehber (`features/guide/`)
+
+- İlk açılış tanıtımı: `GuideIntroScreen` (4 sayfa), rota `AppRoutes.intro` (`/tanitim`). `authRedirect(..., showIntro:)`
+  yalnız MİSAFİRE, O5/Keşfet'ten önce, bir kez zorlar; oturumu açık gelen kullanıcıda `bootstrap` bayrağı yazar.
+  Ayarlar → "Nasıl çalışır?" `reset()` + `push(AppRoutes.introReplay)` (oturumluya da açık, kimseye zorlanmaz).
+- Bayraklar güvenli depoda (`TokenStorage.readFlag/writeFlag`): `guide_intro_seen`, `guide_coach_customer_seen`,
+  `guide_coach_merchant_seen`. `guideControllerProvider` (`GuideState`) senkron okunur; `load()` `bootstrap` içinde
+  (splash bitmeden). Yüklenmeden (`loaded=false`) hiçbir şey gösterilmez; testte de varsayılan budur.
+- İpucu turu: `showCoachMarks(context, steps)` root `Overlay`'e tek giriş ekler; ağaçta/ekranda olmayan hedef atlanır.
+  Hedef anahtarları `GuideKeys` (`guide_keys.dart`), adımlar `customerCoachSteps()` / `merchantCoachSteps()`. Bir
+  GlobalKey tek canlı widget'ta durur: `DiscoverTopBar(guideTargets: true)` yalnız M1'de; alt menü öğesi `AppNavItem.key`.
+- Tetikleme: ana ekranı saran `CoachTrigger(role:, location:)` (M1 Keşfet, E3). Koşul: rol oturumu açık, etkin rota
+  `location`, üstte sheet/dialog yok; ilk kareden 600 ms sonra, bir kez. Rota değişince, oturum kapanınca ya da geri
+  tuşunda (`AppBackButtonDispatcher` → `dismissCoachMarks()`) tur kalkar. M1'de ilan kartı olmadığından `listingCard`
+  adımı orada atlanır.
 
 ## Mock / gerçek geçişi
 

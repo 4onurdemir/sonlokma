@@ -67,8 +67,11 @@ class _O2LoginScreenState extends ConsumerState<O2LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Misafir modunda Keşfet'in üstüne açılır: vazgeçen geri dönebilsin. Kök ekransa ok yok.
+    final canPop = context.canPop();
     return AuthPage(
-      topPadding: 30,
+      showBack: canPop,
+      topPadding: canPop ? 8 : 30,
       bottom: Column(
         children: [
           if (AppEnv.useMock) ...[
@@ -85,7 +88,8 @@ class _O2LoginScreenState extends ConsumerState<O2LoginScreen> {
         ],
       ),
       children: [
-        const GunSonuLogo(size: 54),
+        // Açılıştaki (O1) animasyonlu logo; kendi katmanında boyanır, form yeniden boyanmaz.
+        const Center(child: RepaintBoundary(child: GunSonuLogo(size: 88, animated: true))),
         const AuthHeading(title: 'Giriş yap', titleSize: 32, subtitle: 'Gün sonu yemeklerini kurtarmaya devam et.'),
         if (_formError != null)
           NoteBox(variant: NoteVariant.error, title: _formError, text: 'Bilgilerini kontrol edip tekrar dene.'),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/config/env.dart';
 import '../../../core/models/domain.dart';
+import '../../auth/providers/auth_providers.dart' show sessionProvider;
 import '../data/orders_api_repository.dart';
 import '../data/orders_mock_repository.dart';
 import '../data/orders_repository.dart';
@@ -17,6 +18,19 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
 final myOrdersProvider = FutureProvider.autoDispose.family<Paginated<CustomerOrder>, bool>(
   (ref, active) => ref.read(ordersRepositoryProvider).myOrders(active: active),
 );
+
+/// M7'de açık sekme (0 Aktif, 1 Geçmiş). Profil'deki "Sipariş geçmişi" Geçmiş'i buradan açar; hesap değişince sıfırlanır.
+class OrdersTabNotifier extends Notifier<int> {
+  @override
+  int build() {
+    ref.watch(sessionProvider.select((s) => s?.user.id));
+    return 0;
+  }
+
+  void set(int tab) => state = tab;
+}
+
+final ordersTabProvider = NotifierProvider<OrdersTabNotifier, int>(OrdersTabNotifier.new);
 
 /// Son başarılı sipariş yanıtları: teslimde internet koparsa QR + kod buradan gösterilir.
 final _orderCache = <String, CustomerOrder>{};
@@ -37,8 +51,9 @@ final orderProvider = FutureProvider.autoDispose.family<CustomerOrder, String>((
 void cacheOrder(CustomerOrder o) => _orderCache[o.id] = o;
 
 /// Alt menüde "Siparişlerim" rozeti. Hata olursa rozet gösterilmez.
-/// autoDispose: çıkışta kabukla birlikte düşer; sonraki hesap öncekinin sayısını görmez.
+/// Hesaba bağlı: misafirde istek atılmaz (0), hesap değişince yeniden çekilir.
 final activeOrderCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  if (ref.watch(sessionProvider.select((s) => s?.user.id)) == null) return 0;
   try {
     final page = await ref.read(ordersRepositoryProvider).myOrders(active: true);
     return page.total;

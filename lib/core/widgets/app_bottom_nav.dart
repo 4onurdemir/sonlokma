@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class AppNavItem {
-  const AppNavItem({required this.icon, required this.activeIcon, required this.label, this.badge});
+  const AppNavItem({required this.icon, required this.activeIcon, required this.label, this.badge, this.key});
   final IconData icon;
   final IconData activeIcon;
   final String label;
 
   /// Kırmızı sayı rozeti (ör. aktif sipariş sayısı). `null`/0 → yok.
   final int? badge;
+
+  /// Öğenin anahtarı (rehber ipucu hedefi: `GuideKeys`).
+  final Key? key;
 }
 
 /// Alt menü (.bn): seçili sekmede açık latte hap; [featuredIndex] verilirse o öğe öne çıkan
@@ -44,8 +47,8 @@ class AppBottomNav extends StatelessWidget {
           for (var i = 0; i < items.length; i++)
             Expanded(
               child: i == featuredIndex
-                  ? _FeaturedItem(item: items[i], selected: i == currentIndex, onTap: () => onTap(i))
-                  : _NavItem(item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
+                  ? _FeaturedItem(key: items[i].key, item: items[i], selected: i == currentIndex, onTap: () => onTap(i))
+                  : _NavItem(key: items[i].key, item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
             ),
         ],
       ),
@@ -56,7 +59,7 @@ class AppBottomNav extends StatelessWidget {
 const _labelStyle = TextStyle(fontFamily: AppFonts.text, fontSize: 11.5, fontWeight: FontWeight.w700);
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.item, required this.selected, required this.onTap});
+  const _NavItem({super.key, required this.item, required this.selected, required this.onTap});
   final AppNavItem item;
   final bool selected;
   final VoidCallback onTap;
@@ -106,7 +109,7 @@ class _NavItem extends StatelessWidget {
 }
 
 class _FeaturedItem extends StatelessWidget {
-  const _FeaturedItem({required this.item, required this.selected, required this.onTap});
+  const _FeaturedItem({super.key, required this.item, required this.selected, required this.onTap});
   final AppNavItem item;
   final bool selected;
   final VoidCallback onTap;

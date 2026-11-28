@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/router/auth_redirect.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -191,8 +192,10 @@ class _Cover extends StatelessWidget {
             top: top + 8,
             child: PopupMenuButton<String>(
               tooltip: 'Diğer',
-              onSelected: (_) =>
-                  showReportSheet(context, targetType: 'business', targetId: profile.id, subtitle: profile.name),
+              onSelected: (_) {
+                if (!requireLogin(context, returnTo: AppRoutes.business(profile.id))) return;
+                showReportSheet(context, targetType: 'business', targetId: profile.id, subtitle: profile.name);
+              },
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'report',

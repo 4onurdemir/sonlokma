@@ -9,13 +9,13 @@ class ThemeModeStorage {
   final FlutterSecureStorage _storage;
   static const _key = 'theme_mode';
 
-  /// Kayıt yoksa ya da depo okunamazsa `ThemeMode.system`.
+  /// Yalnız kayıtlı "dark" koyu açar. Kayıt yoksa, depo okunamazsa ya da eski sürümden "system" kaldıysa
+  /// `ThemeMode.light`: uygulama telefonun koyu modunu izlemez.
   Future<ThemeMode> read() async {
     try {
-      final name = await _storage.read(key: _key);
-      return ThemeMode.values.firstWhere((m) => m.name == name, orElse: () => ThemeMode.system);
+      return await _storage.read(key: _key) == ThemeMode.dark.name ? ThemeMode.dark : ThemeMode.light;
     } catch (_) {
-      return ThemeMode.system;
+      return ThemeMode.light;
     }
   }
 
@@ -32,9 +32,12 @@ final themeModeStorageProvider = Provider<ThemeModeStorage>((ref) => ThemeModeSt
 
 /// Açılışta diskten okunan tercih. `main` ilk kareden önce okur ve `overrideWithValue` ile verir
 /// (açılışta açık → koyu yanıp sönme olmasın).
-final initialThemeModeProvider = Provider<ThemeMode>((ref) => ThemeMode.system);
+final initialThemeModeProvider = Provider<ThemeMode>((ref) => ThemeMode.light);
 
-/// Tema tercihi: sistem / açık / koyu. Ayarlar ekranı `set` çağırır; `GunSonuApp` izler.
+/// Kipin parlaklığı. Sistem kipi kullanılmaz: koyu dışındaki her değer açıktır.
+Brightness themeBrightness(ThemeMode mode) => mode == ThemeMode.dark ? Brightness.dark : Brightness.light;
+
+/// Tema tercihi: açık (varsayılan) / koyu. Ayarlar ekranı `set` çağırır; `GunSonuApp` izler.
 final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
 
 class ThemeModeController extends Notifier<ThemeMode> {

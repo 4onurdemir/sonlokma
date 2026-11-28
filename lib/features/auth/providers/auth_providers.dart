@@ -7,6 +7,7 @@ import '../data/auth_api_repository.dart';
 import '../data/auth_mock_repository.dart';
 import '../data/auth_models.dart';
 import '../data/auth_repository.dart';
+import '../../guide/guide_controller.dart';
 
 export '../data/auth_models.dart';
 
@@ -86,6 +87,10 @@ class AuthState {
 class AuthController extends Notifier<AuthState> {
   static const _locationPromptedKey = 'location_prompted';
 
+  /// Misafirin girişten önce istediği rota (kaldığı yere dönüş). Bellekte tek değer; router yazar ve tüketir
+  /// (`core/router/auth_redirect.dart`). Durumun parçası değildir: değişmesi ekranı/yönlendirmeyi tetiklemez.
+  String? returnTo;
+
   @override
   AuthState build() => const AuthState();
 
@@ -97,7 +102,12 @@ class AuthController extends Notifier<AuthState> {
   Future<void> bootstrap() async {
     state = state.copyWith(status: AuthStatus.unknown, clearBootError: true);
     final minShown = Future<void>.delayed(ref.read(splashMinDurationProvider));
+    // Rehber bayrakları ilk yönlendirmeden önce hazır olsun (tanıtım açılışta yanıp sönmesin).
+    final guide = ref.read(guideControllerProvider.notifier);
+    await guide.load();
     final next = await _loadSession();
+    // Oturumu açık gelen (güncelleyen) kullanıcı uygulamayı biliyor: tanıtım çıkıştan sonra da gösterilmez.
+    if (next.isAuthenticated && ref.read(guideControllerProvider).shouldShowIntro) await guide.markIntroSeen();
     await minShown;
     state = next;
   }
@@ -166,7 +176,7 @@ class AuthController extends Notifier<AuthState> {
   Future<String> changePassword({required String currentPassword, required String password}) =>
       _repo.changePassword(currentPassword: currentPassword, password: password);
 
-  /// Hesabı siler (204) ve yerel oturumu temizler → router girişe götürür.
+  /// Hesabı siler (204) ve yerel oturumu temizler → router misafir Keşfet'e götürür.
   Future<void> deleteAccount(String password) async {
     await _repo.deleteAccount(password: password);
     await _storage.clear();

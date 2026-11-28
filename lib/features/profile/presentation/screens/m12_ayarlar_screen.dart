@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/config/app_info.dart';
 import '../../../../core/config/env.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_controller.dart';
 import '../../../../core/utils/validators.dart';
@@ -14,6 +18,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/widgets/legal_texts.dart';
 import '../../../auth/providers/auth_providers.dart';
+import '../../../guide/guide_controller.dart';
 import '../../providers/profile_providers.dart';
 
 /// M12 · Ayarlar (müşteri ve esnaf ortak, tam ekran): profil fotoğrafı, ad, şifre, tema, yasal metinler,
@@ -63,6 +68,13 @@ class M12AyarlarScreen extends ConsumerWidget {
           const _SectionTitle('Hakkında'),
           AppListCard(
             children: [
+              AppListTile(
+                key: const Key('settings-guide'),
+                leading: Icons.help_outline_rounded,
+                title: 'Nasıl çalışır?',
+                subtitle: 'Rehberi tekrar göster',
+                onTap: () => _replayGuide(context, ref),
+              ),
               AppListTile(
                 leading: Icons.privacy_tip_outlined,
                 title: 'KVKK Aydınlatma Metni',
@@ -130,6 +142,12 @@ class M12AyarlarScreen extends ConsumerWidget {
     } catch (_) {
       AppSnack.show('E-posta uygulaması açılamadı: ${AppEnv.supportEmail}');
     }
+  }
+
+  /// Rehber bayraklarını siler ve tanıtımı hemen açar; ipuçları ana ekrana dönünce bir kez daha görünür.
+  Future<void> _replayGuide(BuildContext context, WidgetRef ref) async {
+    await ref.read(guideControllerProvider.notifier).reset();
+    if (context.mounted) unawaited(context.push(AppRoutes.introReplay));
   }
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
@@ -336,17 +354,16 @@ class _ThemePicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(themeModeProvider);
+    final dark = ref.watch(themeModeProvider.select((m) => m == ThemeMode.dark));
     return SizedBox(
       width: double.infinity,
       child: SegmentedButton<ThemeMode>(
         showSelectedIcon: false,
         segments: const [
-          ButtonSegment(value: ThemeMode.system, label: Text('Sistem'), icon: Icon(Icons.brightness_auto_outlined)),
           ButtonSegment(value: ThemeMode.light, label: Text('Açık'), icon: Icon(Icons.light_mode_outlined)),
           ButtonSegment(value: ThemeMode.dark, label: Text('Koyu'), icon: Icon(Icons.dark_mode_outlined)),
         ],
-        selected: {mode},
+        selected: {dark ? ThemeMode.dark : ThemeMode.light},
         onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
       ),
     );

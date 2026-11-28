@@ -22,7 +22,6 @@ class M7SiparislerimScreen extends ConsumerStatefulWidget {
 }
 
 class _M7SiparislerimScreenState extends ConsumerState<M7SiparislerimScreen> {
-  int _tab = 0;
   Timer? _ticker;
 
   @override
@@ -42,7 +41,8 @@ class _M7SiparislerimScreenState extends ConsumerState<M7SiparislerimScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final active = _tab == 0;
+    final tab = ref.watch(ordersTabProvider);
+    final active = tab == 0;
     final activeCount = ref.watch(myOrdersProvider(true).select((v) => v.value?.total ?? 0));
     final value = ref.watch(myOrdersProvider(active));
     return Scaffold(
@@ -50,10 +50,10 @@ class _M7SiparislerimScreenState extends ConsumerState<M7SiparislerimScreen> {
         children: [
           const TabHeader(title: 'Siparişlerim'),
           _DarkTabs(
-            index: _tab,
+            index: tab,
             labels: const ['Aktif', 'Geçmiş'],
             counts: [activeCount, 0],
-            onTap: (i) => setState(() => _tab = i),
+            onTap: ref.read(ordersTabProvider.notifier).set,
           ),
           Expanded(
             child: RefreshIndicator(

@@ -19,7 +19,7 @@ Future<void> main() async {
   final themeModeFuture = ThemeModeStorage().read();
   await AppInfo.load();
   final themeMode = await themeModeFuture;
-  final brightness = effectiveBrightness(themeMode, WidgetsBinding.instance.platformDispatcher.platformBrightness);
+  final brightness = themeBrightness(themeMode);
   AppColors.apply(brightness);
   SystemChrome.setSystemUIOverlayStyle(AppTheme.overlayStyle(brightness));
   debugPrint('${AppInfo.name} ${AppInfo.buildNumber} · API ${AppEnv.apiBase} · MOCK=${AppEnv.useMock}');

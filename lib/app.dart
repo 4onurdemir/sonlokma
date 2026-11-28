@@ -12,13 +12,6 @@ import 'core/theme/theme_controller.dart';
 import 'core/widgets/app_snackbar.dart';
 import 'features/update/update_dialog.dart';
 
-/// Tema kipine ve (kip = sistem ise) platform parlaklığına göre etkin parlaklık.
-Brightness effectiveBrightness(ThemeMode mode, Brightness platform) => switch (mode) {
-  ThemeMode.light => Brightness.light,
-  ThemeMode.dark => Brightness.dark,
-  ThemeMode.system => platform,
-};
-
 class GunSonuApp extends ConsumerStatefulWidget {
   const GunSonuApp({super.key});
 
@@ -26,35 +19,22 @@ class GunSonuApp extends ConsumerStatefulWidget {
   ConsumerState<GunSonuApp> createState() => _GunSonuAppState();
 }
 
-class _GunSonuAppState extends ConsumerState<GunSonuApp> with WidgetsBindingObserver {
+class _GunSonuAppState extends ConsumerState<GunSonuApp> {
   late final ThemeData _light = AppTheme.light();
   late final ThemeData _dark = AppTheme.dark();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     // İlk build'den önce: ilk karede yanlış palet görünmesin.
-    AppColors.apply(_brightness(ref.read(themeModeProvider)));
+    AppColors.apply(themeBrightness(ref.read(themeModeProvider)));
   }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  Brightness _brightness(ThemeMode mode) =>
-      effectiveBrightness(mode, WidgetsBinding.instance.platformDispatcher.platformBrightness);
-
-  @override
-  void didChangePlatformBrightness() => _syncPalette(ref.read(themeModeProvider));
 
   /// Palet değiştiyse bütün ağacı yeniden çizdirir. Token'lar `Theme.of` üstünden değil global
   /// paletten okunduğu ve sayfalar `const` olduğu için üst widget'ın rebuild'i alta inmez; hot
   /// reload'un yaptığı gibi her element kirli işaretlenir (State, kaydırma, rota yığını korunur).
   void _syncPalette(ThemeMode mode) {
-    if (!AppColors.apply(_brightness(mode))) return;
+    if (!AppColors.apply(themeBrightness(mode))) return;
     void markAll() {
       void visit(Element element) {
         element.markNeedsBuild();
@@ -77,13 +57,14 @@ class _GunSonuAppState extends ConsumerState<GunSonuApp> with WidgetsBindingObse
   Widget build(BuildContext context) {
     ref.listen(themeModeProvider, (_, mode) => _syncPalette(mode));
     final router = ref.watch(routerProvider);
-    final mode = ref.watch(themeModeProvider);
+    final dark = ref.watch(themeModeProvider.select((m) => m == ThemeMode.dark));
     return MaterialApp.router(
       title: AppInfo.name,
       debugShowCheckedModeBanner: false,
       theme: _light,
       darkTheme: _dark,
-      themeMode: mode,
+      // Telefonun koyu modu izlenmez: koyu yalnız kullanıcı Ayarlar'dan seçerse.
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       // Token'lar anında değişir; Material temasının 200 ms'lik geçişi yarım boyalı kare üretmesin.
       themeAnimationDuration: Duration.zero,
       // routerConfig yerine parçalar: geri tuşu AppBackButtonDispatcher'dan geçsin (core/router/back_handler.dart).

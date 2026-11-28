@@ -14,6 +14,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/widgets/legal_texts.dart';
 import '../../../auth/providers/auth_providers.dart';
+import '../../../orders/providers/orders_providers.dart' show ordersTabProvider;
 import '../../providers/profile_providers.dart';
 
 /// M11 · Profil + tasarruf sayacı. Tasarım: mobil-ekranlar.html #m11.
@@ -74,7 +75,10 @@ class M11ProfilScreen extends ConsumerWidget {
                       AppListTile(
                         leading: Icons.history_rounded,
                         title: 'Sipariş geçmişi',
-                        onTap: () => context.go(AppRoutes.orders),
+                        onTap: () {
+                          ref.read(ordersTabProvider.notifier).set(1); // M7 "Geçmiş" sekmesi
+                          context.go(AppRoutes.orders);
+                        },
                       ),
                       AppListTile(
                         leading: Icons.settings_outlined,

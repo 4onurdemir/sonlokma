@@ -215,12 +215,16 @@ class _E1IsletmeKaydiScreenState extends ConsumerState<E1IsletmeKaydiScreen> {
           leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), tooltip: 'Geri', onPressed: _back),
           title: const Text('İşletme kaydı'),
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 14),
-              child: Center(
-                child: Text('${_step + 1}/3', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
-              ),
+            Center(
+              child: Text('${_step + 1}/3', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
             ),
+            // İşletme kaydı bitmeden sekme çubuğu yok: Ayarlar'a tek giriş burası (form durumu korunur).
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'Ayarlar',
+              onPressed: () => context.push(AppRoutes.settings),
+            ),
+            const SizedBox(width: 4),
           ],
         ),
         bottomNavigationBar: _BottomButton(

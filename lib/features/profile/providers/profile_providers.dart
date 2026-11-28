@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/config/env.dart';
+import '../../auth/providers/auth_providers.dart' show sessionProvider;
 import '../data/profile_api_repository.dart';
 import '../data/profile_mock_repository.dart';
 import '../data/profile_repository.dart';
@@ -15,9 +16,12 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => AppEnv.useMock ? MockProfileRepository() : ApiProfileRepository(ref.read(apiClientProvider)),
 );
 
-final addressesProvider = FutureProvider.autoDispose<List<Address>>(
-  (ref) => ref.read(profileRepositoryProvider).addresses(),
-);
+/// Kayıtlı adresler. Keşfet (M3, konum başlığı) misafire de açık: oturum yokken istek atılmaz, liste boştur
+/// ("Ev/İş adresi ekle" satırları girişe götürür); giriş yapılınca yeniden çekilir.
+final addressesProvider = FutureProvider.autoDispose<List<Address>>((ref) async {
+  if (ref.watch(sessionProvider.select((s) => s?.user.id)) == null) return const [];
+  return ref.read(profileRepositoryProvider).addresses();
+});
 
 /// M11 tasarruf sayacı.
 final savingsProvider = FutureProvider.autoDispose<Savings>((ref) => ref.read(profileRepositoryProvider).savings());

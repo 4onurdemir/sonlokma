@@ -79,8 +79,20 @@ class _E2OnayBekleniyorScreenState extends ConsumerState<E2OnayBekleniyorScreen>
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.page, 36, AppSpacing.page, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, 24),
             children: [
+              // Onay beklerken sekme çubuğu yok: Ayarlar'a (tema, şifre, yasal metinler) tek giriş burası.
+              Align(
+                alignment: Alignment.centerRight,
+                child: Transform.translate(
+                  offset: const Offset(10, 0),
+                  child: IconButton(
+                    icon: const Icon(Icons.settings_outlined),
+                    tooltip: 'Ayarlar',
+                    onPressed: () => context.push(AppRoutes.settings),
+                  ),
+                ),
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: IllustrationIcon(
@@ -147,17 +159,12 @@ class _Timeline extends ConsumerWidget {
           title: 'Başvuru alındı',
           subtitle: created == null ? null : f.format(created.toLocal()),
         ),
-        const _Step(
-          state: _StepState.done,
-          icon: Icons.check_rounded,
-          title: 'Ön kontrol tamamlandı',
-          subtitle: 'Vergi levhası yapay zekâ ile kontrol edildi',
-        ),
+        // Ön kontrolün (levha okuma) sonucu sunucudan esnafa dönmüyor: ayrı "tamamlandı" adımı gösterilmez.
         const _Step(
           state: _StepState.current,
           icon: Icons.more_horiz_rounded,
-          title: 'Ekibimiz son onayı veriyor',
-          subtitle: 'Genelde birkaç saat sürer',
+          title: 'Ekibimiz başvurunu inceliyor',
+          subtitle: 'Vergi levhan ve bilgilerin kontrol ediliyor. Genelde birkaç saat sürer.',
         ),
         const _Step(
           state: _StepState.todo,

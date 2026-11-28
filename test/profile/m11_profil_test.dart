@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/models/domain.dart';
 import 'package:gunsonu/features/auth/providers/auth_providers.dart';
+import 'package:gunsonu/features/orders/providers/orders_providers.dart' show ordersTabProvider;
 import 'package:gunsonu/features/profile/data/profile_mock_repository.dart';
 import 'package:gunsonu/features/profile/presentation/screens/m11_profil_screen.dart';
 import 'package:gunsonu/features/profile/providers/profile_providers.dart';
@@ -83,5 +85,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ROUTE /analitigim'), findsOneWidget);
     expect(find.byType(Scaffold), findsWidgets);
+  });
+
+  testWidgets('M11 "Sipariş geçmişi" Siparişlerim\'in Geçmiş sekmesini açar', (tester) async {
+    await pumpScreen(tester, const M11ProfilScreen(), overrides: overrides);
+    final container = ProviderScope.containerOf(tester.element(find.byType(M11ProfilScreen)));
+    expect(container.read(ordersTabProvider), 0);
+    await tester.ensureVisible(find.text('Sipariş geçmişi'));
+    await tester.tap(find.text('Sipariş geçmişi'));
+    await tester.pumpAndSettle();
+    expect(container.read(ordersTabProvider), 1);
+    expect(find.text('ROUTE /siparislerim'), findsOneWidget);
   });
 }

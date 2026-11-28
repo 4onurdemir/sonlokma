@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/providers/auth_providers.dart';
+import '../../features/guide/presentation/coach_marks.dart';
 import '../widgets/app_snackbar.dart';
 import 'app_router.dart';
 import 'auth_redirect.dart';
@@ -14,7 +15,8 @@ import 'routes.dart';
 /// Hiçbiri geri gidemiyorsa uygulamadan çıkmak yerine:
 /// - ilk sekmenin kökünde (Keşfet / esnaf Ana sayfa): "Çıkmak için tekrar geri bas"; 2 sn içinde ikincisi çıkar,
 /// - başka her yerde (diğer sekme kökleri, `go` ile açılmış yığınsız tam ekran): rolün ana ekranına döner,
-/// - ana ekranın kendisi sekme değilse (giriş, E1, E2, O5) ya da oturum durumu yönlendirmeyi kilitliyorsa: çıkar.
+/// - ana ekranın kendisi sekme değilse (E1, E2, O5) ya da oturum durumu yönlendirmeyi kilitliyorsa: çıkar.
+/// Misafirin ana ekranı da Keşfet: `go` ile açılmış giriş ekranında ya da girişten sonra dönülen hedefte geri → Keşfet.
 class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   AppBackButtonDispatcher(this._ref);
   final Ref _ref;
@@ -24,6 +26,8 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
 
   @override
   Future<bool> didPopRoute() async {
+    // İpucu turu açıksa geri yalnız onu kapatır (rota değişmez, uygulamadan çıkılmaz).
+    if (dismissCoachMarks()) return true;
     if (await super.didPopRoute()) return true;
     return _handleUnhandledBack();
   }
@@ -51,7 +55,8 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
     }
 
     final home = homeFor(auth);
-    if (location == home) return false;
+    // İlk açılış tanıtımı (ilk sayfa): yönlendirme buraya kilitli; geri = çıkış.
+    if (location == home || location == AppRoutes.intro) return false;
     router.go(home);
     return true;
   }

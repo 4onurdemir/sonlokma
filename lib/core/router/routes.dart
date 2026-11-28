@@ -12,6 +12,11 @@ abstract final class AppRoutes {
   static const forgotReset = '/sifremi-unuttum/yeni'; // O2.c (?e=&c=)
   static const locationPermission = '/konum-izni'; // O5
   static const suspended = '/askida'; // O6
+  static const intro = '/tanitim'; // İlk açılış tanıtımı (misafir, bir kez)
+
+  /// Ayarlar → "Nasıl çalışır?": tanıtım yeniden, oturumluya da açık (`push`; bitince geri döner).
+  static const introReplay = '$intro?$introReplayParam=1';
+  static const introReplayParam = 'tekrar';
 
   static String verifyEmailFor(String email, {int? resendIn}) =>
       Uri(path: verifyEmail, queryParameters: {'e': email, 's': ?resendIn?.toString()}).toString();
@@ -19,7 +24,7 @@ abstract final class AppRoutes {
   static String forgotResetFor(String email, String code) =>
       Uri(path: forgotReset, queryParameters: {'e': email, 'c': code}).toString();
 
-  /// Oturum gerektirmeyen rotalar.
+  /// Giriş akışı rotaları: oturum açıkken buradan ana ekrana gidilir.
   static const publicRoutes = {splash, login, register, verifyEmail, forgot, forgotCode, forgotReset, suspended};
 
   // ---- Müşteri: sekmeler (shell) ----
@@ -30,6 +35,17 @@ abstract final class AppRoutes {
   static const orders = '/siparislerim'; // M7
   static const profile = '/profil'; // M11
   static const addresses = '/profil/adreslerim'; // M11.a
+
+  /// Misafire (oturumsuz) açık rotalar: giriş akışı, tanıtım, O5, Keşfet (M1–M3), Vitrin, ilan detayı, esnaf profili.
+  static bool guestCanOpen(String loc) =>
+      publicRoutes.contains(loc) ||
+      loc == locationPermission ||
+      loc == intro ||
+      loc == showcase ||
+      loc == discover ||
+      loc.startsWith('$discover/') ||
+      loc.startsWith('/ilan/') ||
+      loc.startsWith('/isletme/');
 
   // ---- Müşteri: tam ekran ----
   static String listing(String id) => '/ilan/$id'; // M4

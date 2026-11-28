@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../guide/guide_keys.dart';
 import '../../providers/discover_providers.dart';
 import 'discover_sheets.dart';
 import 'route_point_sheet.dart';
@@ -16,8 +17,12 @@ enum DiscoverView { map, list }
 /// Keşfet ortak üst çubuğu (M1 ve M2 aynı): konum satırı, arama, Harita | Liste, hızlı chip'ler,
 /// (liste) aktif filtre satırı, konumsuz modda "Konum kapalı" şeridi.
 class DiscoverTopBar extends ConsumerStatefulWidget {
-  const DiscoverTopBar({super.key, required this.view});
+  const DiscoverTopBar({super.key, required this.view, this.guideTargets = false});
   final DiscoverView view;
+
+  /// Rehber ipucu hedefleri (`GuideKeys`) bu çubukta mı. M1 ve M2 aynı sekme yığınında birlikte yaşar;
+  /// GlobalKey tek widget'ta durabildiği için yalnız M1 `true` verir.
+  final bool guideTargets;
 
   @override
   ConsumerState<DiscoverTopBar> createState() => _DiscoverTopBarState();
@@ -117,51 +122,55 @@ class _DiscoverTopBarState extends ConsumerState<DiscoverTopBar> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                InkWell(
-                  key: const Key('discover-location-title'),
-                  onTap: _pickCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        Icon(
-                          hasLocation || !locationKnown ? Icons.location_on_rounded : Icons.location_off_rounded,
-                          size: 19,
-                          color: AppColors.accent,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text.rich(
-                            placeText == null
-                                ? const TextSpan(
-                                    text: 'Konum kapalı',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-                                  )
-                                : TextSpan(
-                                    text: 'Konumun: ',
-                                    children: [
-                                      TextSpan(
-                                        text: placeText,
-                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-                                      ),
-                                    ],
-                                  ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white.withValues(alpha: .82),
+                KeyedSubtree(
+                  key: widget.guideTargets ? GuideKeys.locationHeader : null,
+                  child: InkWell(
+                    key: const Key('discover-location-title'),
+                    onTap: _pickCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Icon(
+                            hasLocation || !locationKnown ? Icons.location_on_rounded : Icons.location_off_rounded,
+                            size: 19,
+                            color: AppColors.accent,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text.rich(
+                              placeText == null
+                                  ? const TextSpan(
+                                      text: 'Konum kapalı',
+                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                                    )
+                                  : TextSpan(
+                                      text: 'Konumun: ',
+                                      children: [
+                                        TextSpan(
+                                          text: placeText,
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                                        ),
+                                      ],
+                                    ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white.withValues(alpha: .82),
+                              ),
                             ),
                           ),
-                        ),
-                        const Icon(Icons.expand_more_rounded, size: 18, color: Colors.white),
-                      ],
+                          const Icon(Icons.expand_more_rounded, size: 18, color: Colors.white),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 6),
                 SizedBox(
+                  key: widget.guideTargets ? GuideKeys.discoverSearch : null,
                   height: 44,
                   child: TextField(
                     controller: _search,

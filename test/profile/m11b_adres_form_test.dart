@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:gunsonu/core/models/domain.dart';
+import 'package:gunsonu/features/auth/providers/auth_providers.dart';
 import 'package:gunsonu/core/utils/location_service.dart';
 import 'package:gunsonu/features/profile/data/profile_mock_repository.dart';
 import 'package:gunsonu/features/profile/presentation/screens/m11b_adres_form_screen.dart';
@@ -28,8 +30,14 @@ final _position = Position(
   speedAccuracy: 0,
 );
 
+const _session = AppSession(
+  user: AppUser(id: '1', name: 'Elif Yıldız', email: 'elif.yildiz@gmail.com', emailVerified: true),
+  profile: AppProfile(role: LabeledValue('customer', 'Müşteri'), status: LabeledValue('active', 'Aktif')),
+);
+
 void main() {
   final overrides = [
+    sessionProvider.overrideWithValue(_session),
     profileRepositoryProvider.overrideWithValue(MockProfileRepository(delay: Duration.zero)),
     reverseGeocoderProvider.overrideWithValue(_FakeGeocoder()),
     mapTilesEnabledProvider.overrideWithValue(false),

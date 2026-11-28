@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gunsonu/app.dart';
@@ -16,7 +17,7 @@ class _MemoryStorage extends ThemeModeStorage {
   ThemeMode? saved;
 
   @override
-  Future<ThemeMode> read() async => saved ?? ThemeMode.system;
+  Future<ThemeMode> read() async => saved ?? ThemeMode.light;
 
   @override
   Future<void> write(ThemeMode mode) async => saved = mode;
@@ -77,7 +78,7 @@ double _contrast(Color a, Color b) {
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
-Future<_MemoryStorage> _pumpApp(WidgetTester tester, {ThemeMode initial = ThemeMode.system}) async {
+Future<_MemoryStorage> _pumpApp(WidgetTester tester, {ThemeMode initial = ThemeMode.light}) async {
   final storage = _MemoryStorage();
   final router = GoRouter(
     routes: [GoRoute(path: '/', builder: (_, _) => const _Probe())],
@@ -179,11 +180,11 @@ void main() {
   });
 
   group('ThemeModeController', () {
-    test('varsayılan sistem; set kalıcıdır (yaz → yeni container açılışta okur)', () async {
+    test('varsayılan açık; set kalıcıdır (yaz → yeni container açılışta okur)', () async {
       final storage = _MemoryStorage();
       final first = ProviderContainer(overrides: [themeModeStorageProvider.overrideWithValue(storage)]);
       addTearDown(first.dispose);
-      expect(first.read(themeModeProvider), ThemeMode.system);
+      expect(first.read(themeModeProvider), ThemeMode.light);
       await first.read(themeModeProvider.notifier).set(ThemeMode.dark);
       expect(first.read(themeModeProvider), ThemeMode.dark);
       expect(storage.saved, ThemeMode.dark);
@@ -201,9 +202,33 @@ void main() {
       // Ön yükleme yapılmadıysa `load` aynı değeri getirir.
       final third = ProviderContainer(overrides: [themeModeStorageProvider.overrideWithValue(storage)]);
       addTearDown(third.dispose);
-      expect(third.read(themeModeProvider), ThemeMode.system);
+      expect(third.read(themeModeProvider), ThemeMode.light);
       await third.read(themeModeProvider.notifier).load();
       expect(third.read(themeModeProvider), ThemeMode.dark);
+    });
+  });
+
+  group('ThemeModeStorage', () {
+    setUp(TestWidgetsFlutterBinding.ensureInitialized);
+
+    Future<ThemeMode> readWith(Map<String, String> stored) {
+      FlutterSecureStorage.setMockInitialValues(stored);
+      return ThemeModeStorage().read();
+    }
+
+    test('kayıt yok → açık', () async => expect(await readWith({}), ThemeMode.light));
+    test('eski "system" kaydı → açık', () async => expect(await readWith({'theme_mode': 'system'}), ThemeMode.light));
+    test('"light" → açık', () async => expect(await readWith({'theme_mode': 'light'}), ThemeMode.light));
+    test('"dark" → koyu', () async => expect(await readWith({'theme_mode': 'dark'}), ThemeMode.dark));
+    test('bozuk kayıt → açık', () async => expect(await readWith({'theme_mode': 'x'}), ThemeMode.light));
+
+    test('write → read aynı değeri verir', () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final storage = ThemeModeStorage();
+      await storage.write(ThemeMode.dark);
+      expect(await storage.read(), ThemeMode.dark);
+      await storage.write(ThemeMode.light);
+      expect(await storage.read(), ThemeMode.light);
     });
   });
 
@@ -239,25 +264,35 @@ void main() {
       expect(_probeColor(tester), AppPalette.dark.ink);
     });
 
-    testWidgets('kip sistem: platform parlaklığı değişince tema ve palet izler', (tester) async {
+    testWidgets('varsayılan: telefon koyu modda olsa da açık açılır ve açık kalır', (tester) async {
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       await _pumpApp(tester);
-      expect(_theme(tester).brightness, Brightness.dark);
-      expect(_probeColor(tester), AppPalette.dark.ink);
+      expect(_theme(tester).brightness, Brightness.light);
+      expect(_probeColor(tester), AppPalette.light.ink);
 
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pump();
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       await tester.pump();
       expect(_theme(tester).brightness, Brightness.light);
       expect(_probeColor(tester), AppPalette.light.ink);
     });
 
-    testWidgets('kip açık: sistem koyu olsa da açık kalır', (tester) async {
+    testWidgets('eski "system" değeri gelse de açık çizilir', (tester) async {
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-      await _pumpApp(tester, initial: ThemeMode.light);
+      await _pumpApp(tester, initial: ThemeMode.system);
       expect(_theme(tester).brightness, Brightness.light);
       expect(_probeColor(tester), AppPalette.light.ink);
+    });
+
+    testWidgets('kip koyu: telefon açık modda olsa da koyu kalır', (tester) async {
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await _pumpApp(tester, initial: ThemeMode.dark);
+      expect(_theme(tester).brightness, Brightness.dark);
+      expect(_probeColor(tester), AppPalette.dark.ink);
     });
   });
 }

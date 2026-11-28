@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gunsonu/core/mock/mock_data.dart';
+import 'package:gunsonu/core/models/domain.dart';
+import 'package:gunsonu/features/auth/providers/auth_providers.dart';
 import 'package:gunsonu/features/listing/presentation/screens/m5_esnaf_profil_screen.dart';
 
 import 'package:gunsonu/features/listing/providers/listing_providers.dart';
 
 import '../orders/test_harness.dart';
+
+const _session = AppSession(
+  user: AppUser(id: '1', name: 'Elif Yıldız', email: 'elif.yildiz@gmail.com', emailVerified: true),
+  profile: AppProfile(role: LabeledValue('customer', 'Müşteri'), status: LabeledValue('active', 'Aktif')),
+);
 
 void main() {
   testWidgets('M5 hata durumunda da geri butonu var', (tester) async {
@@ -53,11 +60,29 @@ void main() {
       path: '/isletme/:id',
       initialLocation: '/isletme/${MockIds.business}',
       builder: (s) => M5EsnafProfilScreen(businessId: s.pathParameters['id']!),
+      overrides: [sessionProvider.overrideWithValue(_session)],
     );
     await tester.tap(find.byType(PopupMenuButton<String>));
     await settle(tester);
     await tester.tap(find.text('Esnafı raporla'));
     await settle(tester);
     expect(find.text('Teslim etmedi / QR okutmadı'), findsOneWidget);
+  });
+
+  testWidgets('M5 misafir: Esnafı raporla giriş ekranını açar, girişten sonra bu profile dönülür', (tester) async {
+    await pumpScreen(
+      tester,
+      path: '/isletme/:id',
+      initialLocation: '/isletme/${MockIds.business}',
+      builder: (s) => M5EsnafProfilScreen(businessId: s.pathParameters['id']!),
+    );
+    final container = ProviderScope.containerOf(tester.element(find.byType(M5EsnafProfilScreen)));
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await settle(tester);
+    await tester.tap(find.text('Esnafı raporla'));
+    await settle(tester);
+    expect(find.text('Teslim etmedi / QR okutmadı'), findsNothing);
+    expect(find.text('nav:/giris'), findsOneWidget);
+    expect(container.read(authControllerProvider.notifier).returnTo, '/isletme/${MockIds.business}');
   });
 }

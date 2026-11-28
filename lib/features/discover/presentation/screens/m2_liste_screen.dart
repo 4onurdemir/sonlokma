@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../guide/guide_keys.dart';
 import '../../providers/discover_providers.dart';
 import '../widgets/discover_sheets.dart';
 import '../widgets/discover_top_bar.dart';
@@ -99,6 +100,7 @@ class _M2ListeScreenState extends ConsumerState<M2ListeScreen> {
                           ),
                           itemCount: f.items.length,
                           itemBuilder: (context, i) => ListingCard(
+                            key: i == 0 ? GuideKeys.listingCard : null,
                             listing: f.items[i],
                             onTap: () => context.push(AppRoutes.listing(f.items[i].id)),
                           ),

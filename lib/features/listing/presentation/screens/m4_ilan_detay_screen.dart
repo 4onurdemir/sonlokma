@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/config/app_info.dart';
 import '../../../../core/models/domain.dart';
+import '../../../../core/router/auth_redirect.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -143,6 +144,7 @@ class _M4BodyState extends ConsumerState<_M4Body> {
   }
 
   void _report() {
+    if (!requireLogin(context, returnTo: AppRoutes.listing(l.id))) return;
     final business = l.business?.displayName;
     showReportSheet(
       context,
