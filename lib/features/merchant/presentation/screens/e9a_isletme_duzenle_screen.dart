@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,15 +107,12 @@ class _FormState extends ConsumerState<_Form> {
     if (!mounted) return;
     ref.invalidate(ownBusinessProvider);
     refreshMerchantData(ref);
-    try {
-      // Oturumdaki işletme özeti (ad/logo) da tazelensin; başarısızsa kayıt yine geçerli.
-      await ref.read(authControllerProvider.notifier).refreshSession();
-    } on ApiException {
-      // Sonraki açılışta tazelenir.
-    }
-    if (!mounted) return;
+    final auth = ref.read(authControllerProvider.notifier);
     AppSnack.show('Kaydedildi');
     context.pop();
+    // Oturumdaki işletme özeti (ad/logo) da tazelensin; başarısızsa kayıt yine geçerli, sonraki açılışta tazelenir.
+    // Pop'tan SONRA: oturum değişimi router'ı yeniler; yenileme pop'tan önceki yığını yakalarsa bu ekranı geri getirir.
+    unawaited(auth.refreshSession().catchError((Object _) {}));
   }
 
   @override
