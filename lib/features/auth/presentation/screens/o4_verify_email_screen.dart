@@ -111,7 +111,7 @@ class _O4VerifyEmailScreenState extends ConsumerState<O4VerifyEmailScreen> {
             children: [
               TextSpan(
                 text: _email,
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
+                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
               ),
               const TextSpan(text: ' adresine 6 haneli bir kod gönderdik.'),
             ],

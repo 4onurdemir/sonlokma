@@ -218,7 +218,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
         title: Text(_existing == null ? 'Şube ekle' : 'Şubeyi düzenle'),
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.line)),
         ),
@@ -248,7 +248,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                     if (tiles)
                       TileLayer(urlTemplate: AppEnv.osmTileUrl, userAgentPackageName: kUserAgentPackage)
                     else
-                      const ColoredBox(color: AppColors.muteSoft, child: SizedBox.expand()),
+                      ColoredBox(color: AppColors.muteSoft, child: const SizedBox.expand()),
                   ],
                 ),
                 const MapCenterPin(),
@@ -273,7 +273,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                                     height: 18,
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
-                                : const Icon(Icons.my_location_rounded, size: 18, color: AppColors.primary),
+                                : Icon(Icons.my_location_rounded, size: 18, color: AppColors.heading),
                             const SizedBox(width: 6),
                             Text('Konumumu kullan', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700)),
                           ],
@@ -283,7 +283,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                   ),
                 ),
                 if (tiles)
-                  const Positioned(
+                  Positioned(
                     left: 4,
                     bottom: 2,
                     child: Text('© OpenStreetMap', style: TextStyle(fontSize: 9, color: AppColors.mute)),

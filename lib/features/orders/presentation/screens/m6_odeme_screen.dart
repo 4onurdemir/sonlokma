@@ -157,7 +157,7 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+              style: TextButton.styleFrom(foregroundColor: AppColors.heading),
               child: const Text('Tamam'),
             ),
           ],
@@ -270,12 +270,12 @@ class _SummaryView extends ConsumerWidget {
                       if (business != null) Text([business, ?branch].join(' · '), style: AppTextStyles.caption),
                       Row(
                         children: [
-                          const Icon(Icons.schedule_rounded, size: 14, color: AppColors.primary),
+                          Icon(Icons.schedule_rounded, size: 14, color: AppColors.heading),
                           const SizedBox(width: 4),
                           Text(
                             Fmt.pickupWindow(l.pickupStart, l.pickupEnd),
                             style: AppTextStyles.caption.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.heading,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -308,10 +308,10 @@ class _SummaryView extends ConsumerWidget {
             title: 'Ödemeden önce bil',
             child: Column(
               children: [
-                const _InfoLine(
+                _InfoLine(
                   icon: Icons.lock_rounded,
                   color: AppColors.ok,
-                  text: TextSpan(
+                  text: const TextSpan(
                     text: 'Ödemen, siparişi teslim alana kadar güvenli şekilde bekletilir; teslimde esnafa geçer.',
                   ),
                 ),
@@ -333,37 +333,37 @@ class _SummaryView extends ConsumerWidget {
                           )
                         : TextSpan(text: 'İptal süresi doldu (${Fmt.time(deadline)}). Bu sipariş iptal edilemez.'),
                   ),
-                const _InfoLine(
+                _InfoLine(
                   icon: Icons.person_off_rounded,
                   color: AppColors.err,
-                  text: TextSpan(text: 'Teslim aralığında gelmezsen sipariş "gelmedi" sayılır ve ödeme iade edilmez.'),
+                  text: const TextSpan(text: 'Teslim aralığında gelmezsen sipariş "gelmedi" sayılır ve ödeme iade edilmez.'),
                 ),
                 const _InfoLine(
                   icon: Icons.storefront_rounded,
                   text: TextSpan(text: 'Dükkândayken uygulamada "Dükkândayım"a bas.'),
                 ),
-                const _InfoLine(
+                _InfoLine(
                   icon: Icons.gavel_rounded,
                   color: AppColors.mute,
-                  text: TextSpan(text: 'Çabuk bozulabilen gıda olduğu için cayma hakkı yoktur.'),
+                  text: const TextSpan(text: 'Çabuk bozulabilen gıda olduğu için cayma hakkı yoktur.'),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          const CheckRow(
+          CheckRow(
             value: true,
             locked: true,
             text: 'Alerjen ve içerik sorumluluğunu kabul ettim.',
             textStyle: AppTextStyles.caption,
           ),
           const SizedBox(height: 12),
-          const AppCard(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.credit_card_rounded, color: AppColors.primary),
-                SizedBox(width: 12),
+                Icon(Icons.credit_card_rounded, color: AppColors.heading),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,9 +431,9 @@ class _CardFormView extends StatelessWidget {
         appBar: AppBar(
           leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: 'Kapat', onPressed: onClose),
           title: const Text('Güvenli ödeme'),
-          actions: const [
+          actions: [
             Padding(
-              padding: EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: 12),
               child: Icon(Icons.verified_user_rounded, color: AppColors.ok),
             ),
           ],
@@ -504,7 +504,7 @@ class _CardFormView extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Demo sürümü: gerçek tahsilat yapılmaz, kart bilgisi saklanmaz.',
               textAlign: TextAlign.center,
               style: AppTextStyles.caption,
@@ -544,9 +544,9 @@ class _VerifyingView extends StatelessWidget {
                 children: [
                   const GunSonuLoader(size: 84),
                   const SizedBox(height: 26),
-                  const Text('Ödemen doğrulanıyor…', style: AppTextStyles.h2, textAlign: TextAlign.center),
+                  Text('Ödemen doğrulanıyor…', style: AppTextStyles.h2, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Bu birkaç saniye sürebilir. Uygulamayı kapatma.',
                     style: AppTextStyles.bodyMute,
                     textAlign: TextAlign.center,
@@ -555,7 +555,7 @@ class _VerifyingView extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.lock_rounded, size: 16, color: AppColors.ok),
+                      Icon(Icons.lock_rounded, size: 16, color: AppColors.ok),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(summary, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
@@ -601,11 +601,11 @@ class _FailedView extends StatelessWidget {
                 Container(
                   width: 104,
                   height: 104,
-                  decoration: const BoxDecoration(color: AppColors.errSoft, shape: BoxShape.circle),
-                  child: const Icon(Icons.credit_card_off_rounded, size: 52, color: AppColors.err),
+                  decoration: BoxDecoration(color: AppColors.errSoft, shape: BoxShape.circle),
+                  child: Icon(Icons.credit_card_off_rounded, size: 52, color: AppColors.err),
                 ),
                 const SizedBox(height: 22),
-                const Text('Ödeme tamamlanamadı.', style: AppTextStyles.h1, textAlign: TextAlign.center),
+                Text('Ödeme tamamlanamadı.', style: AppTextStyles.h1, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -613,7 +613,7 @@ class _FailedView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('SEBEP', style: AppTextStyles.overline),
+                        Text('SEBEP', style: AppTextStyles.overline),
                         const SizedBox(height: 4),
                         Text(reason, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       ],
@@ -642,10 +642,10 @@ class _FailedView extends StatelessWidget {
 }
 
 class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.icon, required this.text, this.color = AppColors.primary});
+  const _InfoLine({required this.icon, required this.text, this.color});
   final IconData icon;
   final InlineSpan text;
-  final Color color;
+  final Color? color; // varsayılan: heading
 
   @override
   Widget build(BuildContext context) {
@@ -654,7 +654,7 @@ class _InfoLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: color),
+          Icon(icon, size: 16, color: color ?? AppColors.heading),
           const SizedBox(width: 8),
           Expanded(
             child: Text.rich(text, style: AppTextStyles.caption.copyWith(color: AppColors.noteInk, height: 1.45)),
@@ -680,10 +680,10 @@ class _CardPreview extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primary, AppColors.ink],
+          colors: [AppPalette.light.primary, AppPalette.light.primary, AppPalette.light.ink],
           stops: [0, .45, 1],
         ),
       ),
@@ -710,7 +710,7 @@ class _CardPreview extends StatelessWidget {
                       height: 28,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(6),
-                        gradient: const LinearGradient(colors: [AppColors.accentSoft, AppColors.accent]),
+                        gradient: LinearGradient(colors: [AppColors.accentSoft, AppColors.accent]),
                       ),
                     ),
                     const Spacer(),

@@ -9,16 +9,54 @@ export 'app_colors.dart';
 export 'app_spacing.dart';
 export 'app_text_styles.dart';
 
-/// Material 3, yalnız açık tema. Bileşen temaları tasarım tokenlarına bağlıdır; ekranlar
-/// çoğunlukla `core/widgets` altındaki hazır bileşenleri kullanır.
+/// Material 3, açık + koyu tema. Bileşen temaları tasarım tokenlarına bağlıdır; ekranlar
+/// çoğunlukla `core/widgets` altındaki hazır bileşenleri kullanır. İki tema tek [_build]'den
+/// çıkar; renkler o parlaklığın paletinden ([AppPalette]) gelir.
 abstract final class AppTheme {
-  static ThemeData light() {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
+  static ThemeData light() => _withPalette(Brightness.light);
+  static ThemeData dark() => _withPalette(Brightness.dark);
+
+  /// Sistem çubukları: durum çubuğu saydam, ikonlar temaya göre; alt gezinme çubuğu yüzey rengi.
+  /// Koyu üst barlı ekranlar (TabHeader, Keşfet) kendi `AnnotatedRegion`'ıyla açık ikon ister.
+  static SystemUiOverlayStyle overlayStyle(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final icons = dark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: brightness,
+      systemNavigationBarColor: (dark ? AppPalette.dark : AppPalette.light).surface,
+      systemNavigationBarIconBrightness: icons,
+    );
+  }
+
+  /// [AppColors] ve [AppTextStyles] etkin paleti okur: temayı üretirken istenen palete geçilir,
+  /// sonra etkin palete dönülür (iki tema da uygulama açılışında birlikte üretilir).
+  static ThemeData _withPalette(Brightness brightness) {
+    final active = AppColors.brightness;
+    AppColors.apply(brightness);
+    try {
+      return _build(brightness);
+    } finally {
+      AppColors.apply(active);
+    }
+  }
+
+  static ThemeData _build(Brightness brightness) {
+    // Tembel çözülen (WidgetStateProperty) renkler burada yakalanır; kapanış etkin paleti okumasın.
+    final control = AppColors.control;
+    final onControl = AppColors.onControl;
+    final surface = AppColors.surface;
+    final placeholder = AppColors.placeholder;
+    final switchTrackOff = AppColors.switchTrackOff;
+    final switchThumbOff = AppColors.switchThumbOff;
+
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: control,
+      onPrimary: onControl,
       primaryContainer: AppColors.accentSoft,
-      onPrimaryContainer: AppColors.primary,
+      onPrimaryContainer: AppColors.heading,
       secondary: AppColors.secondary,
       onSecondary: AppColors.onSecondary,
       secondaryContainer: AppColors.secondarySoft,
@@ -26,7 +64,7 @@ abstract final class AppTheme {
       tertiary: AppColors.accent,
       onTertiary: AppColors.onAccent,
       error: AppColors.err,
-      onError: Colors.white,
+      onError: AppColors.onErr,
       errorContainer: AppColors.errSoft,
       onErrorContainer: AppColors.errInk,
       surface: AppColors.surface,
@@ -43,7 +81,7 @@ abstract final class AppTheme {
       onInverseSurface: AppColors.snackText,
       inversePrimary: AppColors.accent,
       scrim: AppColors.scrim,
-      shadow: Color(0x402A1812),
+      shadow: AppColors.shadow,
     );
 
     OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
@@ -59,7 +97,7 @@ abstract final class AppTheme {
       fontFamily: AppFonts.text,
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkSparkle.splashFactory,
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         displayLarge: AppTextStyles.display,
         headlineLarge: AppTextStyles.h1,
         headlineMedium: AppTextStyles.h2,
@@ -74,7 +112,7 @@ abstract final class AppTheme {
         labelMedium: AppTextStyles.label,
         labelSmall: AppTextStyles.overline,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
         surfaceTintColor: Colors.transparent,
@@ -83,11 +121,7 @@ abstract final class AppTheme {
         centerTitle: false,
         toolbarHeight: AppSpacing.appBarHeight,
         titleTextStyle: AppTextStyles.appBar,
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
+        systemOverlayStyle: overlayStyle(brightness),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -113,9 +147,9 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.heading,
           minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-          side: const BorderSide(color: AppColors.line2, width: 1.5),
+          side: BorderSide(color: AppColors.line2, width: 1.5),
           shape: buttonShape,
           textStyle: AppTextStyles.button,
         ),
@@ -131,49 +165,49 @@ abstract final class AppTheme {
         fillColor: AppColors.surface,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        hintStyle: const TextStyle(color: AppColors.placeholder, fontWeight: FontWeight.w500, fontSize: 15),
+        hintStyle: TextStyle(color: AppColors.placeholder, fontWeight: FontWeight.w500, fontSize: 15),
         prefixIconColor: AppColors.mute,
         suffixIconColor: AppColors.mute,
-        errorStyle: const TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
+        errorStyle: TextStyle(color: AppColors.err, fontWeight: FontWeight.w600, fontSize: 12),
         errorMaxLines: 3,
         border: border(AppColors.line2, 1.5),
         enabledBorder: border(AppColors.line2, 1.5),
-        focusedBorder: border(AppColors.primary, 2),
+        focusedBorder: border(AppColors.heading, 2),
         errorBorder: border(AppColors.err, 2),
         focusedErrorBorder: border(AppColors.err, 2),
         disabledBorder: border(AppColors.line, 1.5),
       ),
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: AppColors.primary,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.heading,
         selectionColor: AppColors.accentSoft,
-        selectionHandleColor: AppColors.primary,
+        selectionHandleColor: AppColors.heading,
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: const BorderSide(color: AppColors.checkboxBorder, width: 2),
+        side: BorderSide(color: AppColors.checkboxBorder, width: 2),
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.surface,
+          (s) => s.contains(WidgetState.selected) ? control : surface,
         ),
-        checkColor: const WidgetStatePropertyAll(Colors.white),
+        checkColor: WidgetStatePropertyAll(onControl),
       ),
-      radioTheme: const RadioThemeData(fillColor: WidgetStatePropertyAll(AppColors.primary)),
+      radioTheme: RadioThemeData(fillColor: WidgetStatePropertyAll(control)),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.primary : const Color(0xFFEADCCE),
+          (s) => s.contains(WidgetState.selected) ? control : switchTrackOff,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.placeholder,
+          (s) => s.contains(WidgetState.selected) ? control : placeholder,
         ),
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Colors.white : const Color(0xFF8F7A6C),
+          (s) => s.contains(WidgetState.selected) ? onControl : switchThumbOff,
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.accent,
         circularTrackColor: AppColors.accentSoft,
         linearTrackColor: AppColors.accentSoft,
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
       cardTheme: CardThemeData(
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
@@ -181,21 +215,21 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: AppColors.line),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.accentSoft,
-        side: const BorderSide(color: AppColors.line2, width: 1.3),
+        side: BorderSide(color: AppColors.line2, width: 1.3),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
-        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
+        labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
         showCheckmark: false,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.snack,
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
           fontFamily: AppFonts.text,
           color: AppColors.snackText,
           fontSize: 13.5,
@@ -205,33 +239,33 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         modalBarrierColor: AppColors.scrim,
         showDragHandle: false,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         barrierColor: AppColors.scrim,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sheet)),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontFamily: AppFonts.display,
           fontWeight: FontWeight.w700,
           fontSize: 21,
-          color: AppColors.primary,
+          color: AppColors.heading,
         ),
         contentTextStyle: AppTextStyles.bodyMute,
       ),
-      tabBarTheme: const TabBarThemeData(
-        labelColor: AppColors.primary,
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.heading,
         unselectedLabelColor: AppColors.mute,
-        indicatorColor: AppColors.primary,
+        indicatorColor: AppColors.heading,
         dividerColor: AppColors.line,
-        labelStyle: TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
-        unselectedLabelStyle: TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
+        labelStyle: const TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(fontFamily: AppFonts.text, fontWeight: FontWeight.w700, fontSize: 13),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},

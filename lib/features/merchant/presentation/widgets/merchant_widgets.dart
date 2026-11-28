@@ -118,16 +118,16 @@ class PhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.accentSoft, AppColors.accent, AppColors.secondary],
+          colors: [AppPalette.light.accentSoft, AppPalette.light.accent, AppPalette.light.secondary],
           stops: [0, .6, 1],
         ),
       ),
       child: Center(
-        child: Icon(icon, size: iconSize, color: AppColors.surface),
+        child: Icon(icon, size: iconSize, color: AppPalette.light.surface),
       ),
     );
   }
@@ -154,7 +154,7 @@ class BusinessLogo extends StatelessWidget {
       color: AppColors.accentSoft,
       alignment: Alignment.center,
       child: name.trim().isEmpty
-          ? Icon(Icons.storefront_outlined, size: size * .42, color: AppColors.primary)
+          ? Icon(Icons.storefront_outlined, size: size * .42, color: AppColors.heading)
           : Text(
               initialsOf(name),
               style: AppTextStyles.h3.copyWith(fontSize: size * .36, fontWeight: FontWeight.w800),
@@ -176,10 +176,10 @@ class BusinessLogo extends StatelessWidget {
 
 /// Müşteri baş harfleri (.avatar).
 class CustomerAvatar extends StatelessWidget {
-  const CustomerAvatar(this.initials, {super.key, this.size = 40, this.background = AppColors.accentSoft});
+  const CustomerAvatar(this.initials, {super.key, this.size = 40, this.background});
   final String initials;
   final double size;
-  final Color background;
+  final Color? background; // varsayılan: accentSoft
 
   @override
   Widget build(BuildContext context) {
@@ -187,10 +187,10 @@ class CustomerAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: background ?? AppColors.accentSoft, shape: BoxShape.circle),
       child: Text(
         initials,
-        style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .34, color: AppColors.primary),
+        style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .34, color: AppColors.heading),
       ),
     );
   }
@@ -230,7 +230,7 @@ class KvRow extends StatelessWidget {
     if (!total) return row;
     return Container(
       margin: const EdgeInsets.only(top: 6),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.line2)),
       ),
       child: row,
@@ -252,7 +252,7 @@ class AppSegment<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: dark ? AppColors.surface.withValues(alpha: .16) : AppColors.segmentBg,
+        color: dark ? AppPalette.light.surface.withValues(alpha: .16) : AppColors.segmentBg,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
@@ -271,7 +271,7 @@ class AppSegment<T> extends StatelessWidget {
                     boxShadow: v == value
                         ? [
                             BoxShadow(
-                              color: AppColors.ink.withValues(alpha: .14),
+                              color: AppPalette.light.ink.withValues(alpha: .14),
                               blurRadius: 3,
                               offset: const Offset(0, 1),
                             ),
@@ -300,7 +300,7 @@ class AppSegment<T> extends StatelessWidget {
   }
 
   Color _fg(bool on) {
-    if (on) return AppColors.primary;
+    if (on) return AppColors.heading;
     return dark ? Colors.white.withValues(alpha: .85) : AppColors.mute;
   }
 }
@@ -329,11 +329,11 @@ class CountTabs extends StatelessWidget {
       final on = i == index;
       final fg = dark
           ? (on ? Colors.white : Colors.white.withValues(alpha: .7))
-          : (on ? AppColors.primary : AppColors.mute);
+          : (on ? AppColors.heading : AppColors.mute);
       final emBg = dark
           ? (on ? AppColors.accent : Colors.white.withValues(alpha: .16))
-          : (on ? AppColors.primary : AppColors.muteSoft);
-      final emFg = dark ? (on ? AppColors.onAccent : Colors.white) : (on ? Colors.white : AppColors.mute);
+          : (on ? AppColors.heading : AppColors.muteSoft);
+      final emFg = dark ? (on ? AppColors.onAccent : Colors.white) : (on ? AppColors.onHeading : AppColors.mute);
       return InkWell(
         onTap: () => onTap(i),
         child: Container(
@@ -341,7 +341,7 @@ class CountTabs extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: on ? (dark ? AppColors.accent : AppColors.primary) : Colors.transparent,
+                color: on ? (dark ? AppColors.accent : AppColors.heading) : Colors.transparent,
                 width: 3,
               ),
             ),
@@ -374,7 +374,7 @@ class CountTabs extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: dark ? AppColors.primary : AppColors.background,
-        border: dark ? null : const Border(bottom: BorderSide(color: AppColors.line)),
+        border: dark ? null : Border(bottom: BorderSide(color: AppColors.line)),
       ),
       child: scrollable
           ? SingleChildScrollView(
@@ -412,13 +412,13 @@ class AppChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showIcon != null) ...[Icon(showIcon, size: 18, color: AppColors.primary), const SizedBox(width: 6)],
+            if (showIcon != null) ...[Icon(showIcon, size: 18, color: AppColors.heading), const SizedBox(width: 6)],
             Text(
               label,
               style: TextStyle(
                 fontSize: small ? 12.5 : 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.primary : AppColors.ink,
+                color: selected ? AppColors.heading : AppColors.ink,
               ),
             ),
           ],
@@ -512,7 +512,7 @@ class ListBox extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: AppColors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, color: AppColors.line),
             children[i],
           ],
         ],
@@ -644,7 +644,7 @@ class UploadBox extends StatelessWidget {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
               ),
             ],
           ),
@@ -707,7 +707,7 @@ class MapPreview extends ConsumerWidget {
               ),
             )
           else
-            const ColoredBox(color: AppColors.muteSoft),
+            ColoredBox(color: AppColors.muteSoft),
           const MapCenterPin(size: 38),
         ],
       ),
@@ -729,7 +729,7 @@ class MapCenterPin extends StatelessWidget {
           child: Icon(
             Icons.location_on_rounded,
             size: size,
-            color: AppColors.primary,
+            color: AppColors.mapInk,
             shadows: const [Shadow(color: Color(0x4D000000), blurRadius: 4, offset: Offset(0, 3))],
           ),
         ),
@@ -835,7 +835,7 @@ class BoxedListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const r = Radius.circular(AppRadius.card);
-    const side = BorderSide(color: AppColors.line);
+    final side = BorderSide(color: AppColors.line);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,

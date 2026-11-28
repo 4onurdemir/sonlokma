@@ -53,7 +53,7 @@ class UserAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
       clipBehavior: Clip.antiAlias,
       child: child,
     );

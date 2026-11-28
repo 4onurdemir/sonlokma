@@ -84,7 +84,7 @@ class _M2ListeScreenState extends ConsumerState<M2ListeScreen> {
                         sliver: SliverToBoxAdapter(
                           child: Text(
                             '${f.total} ilan · $sortName',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.mute),
                           ),
                         ),
                       ),
@@ -115,7 +115,7 @@ class _M2ListeScreenState extends ConsumerState<M2ListeScreen> {
                                     dimension: 24,
                                     child: f.loadingMore ? const CircularProgressIndicator(strokeWidth: 2.5) : null,
                                   )
-                                : const Text('Hepsi bu kadar.', style: AppTextStyles.caption),
+                                : Text('Hepsi bu kadar.', style: AppTextStyles.caption),
                           ),
                         ),
                       ),

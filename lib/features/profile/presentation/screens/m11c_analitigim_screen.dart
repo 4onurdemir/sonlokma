@@ -150,7 +150,7 @@ class _Body extends StatelessWidget {
                           ),
                         ),
                         Text('${b.count} sipariş', style: AppTextStyles.caption),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
+                        Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
                       ],
                     ),
                   ),

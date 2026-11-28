@@ -143,10 +143,10 @@ class _E5TeslimEtScreenState extends ConsumerState<E5TeslimEtScreen> {
       children: [
         body,
         if (_busy)
-          const Positioned.fill(
+          Positioned.fill(
             child: ColoredBox(
               color: AppColors.scrim,
-              child: Center(child: GunSonuLoader()),
+              child: const Center(child: GunSonuLoader()),
             ),
           ),
       ],
@@ -206,7 +206,7 @@ class _CodeMode extends StatelessWidget {
               _PreselectedCard(order: preselected!, onClear: onClearPreselect),
             ],
             const SizedBox(height: 28),
-            const Text(
+            Text(
               'Müşterinin uygulamasındaki 4 haneli kodu gir.',
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyMute,
@@ -479,7 +479,7 @@ class _QrModeState extends ConsumerState<_QrMode> with WidgetsBindingObserver {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     child: Row(
                       children: [
-                        const Icon(Icons.schedule_rounded, color: AppColors.warn),
+                        Icon(Icons.schedule_rounded, color: AppColors.warn),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -487,7 +487,7 @@ class _QrModeState extends ConsumerState<_QrMode> with WidgetsBindingObserver {
                             style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.mute),
+                        Icon(Icons.chevron_right_rounded, color: AppColors.mute),
                       ],
                     ),
                   ),
@@ -702,7 +702,7 @@ class _DeliveryConfirmSheetState extends State<_DeliveryConfirmSheet> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _containerOk,
               onChanged: _loading ? null : (v) => setState(() => _containerOk = v ?? true),
-              title: const Text('Müşteri kabını getirdi', style: AppTextStyles.small),
+              title: Text('Müşteri kabını getirdi', style: AppTextStyles.small),
             ),
           ] else
             Container(
@@ -710,7 +710,7 @@ class _DeliveryConfirmSheetState extends State<_DeliveryConfirmSheet> {
               decoration: BoxDecoration(color: AppColors.muteSoft, borderRadius: BorderRadius.circular(14)),
               child: Row(
                 children: [
-                  const Icon(Icons.recycling_rounded, size: 19, color: AppColors.mute),
+                  Icon(Icons.recycling_rounded, size: 19, color: AppColors.mute),
                   const SizedBox(width: 10),
                   Text('Kap seçilmedi.', style: AppTextStyles.small.copyWith(color: AppColors.mute)),
                 ],

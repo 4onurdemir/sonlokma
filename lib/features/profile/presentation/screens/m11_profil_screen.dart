@@ -121,7 +121,7 @@ class M11ProfilScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Siparişinle ilgili bir sorun mu var? Sipariş detayından esnafı ya da ilanı raporlayabilirsin. '
             'Diğer her konuda bize e-posta ile ulaş.',
             style: AppTextStyles.body,
@@ -238,7 +238,7 @@ class _LogoutTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            const Icon(Icons.logout_rounded, color: AppColors.err, size: 22),
+            Icon(Icons.logout_rounded, color: AppColors.err, size: 22),
             const SizedBox(width: 12),
             Text(
               'Çıkış yap',
@@ -388,7 +388,7 @@ class _SavingsCardState extends ConsumerState<SavingsCard> {
     showAppSheet<void>(
       context,
       title: 'Nasıl hesaplanıyor?',
-      child: const Text(
+      child: Text(
         'Tasarruf = eski fiyat − ödediğin tutar. Kilo, ürün kategorisine göre tahmini ağırlıktır. Plastik kap, '
         "'kabımı getireceğim' dediğin ve teslim aldığın siparişlerin sayısıdır.",
         style: AppTextStyles.body,

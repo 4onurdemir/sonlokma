@@ -29,17 +29,17 @@ class E5bTeslimTamamScreen extends ConsumerWidget {
                 Container(
                   width: 116,
                   height: 116,
-                  decoration: const BoxDecoration(color: AppColors.okSoft, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: AppColors.okSoft, shape: BoxShape.circle),
                   alignment: Alignment.center,
                   child: Container(
                     width: 80,
                     height: 80,
-                    decoration: const BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 46, color: Colors.white),
+                    decoration: BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
+                    child: Icon(Icons.check_rounded, size: 46, color: AppColors.onOk),
                   ),
                 ),
                 const SizedBox(height: 22),
-                const Text('Teslim edildi!', style: AppTextStyles.h1, textAlign: TextAlign.center),
+                Text('Teslim edildi!', style: AppTextStyles.h1, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 AppCard(
                   padding: const EdgeInsets.all(16),

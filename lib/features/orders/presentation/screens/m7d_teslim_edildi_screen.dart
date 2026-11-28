@@ -32,15 +32,15 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const _Confetti(left: 10, top: 20, w: 10, h: 10, color: AppColors.accent, angle: .35),
-                    const _Confetti(right: 16, top: 8, w: 8, h: 14, color: AppColors.secondary, angle: -.44),
-                    const _Confetti(left: 30, bottom: 10, w: 12, h: 6, color: AppColors.ok, angle: -.17),
-                    const _Confetti(right: 30, bottom: 18, w: 9, h: 9, color: AppColors.accent, circle: true),
-                    const _Confetti(left: 4, top: 80, w: 7, h: 7, color: AppColors.secondary, circle: true),
+                    _Confetti(left: 10, top: 20, w: 10, h: 10, color: AppColors.accent, angle: .35),
+                    _Confetti(right: 16, top: 8, w: 8, h: 14, color: AppColors.secondary, angle: -.44),
+                    _Confetti(left: 30, bottom: 10, w: 12, h: 6, color: AppColors.ok, angle: -.17),
+                    _Confetti(right: 30, bottom: 18, w: 9, h: 9, color: AppColors.accent, circle: true),
+                    _Confetti(left: 4, top: 80, w: 7, h: 7, color: AppColors.secondary, circle: true),
                     Container(
                       width: 120,
                       height: 120,
-                      decoration: const BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
                       clipBehavior: Clip.antiAlias,
                       child: OrderThumb(order: order, size: 120, radius: 60),
                     ),
@@ -48,7 +48,7 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Afiyet olsun!\nTeslim aldın.', style: AppTextStyles.h1, textAlign: TextAlign.center),
+              Text('Afiyet olsun!\nTeslim aldın.', style: AppTextStyles.h1, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
@@ -66,7 +66,7 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
-                        color: Colors.white.withValues(alpha: .85),
+                        color: AppColors.onSecondary.withValues(alpha: .85),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -106,8 +106,8 @@ class _SavedFigure extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(value, style: AppTextStyles.h1.copyWith(color: Colors.white, fontSize: 30)),
-      Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: .85))),
+      Text(value, style: AppTextStyles.h1.copyWith(color: AppColors.onSecondary, fontSize: 30)),
+      Text(label, style: TextStyle(fontSize: 12, color: AppColors.onSecondary.withValues(alpha: .85))),
     ],
   );
 }

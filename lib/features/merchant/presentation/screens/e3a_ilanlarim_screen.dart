@@ -164,7 +164,7 @@ class _ListingRow extends ConsumerWidget {
       value: a,
       child: Row(
         children: [
-          Icon(icon, size: 20, color: danger ? AppColors.err : AppColors.primary),
+          Icon(icon, size: 20, color: danger ? AppColors.err : AppColors.heading),
           const SizedBox(width: 12),
           Text(
             label,

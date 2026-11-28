@@ -169,7 +169,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
           ],
           if (widget.mandatory && _stage == _Stage.idle) ...[
             const SizedBox(height: AppSpacing.md),
-            const Text(
+            Text(
               'Devam etmek için bu güncellemeyi kurman gerekiyor.',
               style: AppTextStyles.small,
               textAlign: TextAlign.center,
@@ -195,13 +195,13 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
         if (!widget.mandatory)
           TextButton(
             onPressed: widget.onLater,
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            style: TextButton.styleFrom(foregroundColor: AppColors.heading),
             child: const Text('Sonra'),
           ),
         if (!downloading)
           TextButton(
             onPressed: _update,
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            style: TextButton.styleFrom(foregroundColor: AppColors.heading),
             child: Text(_stage == _Stage.failed ? 'Tekrar dene' : 'Güncelle'),
           ),
       ],

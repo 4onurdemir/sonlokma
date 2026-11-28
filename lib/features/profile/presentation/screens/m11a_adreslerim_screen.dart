@@ -30,8 +30,8 @@ class M11aAdreslerimScreen extends ConsumerWidget {
             children: [
               if (sorted.isNotEmpty) AppListCard(children: [for (final a in sorted) _AddressRow(address: a)]),
               if (sorted.isNotEmpty) const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   'Eve dönüş modunda tek dokunuşla seçmek için kullanılır. Yalnızca ev ve iş adresi kaydedilir.',
                   style: AppTextStyles.caption,
@@ -83,7 +83,7 @@ class _AddressRow extends ConsumerWidget {
         color: AppColors.errSoft,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        child: const Icon(Icons.delete_outline_rounded, color: AppColors.err),
+        child: Icon(Icons.delete_outline_rounded, color: AppColors.err),
       ),
       confirmDismiss: (_) async {
         await _delete(context, ref);
@@ -97,8 +97,8 @@ class _AddressRow extends ConsumerWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
-              child: Icon(_iconFor(address.label.value), color: AppColors.primary),
+              decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
+              child: Icon(_iconFor(address.label.value), color: AppColors.heading),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -114,17 +114,17 @@ class _AddressRow extends ConsumerWidget {
                   const SizedBox(height: 4),
                   GestureDetector(
                     onTap: () => context.push(AppRoutes.addressEdit(address.id)),
-                    child: const Text('Düzenle', style: AppTextStyles.link),
+                    child: Text('Düzenle', style: AppTextStyles.link),
                   ),
                 ],
               ),
             ),
             PopupMenuButton<String>(
               tooltip: 'Diğer',
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.ink),
+              icon: Icon(Icons.more_vert_rounded, color: AppColors.ink),
               onSelected: (v) => v == 'edit' ? context.push(AppRoutes.addressEdit(address.id)) : _delete(context, ref),
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Düzenle')),
+              itemBuilder: (_) => [
+                const PopupMenuItem(value: 'edit', child: Text('Düzenle')),
                 PopupMenuItem(
                   value: 'delete',
                   child: Text('Sil', style: TextStyle(color: AppColors.err)),
@@ -160,7 +160,7 @@ class _AddCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.card),
       onTap: () => context.push(addressNewRoute(label)),
       child: CustomPaint(
-        painter: _DashedBorder(),
+        painter: _DashedBorder(AppColors.line2),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
@@ -168,7 +168,7 @@ class _AddCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(color: AppColors.muteSoft, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.muteSoft, shape: BoxShape.circle),
                 child: Icon(_iconFor(label), color: AppColors.mute),
               ),
               const SizedBox(width: 12),
@@ -182,10 +182,13 @@ class _AddCard extends StatelessWidget {
 }
 
 class _DashedBorder extends CustomPainter {
+  _DashedBorder(this.color);
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.line2
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.card)));
@@ -197,5 +200,5 @@ class _DashedBorder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedBorder old) => old.color != color;
 }

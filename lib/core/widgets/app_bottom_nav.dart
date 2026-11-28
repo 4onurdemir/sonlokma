@@ -32,7 +32,7 @@ class AppBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),
@@ -63,7 +63,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.mute;
+    final color = selected ? AppColors.heading : AppColors.mute;
     return Semantics(
       selected: selected,
       button: true,
@@ -131,7 +131,7 @@ class _FeaturedItem extends StatelessWidget {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : AppColors.accent,
+                  color: selected ? AppColors.heading : AppColors.accent,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.surface, width: 4),
                   boxShadow: const [
@@ -139,7 +139,7 @@ class _FeaturedItem extends StatelessWidget {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: Icon(item.activeIcon, size: 27, color: selected ? Colors.white : AppColors.onAccent),
+                child: Icon(item.activeIcon, size: 27, color: selected ? AppColors.onHeading : AppColors.onAccent),
               ),
             ),
             Positioned(
@@ -149,7 +149,7 @@ class _FeaturedItem extends StatelessWidget {
               child: Text(
                 item.label,
                 textAlign: TextAlign.center,
-                style: _labelStyle.copyWith(color: selected ? AppColors.primary : AppColors.mute),
+                style: _labelStyle.copyWith(color: selected ? AppColors.heading : AppColors.mute),
                 maxLines: 1,
               ),
             ),
@@ -178,7 +178,7 @@ class _Dot extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         count > 99 ? '99+' : '$count',
-        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
+        style: TextStyle(color: AppColors.onErr, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
       ),
     );
   }

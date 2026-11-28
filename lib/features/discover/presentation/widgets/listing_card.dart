@@ -44,7 +44,7 @@ class ListingCard extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -107,7 +107,7 @@ class ListingCard extends StatelessWidget {
                               l.business!.displayName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.ink),
                             ),
                           ),
                           const SizedBox(width: 4),
@@ -142,7 +142,7 @@ class _Meta extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.mute),
+            style: TextStyle(fontSize: 11.5, color: AppColors.mute),
           ),
         ),
       ],
@@ -184,7 +184,7 @@ class ListingPhoto extends StatelessWidget {
     'market-paketli-urun': [Color(0xFFF5E2C4), Color(0xFFD7A060), Color(0xFF8E5630)],
     'surpriz': [Color(0xFFF1E1D0), Color(0xFFCFA27B), Color(0xFF7E4A33)],
   };
-  static const _fallback = [Color(0xFFF1DCC6), AppColors.accent, AppColors.secondary];
+  static const _fallback = [Color(0xFFF1DCC6), Color(0xFFD69A63), Color(0xFFA8693F)]; // accent, secondary (açık palet)
   static const _emoji = <String, String>{
     'pastane-tatli': '🎂',
     'firin-ekmek-pogaca': '🥖',
@@ -206,7 +206,7 @@ class ListingPhoto extends StatelessWidget {
         fit: BoxFit.cover,
         // Gösterim boyutunda decode (tam boyut bitmap belleğe alınmaz).
         memCacheWidth: c.hasBoundedWidth ? (c.maxWidth * dpr).round() : null,
-        placeholder: (_, _) => const ColoredBox(color: AppColors.skeleton),
+        placeholder: (_, _) => ColoredBox(color: AppColors.skeleton),
         errorWidget: (_, _, _) => fallback,
       ),
     );

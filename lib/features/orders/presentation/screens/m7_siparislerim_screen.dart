@@ -302,7 +302,7 @@ class _ActiveOrderCard extends StatelessWidget {
             const SizedBox(height: 8),
             _TimeLine(
               icon: Icons.schedule_rounded,
-              color: AppColors.primary,
+              color: AppColors.heading,
               text:
                   'Teslim ${TrTime.locative(order.pickupStart)} başlıyor · ${TrTime.duration(order.pickupStart.difference(now))}',
             ),
@@ -377,7 +377,7 @@ class _PastOrderRow extends StatelessWidget {
     } else if (order.isDelivered && order.rating?.foodScore != null) {
       trailing = Text(
         starString(order.rating!.foodScore!),
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.secondary),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.secondary),
       );
     }
     final radius = BorderRadius.vertical(
@@ -390,7 +390,7 @@ class _PastOrderRow extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: first ? null : const Border(top: BorderSide(color: AppColors.line)),
+          border: first ? null : Border(top: BorderSide(color: AppColors.line)),
         ),
         child: InkWell(
           onTap: () => context.push(AppRoutes.order(o.id)),

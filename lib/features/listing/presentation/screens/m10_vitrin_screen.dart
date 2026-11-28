@@ -244,10 +244,10 @@ class _Row extends StatelessWidget {
               width: 18,
               child: Text(
                 '${entry.rank}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.mute,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: [const FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -262,7 +262,7 @@ class _Row extends StatelessWidget {
                     entry.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
                   ),
                   if (entry.district != null) Text(entry.district!, style: AppTextStyles.caption),
                 ],
@@ -273,11 +273,11 @@ class _Row extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: '★ ${Fmt.rating(entry.rating.average)}',
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.secondary),
+                    style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.secondary),
                   ),
                   TextSpan(
                     text: ' · ${entry.rating.count}',
-                    style: const TextStyle(color: AppColors.mute),
+                    style: TextStyle(color: AppColors.mute),
                   ),
                 ],
               ),

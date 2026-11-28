@@ -69,17 +69,17 @@ class _O2LoginScreenState extends ConsumerState<O2LoginScreen> {
   Widget build(BuildContext context) {
     return AuthPage(
       topPadding: 30,
-      bottom: const Column(
+      bottom: Column(
         children: [
           if (AppEnv.useMock) ...[
-            NoteBox(
+            const NoteBox(
               variant: NoteVariant.demo,
               title: 'Mock modu',
               text:
                   'musteri@gunsonu.test · esnaf@gunsonu.test · bekleyen@gunsonu.test · yeniesnaf@gunsonu.test · '
                   'askida@gunsonu.test — şifre 12345678, kod 123456',
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
           ],
           Text('Demo sürümünde giriş e-posta ile yapılır.', style: AppTextStyles.caption, textAlign: TextAlign.center),
         ],

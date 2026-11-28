@@ -278,7 +278,7 @@ class _StepBar extends StatelessWidget {
                 child: Container(
                   height: 4,
                   decoration: BoxDecoration(
-                    color: i <= step ? AppColors.primary : AppColors.line2,
+                    color: i <= step ? AppColors.heading : AppColors.line2,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -295,7 +295,7 @@ class _StepBar extends StatelessWidget {
                   labels[i],
                   style: AppTextStyles.tiny.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: i == step ? AppColors.primary : AppColors.mute,
+                    color: i == step ? AppColors.heading : AppColors.mute,
                   ),
                 ),
               ),
@@ -316,7 +316,7 @@ class _BottomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),
@@ -389,11 +389,11 @@ class _BusinessStep extends ConsumerWidget {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            color: AppColors.heading,
                             shape: BoxShape.circle,
                             border: Border.all(color: AppColors.background, width: 2),
                           ),
-                          child: const Icon(Icons.edit_rounded, size: 15, color: Colors.white),
+                          child: Icon(Icons.edit_rounded, size: 15, color: AppColors.onHeading),
                         ),
                       ),
                     ],
@@ -499,7 +499,7 @@ class _DocumentStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Vergi levhası', style: AppTextStyles.h3),
+        Text('Vergi levhası', style: AppTextStyles.h3),
         const SizedBox(height: 16),
         if (path == null)
           UploadBox(
@@ -550,7 +550,7 @@ class _DocumentStep extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
-                const Icon(Icons.check_rounded, size: 18, color: AppColors.ok),
+                Icon(Icons.check_rounded, size: 18, color: AppColors.ok),
                 const SizedBox(width: 8),
                 Text(t, style: AppTextStyles.small),
               ],
@@ -623,7 +623,7 @@ class _BranchCard extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.call_outlined, size: 15, color: AppColors.mute),
+                        Icon(Icons.call_outlined, size: 15, color: AppColors.mute),
                         const SizedBox(width: 6),
                         Text(b.phone!, style: AppTextStyles.caption.copyWith(color: AppColors.ink)),
                       ],

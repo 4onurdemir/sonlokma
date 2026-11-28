@@ -144,7 +144,7 @@ class _Body extends ConsumerWidget {
       children: [
         // Kahve zeminden taşan özet kartı.
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -161,7 +161,7 @@ class _Body extends ConsumerWidget {
               border: Border.all(color: AppColors.line),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.ink.withValues(alpha: .35),
+                  color: AppPalette.light.ink.withValues(alpha: .35),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                   spreadRadius: -10,
@@ -171,7 +171,7 @@ class _Body extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('BUGÜNKÜ KAZANÇ (NET)', style: AppTextStyles.overline),
+                Text('BUGÜNKÜ KAZANÇ (NET)', style: AppTextStyles.overline),
                 Text(Fmt.money(s.net), style: AppTextStyles.priceNew.copyWith(fontSize: 30)),
                 Text(
                   'Brüt ${Fmt.money(s.gross)} · Komisyon${rate == null ? '' : ' (%$rate)'} ${Fmt.money(s.commission)}',
@@ -194,7 +194,7 @@ class _Body extends ConsumerWidget {
                         value: '${s.soldCount} / ${s.totalCount}',
                         label: 'Satılan',
                         bg: AppColors.muteSoft,
-                        fg: AppColors.primary,
+                        fg: AppColors.heading,
                         labelColor: AppColors.mute,
                       ),
                     ),
@@ -216,8 +216,8 @@ class _Body extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               if (s.pendingOrders.isEmpty)
-                const AppCard(
-                  padding: EdgeInsets.all(16),
+                AppCard(
+                  padding: const EdgeInsets.all(16),
                   child: Text('Bekleyen teslim yok.', style: AppTextStyles.bodyMute, textAlign: TextAlign.center),
                 )
               else
@@ -234,7 +234,7 @@ class _Body extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      const Text(
+                      Text(
                         'Bugün henüz ilan açmadın. Gün sonunda kalan ürünlerini ekle.',
                         style: AppTextStyles.bodyMute,
                         textAlign: TextAlign.center,
@@ -350,11 +350,11 @@ class _TodayListingCard extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: Fmt.money(l.price),
-                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: AppColors.heading, fontWeight: FontWeight.w700),
                         ),
                         TextSpan(
                           text: ' · $soldCount/$total satıldı',
-                          style: const TextStyle(color: AppColors.mute),
+                          style: TextStyle(color: AppColors.mute),
                         ),
                       ],
                     ),

@@ -20,7 +20,7 @@ class NoteBox extends StatelessWidget {
       NoteVariant.ok => (AppColors.okSoft, AppColors.okInk, AppColors.ok, Icons.check_circle_rounded),
       NoteVariant.warn => (AppColors.warnSoft, AppColors.warnNoteInk, AppColors.warn, Icons.warning_rounded),
       NoteVariant.error => (AppColors.errSoft, AppColors.errInk, AppColors.err, Icons.error_rounded),
-      NoteVariant.demo => (const Color(0xFFF6E9D9), AppColors.noteInk, AppColors.secondary, Icons.science_outlined),
+      NoteVariant.demo => (AppColors.noteDemoBg, AppColors.noteInk, AppColors.secondary, Icons.science_outlined),
     };
     final style = TextStyle(fontSize: 12.5, height: 1.5, color: fg);
     return Container(
@@ -28,7 +28,7 @@ class NoteBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(14),
-        border: variant == NoteVariant.demo ? Border.all(color: const Color(0xFFD6B896)) : null,
+        border: variant == NoteVariant.demo ? Border.all(color: AppColors.noteDemoBorder) : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

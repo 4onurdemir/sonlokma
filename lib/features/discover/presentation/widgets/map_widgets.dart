@@ -61,8 +61,8 @@ class BusinessPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? AppColors.primary : AppColors.surface;
-    final fg = selected ? Colors.white : AppColors.primary;
+    final bg = selected ? AppColors.heading : AppColors.surface;
+    final fg = selected ? AppColors.onHeading : AppColors.heading;
     final rated = RatingText.hasRating(rating);
     return GestureDetector(
       onTap: onTap,
@@ -79,7 +79,7 @@ class BusinessPin extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary, width: 1.5),
+                  border: Border.all(color: AppColors.heading, width: 1.5),
                   boxShadow: const [BoxShadow(color: Color(0x382A1812), blurRadius: 8, offset: Offset(0, 3))],
                 ),
                 child: Row(
@@ -94,9 +94,9 @@ class BusinessPin extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(6)),
-                        child: const Text(
+                        child: Text(
                           'Yeni',
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary),
+                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.heading),
                         ),
                       ),
                     const SizedBox(width: 5),
@@ -106,7 +106,7 @@ class BusinessPin extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.accent : AppColors.primary,
+                        color: selected ? AppColors.accent : AppColors.heading,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -114,7 +114,7 @@ class BusinessPin extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
-                          color: selected ? AppColors.onAccent : Colors.white,
+                          color: selected ? AppColors.onAccent : AppColors.onHeading,
                         ),
                       ),
                     ),
@@ -132,9 +132,9 @@ class BusinessPin extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   color: bg,
-                  border: const Border(
-                    right: BorderSide(color: AppColors.primary, width: 1.5),
-                    bottom: BorderSide(color: AppColors.primary, width: 1.5),
+                  border: Border(
+                    right: BorderSide(color: AppColors.heading, width: 1.5),
+                    bottom: BorderSide(color: AppColors.heading, width: 1.5),
                   ),
                 ),
               ),
@@ -188,7 +188,7 @@ class BusinessLogo extends StatelessWidget {
           fontFamily: AppFonts.display,
           fontWeight: FontWeight.w800,
           fontSize: size * .35,
-          color: AppColors.primary,
+          color: AppColors.heading,
         ),
       ),
     );
@@ -224,10 +224,10 @@ class PinPreviewSheet extends StatelessWidget {
       if (pin.distanceM != null) Fmt.distance(pin.distanceM),
     ].join(' · ');
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-        boxShadow: [BoxShadow(color: Color(0x382A1812), blurRadius: 24, offset: Offset(0, -6))],
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        boxShadow: [const BoxShadow(color: Color(0x382A1812), blurRadius: 24, offset: Offset(0, -6))],
       ),
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       child: Column(
@@ -262,7 +262,7 @@ class PinPreviewSheet extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(Icons.verified_rounded, size: 18, color: AppColors.secondary),
+                        Icon(Icons.verified_rounded, size: 18, color: AppColors.secondary),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -272,7 +272,7 @@ class PinPreviewSheet extends StatelessWidget {
                           if (RatingText.hasRating(r))
                             TextSpan(
                               text: '★ ${Fmt.rating(r!.average)} · ',
-                              style: const TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
+                              style: TextStyle(color: AppColors.secondary, fontWeight: FontWeight.w800),
                             ),
                           TextSpan(text: meta),
                         ],
@@ -324,7 +324,7 @@ class _PreviewRow extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.button),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -346,7 +346,7 @@ class _PreviewRow extends StatelessWidget {
                       l.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink),
                     ),
                     const SizedBox(height: 1),
                     Text(
@@ -393,7 +393,7 @@ class MapFab extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.card),
           onTap: onTap,
-          child: SizedBox.square(dimension: 48, child: Icon(icon, color: AppColors.primary)),
+          child: SizedBox.square(dimension: 48, child: Icon(icon, color: AppColors.heading)),
         ),
       ),
     );

@@ -9,26 +9,26 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(14),
     this.onTap,
-    this.color = AppColors.surface,
-    this.borderColor = AppColors.line,
+    this.color,
+    this.borderColor,
     this.radius = AppRadius.card,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
-  final Color color;
-  final Color borderColor;
+  final Color? color; // varsayılan: surface
+  final Color? borderColor; // varsayılan: line
   final double radius;
 
   @override
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: borderColor),
+      side: BorderSide(color: borderColor ?? AppColors.line),
     );
     return Material(
-      color: color,
+      color: color ?? AppColors.surface,
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -66,7 +66,7 @@ class AppListTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            if (leading != null) ...[Icon(leading, color: AppColors.primary, size: 22), const SizedBox(width: 12)],
+            if (leading != null) ...[Icon(leading, color: AppColors.heading, size: 22), const SizedBox(width: 12)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +77,7 @@ class AppListTile extends StatelessWidget {
               ),
             ),
             ?trailing,
-            if (showChevron && onTap != null) const Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
+            if (showChevron && onTap != null) Icon(Icons.chevron_right_rounded, color: AppColors.chevron),
           ],
         ),
       ),

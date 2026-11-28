@@ -256,13 +256,13 @@ void main() {
 
   testWidgets('tema seçimi themeModeProvider\'ı değiştirir', (tester) async {
     final container = await _pump(tester);
-    expect(container.read(themeModeProvider), ThemeMode.light);
+    expect(container.read(themeModeProvider), ThemeMode.system);
     await tester.tap(find.text('Koyu'));
     await tester.pumpAndSettle();
     expect(container.read(themeModeProvider), ThemeMode.dark);
-    await tester.tap(find.text('Sistem'));
+    await tester.tap(find.text('Açık'));
     await tester.pumpAndSettle();
-    expect(container.read(themeModeProvider), ThemeMode.system);
+    expect(container.read(themeModeProvider), ThemeMode.light);
   });
 
   testWidgets('profil fotoğrafı: sheet seçenekleri, galeriden yükleme, kaldırma', (tester) async {

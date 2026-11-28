@@ -63,9 +63,9 @@ class _E7MusteriyiPuanlaScreenState extends ConsumerState<E7MusteriyiPuanlaScree
             child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _close),
           ),
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
             ),
             padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
             child: AsyncView(
@@ -116,7 +116,7 @@ class _E7MusteriyiPuanlaScreenState extends ConsumerState<E7MusteriyiPuanlaScree
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Text('Müşteri nasıldı?', style: AppTextStyles.h3),
+                  Text('Müşteri nasıldı?', style: AppTextStyles.h3),
                   const SizedBox(height: 8),
                   StarPicker(value: _score, onChanged: _loading ? null : (v) => setState(() => _score = v)),
                   if (_submitted && _score == 0) ...[

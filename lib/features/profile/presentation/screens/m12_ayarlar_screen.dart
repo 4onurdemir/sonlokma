@@ -289,7 +289,7 @@ class _AvatarEditorState extends ConsumerState<_AvatarEditor> {
                 children: [
                   UserAvatar(name: name, url: url, size: _size),
                   if (_busy)
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: DecoratedBox(
                         decoration: BoxDecoration(color: AppColors.scrim, shape: BoxShape.circle),
                         child: Center(
@@ -297,7 +297,7 @@ class _AvatarEditorState extends ConsumerState<_AvatarEditor> {
                             width: 30,
                             height: 30,
                             child: CircularProgressIndicator(
-                              key: Key('settings-avatar-progress'),
+                              key: const Key('settings-avatar-progress'),
                               strokeWidth: 3,
                               color: AppColors.accent,
                             ),
@@ -316,7 +316,7 @@ class _AvatarEditorState extends ConsumerState<_AvatarEditor> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.background, width: 2),
                       ),
-                      child: const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.onPrimary),
+                      child: Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.onPrimary),
                     ),
                   ),
                 ],

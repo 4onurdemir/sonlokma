@@ -63,7 +63,7 @@ class AppSegmented<T> extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         fontSize: compact ? 12 : 13,
                         color: v == value
-                            ? (dark ? AppColors.onAccent : AppColors.primary)
+                            ? (dark ? AppColors.onAccent : AppColors.heading)
                             : (dark || background != null ? Colors.white.withValues(alpha: .85) : AppColors.mute),
                       ),
                     ),
@@ -100,7 +100,7 @@ class StatTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: highlight ? AppColors.secondarySoft : AppColors.surface,
-        border: Border.all(color: highlight ? const Color(0xFFE6CDB8) : AppColors.line),
+        border: Border.all(color: highlight ? AppColors.highlightBorder : AppColors.line),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -109,7 +109,7 @@ class StatTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.mute),
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.mute),
           ),
           const SizedBox(height: 2),
           Text(
@@ -120,13 +120,13 @@ class StatTile extends StatelessWidget {
               fontSize: valueSize ?? 21,
               height: valueSize == null ? 1.15 : 1.25,
               letterSpacing: -0.2,
-              color: highlight ? AppColors.secondary : AppColors.primary,
+              color: highlight ? AppColors.secondary : AppColors.heading,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           if (note != null) ...[
             const SizedBox(height: 2),
-            Text(note!, style: const TextStyle(fontSize: 11, color: AppColors.mute)),
+            Text(note!, style: TextStyle(fontSize: 11, color: AppColors.mute)),
           ],
         ],
       ),
@@ -210,7 +210,7 @@ class _Bar extends StatelessWidget {
     final style = TextStyle(
       fontSize: 10.5,
       fontWeight: FontWeight.w700,
-      color: highlight ? AppColors.primary : AppColors.mute,
+      color: highlight ? AppColors.heading : AppColors.mute,
     );
     return LayoutBuilder(
       builder: (context, c) {
@@ -225,7 +225,7 @@ class _Bar extends StatelessWidget {
             Container(
               height: barH,
               decoration: BoxDecoration(
-                color: highlight ? AppColors.primary : AppColors.accent,
+                color: highlight ? AppColors.heading : AppColors.accent,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(3)),
               ),
             ),
@@ -255,12 +255,12 @@ class MeterRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink),
               ),
             ),
             Text(
               '${percent.round()}%',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ink),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ink),
             ),
           ],
         ),
@@ -269,7 +269,7 @@ class MeterRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           child: Container(
             height: 8,
-            color: const Color(0xFFEDE0D3),
+            color: AppColors.track,
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: p,
@@ -308,7 +308,7 @@ class BusinessLogo extends StatelessWidget {
           fontFamily: AppFonts.display,
           fontWeight: FontWeight.w800,
           fontSize: size * .33,
-          color: AppColors.primary,
+          color: AppColors.heading,
         ),
       ),
     );
@@ -317,7 +317,7 @@ class BusinessLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFFFCEDE3),
+        color: AppColors.avatarBg,
         border: Border.all(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -348,10 +348,10 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ink),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ink),
           ),
         ),
-        if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 11, color: AppColors.mute)),
+        if (trailing != null) Text(trailing!, style: TextStyle(fontSize: 11, color: AppColors.mute)),
       ],
     );
   }
