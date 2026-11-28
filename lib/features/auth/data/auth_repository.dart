@@ -27,4 +27,21 @@ abstract interface class AuthRepository {
 
   /// Başarıda bütün token'lar silinir; istemci girişe döner. Dönen değer sunucu mesajı.
   Future<String> resetPassword({required String email, required String code, required String password});
+
+  // ---- Ayarlar (oturumlu). `me` gövdesi dönenler güncel oturumu verir. ----
+
+  /// `PATCH /auth/me` `{name}`.
+  Future<AppSession> updateName(String name);
+
+  /// `POST /auth/me/avatar` (multipart `avatar`). [filePath] yerel dosya (yükleme öncesi küçültülmüş).
+  Future<AppSession> uploadAvatar(String filePath);
+
+  /// `DELETE /auth/me/avatar`.
+  Future<AppSession> removeAvatar();
+
+  /// `POST /auth/change-password`. Yanlış mevcut şifre → 422 `errors.current_password`. Dönen değer sunucu mesajı.
+  Future<String> changePassword({required String currentPassword, required String password});
+
+  /// `DELETE /auth/me` `{password}` → 204. Yanlış şifre 422 `errors.password`; esnaf 409 (destekle iletişim).
+  Future<void> deleteAccount({required String password});
 }
