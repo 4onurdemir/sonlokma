@@ -66,7 +66,7 @@ class AppListTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            if (leading != null) ...[Icon(leading, color: AppColors.primary, size: 22), const SizedBox(width: 12)],
+            if (leading != null) ...[Icon(leading, color: AppColors.heading, size: 22), const SizedBox(width: 12)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

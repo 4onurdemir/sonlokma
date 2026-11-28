@@ -187,7 +187,7 @@ class OrderProductCard extends StatelessWidget {
             children: [
               Text(
                 '${order.order.quantity}',
-                style: AppTextStyles.display.copyWith(fontSize: 40, height: 1, color: AppColors.primary),
+                style: AppTextStyles.display.copyWith(fontSize: 40, height: 1, color: AppColors.heading),
               ),
               Text('ADET', style: AppTextStyles.tiny.copyWith(fontWeight: FontWeight.w800)),
             ],

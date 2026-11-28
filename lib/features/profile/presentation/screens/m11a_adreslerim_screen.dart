@@ -98,7 +98,7 @@ class _AddressRow extends ConsumerWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
-              child: Icon(_iconFor(address.label.value), color: AppColors.primary),
+              child: Icon(_iconFor(address.label.value), color: AppColors.heading),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -160,7 +160,7 @@ class _AddCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.card),
       onTap: () => context.push(addressNewRoute(label)),
       child: CustomPaint(
-        painter: _DashedBorder(),
+        painter: _DashedBorder(AppColors.line2),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
@@ -182,10 +182,13 @@ class _AddCard extends StatelessWidget {
 }
 
 class _DashedBorder extends CustomPainter {
+  _DashedBorder(this.color);
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.line2
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.card)));
@@ -197,5 +200,5 @@ class _DashedBorder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedBorder old) => old.color != color;
 }

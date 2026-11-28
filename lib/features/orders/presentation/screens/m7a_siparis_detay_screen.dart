@@ -568,14 +568,14 @@ class _DeliveryCard extends StatelessWidget {
                       Container(
                         width: 52,
                         height: 52,
-                        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.lock_rounded, color: Colors.white, size: 26),
+                        decoration: BoxDecoration(color: AppColors.heading, shape: BoxShape.circle),
+                        child: Icon(Icons.lock_rounded, color: AppColors.onHeading, size: 26),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'QR ${TrTime.locative(opensAt)} açılır',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.heading),
                       ),
                     ],
                   ),
@@ -595,7 +595,7 @@ class _DeliveryCard extends StatelessWidget {
               Text(
                 'Açılmasına ${TrTime.duration(opensAt.difference(now))} kaldı',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary),
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.heading),
               ),
             ],
           ],
@@ -649,7 +649,7 @@ class _Code4 extends StatelessWidget {
                 chars[i],
                 style: AppTextStyles.h1.copyWith(
                   fontSize: 34,
-                  color: hidden ? AppColors.disabledFg : AppColors.primary,
+                  color: hidden ? AppColors.disabledFg : AppColors.heading,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -725,7 +725,7 @@ class _OrderInfoCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(Icons.storefront_rounded, color: AppColors.primary),
+                Icon(Icons.storefront_rounded, color: AppColors.heading),
                 const SizedBox(width: 10),
                 Expanded(
                   child: InkWell(
@@ -775,7 +775,7 @@ class _RoundAction extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         onPressed: onTap,
-        icon: Icon(icon, color: AppColors.primary, size: 20),
+        icon: Icon(icon, color: AppColors.heading, size: 20),
         constraints: const BoxConstraints.tightFor(width: 38, height: 38),
         padding: EdgeInsets.zero,
       ),

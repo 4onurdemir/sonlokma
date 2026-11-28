@@ -157,7 +157,7 @@ class _M6OdemeScreenState extends ConsumerState<M6OdemeScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+              style: TextButton.styleFrom(foregroundColor: AppColors.heading),
               child: const Text('Tamam'),
             ),
           ],
@@ -270,12 +270,12 @@ class _SummaryView extends ConsumerWidget {
                       if (business != null) Text([business, ?branch].join(' · '), style: AppTextStyles.caption),
                       Row(
                         children: [
-                          Icon(Icons.schedule_rounded, size: 14, color: AppColors.primary),
+                          Icon(Icons.schedule_rounded, size: 14, color: AppColors.heading),
                           const SizedBox(width: 4),
                           Text(
                             Fmt.pickupWindow(l.pickupStart, l.pickupEnd),
                             style: AppTextStyles.caption.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.heading,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -362,7 +362,7 @@ class _SummaryView extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.credit_card_rounded, color: AppColors.primary),
+                Icon(Icons.credit_card_rounded, color: AppColors.heading),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -654,7 +654,7 @@ class _InfoLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: color ?? AppColors.primary),
+          Icon(icon, size: 16, color: color ?? AppColors.heading),
           const SizedBox(width: 8),
           Expanded(
             child: Text.rich(text, style: AppTextStyles.caption.copyWith(color: AppColors.noteInk, height: 1.45)),
@@ -683,7 +683,7 @@ class _CardPreview extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primary, AppColors.ink],
+          colors: [AppPalette.light.primary, AppPalette.light.primary, AppPalette.light.ink],
           stops: [0, .45, 1],
         ),
       ),

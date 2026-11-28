@@ -30,15 +30,15 @@ class AppBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (variant) {
-      BadgeVariant.secondary => (AppColors.secondary, Colors.white),
+      BadgeVariant.secondary => (AppColors.secondary, AppColors.onSecondary),
       BadgeVariant.light => (AppColors.surface, AppColors.ink),
       BadgeVariant.ok => (AppColors.okSoft, AppColors.ok),
       BadgeVariant.warn => (AppColors.warnSoft, AppColors.warnInk),
       BadgeVariant.error => (AppColors.errSoft, AppColors.err),
-      BadgeVariant.accent => (AppColors.accentSoft, AppColors.primary),
+      BadgeVariant.accent => (AppColors.accentSoft, AppColors.heading),
       BadgeVariant.mute => (AppColors.muteSoft, AppColors.mute),
-      BadgeVariant.primary => (AppColors.primary, Colors.white),
-      BadgeVariant.okFilled => (AppColors.ok, Colors.white),
+      BadgeVariant.primary => (AppColors.heading, AppColors.onHeading),
+      BadgeVariant.okFilled => (AppColors.ok, AppColors.onOk),
     };
     return Container(
       height: big ? 26 : 22,

@@ -284,7 +284,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                       child: Icon(
                         Icons.location_on_rounded,
                         size: 52,
-                        color: AppColors.primary,
+                        color: AppColors.mapInk,
                         shadows: [const Shadow(color: Color(0x4D000000), blurRadius: 6, offset: Offset(0, 4))],
                       ),
                     ),
@@ -342,7 +342,7 @@ class _M11bAdresFormScreenState extends ConsumerState<M11bAdresFormScreen> {
                           height: 48,
                           child: Tooltip(
                             message: 'Konumumu kullan',
-                            child: Icon(Icons.my_location_rounded, color: AppColors.primary),
+                            child: Icon(Icons.my_location_rounded, color: AppColors.heading),
                           ),
                         ),
                       ),
@@ -444,7 +444,7 @@ class _AddressPanel extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.place_rounded, color: AppColors.primary),
+              Icon(Icons.place_rounded, color: AppColors.heading),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

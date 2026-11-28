@@ -238,7 +238,7 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = selected ? AppColors.primary : (error ? AppColors.err : AppColors.line2);
+    final borderColor = selected ? AppColors.heading : (error ? AppColors.err : AppColors.line2);
     return Semantics(
       selected: selected,
       button: true,
@@ -263,10 +263,10 @@ class _RoleCard extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.primary : AppColors.muteSoft,
+                        color: selected ? AppColors.heading : AppColors.muteSoft,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(icon, size: 22, color: selected ? Colors.white : AppColors.primary),
+                      child: Icon(icon, size: 22, color: selected ? AppColors.onHeading : AppColors.heading),
                     ),
                     const SizedBox(height: 5),
                     Text(title, style: AppTextStyles.h3.copyWith(fontSize: 16)),
@@ -279,7 +279,7 @@ class _RoleCard extends StatelessWidget {
                 Positioned(
                   right: 10,
                   top: 10,
-                  child: Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 22),
+                  child: Icon(Icons.check_circle_rounded, color: AppColors.heading, size: 22),
                 ),
             ],
           ),

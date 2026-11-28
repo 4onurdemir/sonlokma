@@ -49,7 +49,7 @@ Future<bool> confirmAndRemoveListing(BuildContext context, WidgetRef ref, Mercha
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+          style: TextButton.styleFrom(foregroundColor: AppColors.heading),
           child: const Text('Vazgeç'),
         ),
         TextButton(

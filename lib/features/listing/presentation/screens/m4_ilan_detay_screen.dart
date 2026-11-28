@@ -173,7 +173,7 @@ class _M4BodyState extends ConsumerState<_M4Body> {
                             value: 'report',
                             child: Row(
                               children: [
-                                Icon(Icons.flag_outlined, size: 20, color: AppColors.primary),
+                                Icon(Icons.flag_outlined, size: 20, color: AppColors.heading),
                                 const SizedBox(width: 10),
                                 const Text('İlanı raporla'),
                               ],
@@ -254,7 +254,7 @@ class _M4BodyState extends ConsumerState<_M4Body> {
                     _canBuy ? Fmt.money(_total) : '—',
                     style: AppTextStyles.priceNew.copyWith(
                       fontSize: 22,
-                      color: _canBuy ? AppColors.primary : AppColors.mute,
+                      color: _canBuy ? AppColors.heading : AppColors.mute,
                     ),
                   ),
                 ],
@@ -341,7 +341,7 @@ class _TitlePriceBlock extends StatelessWidget {
                   ),
                   child: Text(
                     '%$percent indirim',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.onSecondary),
                   ),
                 ),
               ],
@@ -591,7 +591,7 @@ class _InfoRow extends StatelessWidget {
           : null,
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary, size: 22),
+          Icon(icon, color: AppColors.heading, size: 22),
           const SizedBox(width: 10),
           Text(label, style: AppTextStyles.small),
           const SizedBox(width: 10),
@@ -708,7 +708,7 @@ class _SoldOutBand extends StatelessWidget {
           child: Text(
             'TÜKENDİ',
             textAlign: TextAlign.center,
-            style: AppTextStyles.h2.copyWith(color: Colors.white, fontSize: 26, letterSpacing: 1.5),
+            style: AppTextStyles.h2.copyWith(color: AppColors.onPrimary, fontSize: 26, letterSpacing: 1.5),
           ),
         ),
       ),

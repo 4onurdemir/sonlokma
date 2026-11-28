@@ -8,6 +8,7 @@ class AppPalette {
     required this.brightness,
     required this.primary,
     required this.heading,
+    required this.onHeading,
     required this.secondary,
     required this.accent,
     required this.onPrimary,
@@ -43,6 +44,7 @@ class AppPalette {
     required this.snackText,
     required this.scrim,
     required this.user,
+    required this.mapInk,
     required this.disabledBg,
     required this.disabledFg,
     required this.segmentBg,
@@ -52,6 +54,12 @@ class AppPalette {
     required this.checkboxBorder,
     required this.dangerBorder,
     required this.sheetHandle,
+    required this.highlightBorder,
+    required this.track,
+    required this.avatarBg,
+    required this.noteDemoBg,
+    required this.noteDemoBorder,
+    required this.starOff,
     required this.shadow,
     required this.shadowSoft,
     required this.switchTrackOff,
@@ -61,6 +69,7 @@ class AppPalette {
   final Brightness brightness;
   final Color primary;
   final Color heading;
+  final Color onHeading;
   final Color secondary;
   final Color accent;
   final Color onPrimary;
@@ -96,6 +105,7 @@ class AppPalette {
   final Color snackText;
   final Color scrim;
   final Color user;
+  final Color mapInk;
   final Color disabledBg;
   final Color disabledFg;
   final Color segmentBg;
@@ -105,6 +115,12 @@ class AppPalette {
   final Color checkboxBorder;
   final Color dangerBorder;
   final Color sheetHandle;
+  final Color highlightBorder;
+  final Color track;
+  final Color avatarBg;
+  final Color noteDemoBg;
+  final Color noteDemoBorder;
+  final Color starOff;
   final Color shadow;
   final Color shadowSoft;
   final Color switchTrackOff;
@@ -115,6 +131,7 @@ class AppPalette {
     // Marka
     primary: Color(0xFF4A2419), // espresso: üst bar, başlık, fiyat
     heading: Color(0xFF4A2419), // başlık, fiyat, ikon, seçili kenar (ön plan); koyuda krem
+    onHeading: Color(0xFFFFFFFF), // heading dolgulu rozet/sayaç üstü metin
     secondary: Color(0xFFA8693F), // bakır: rozet, bağlantı, ikincil vurgu
     accent: Color(0xFFD69A63), // latte: ana buton
     onPrimary: Color(0xFFFFFFFF),
@@ -155,6 +172,7 @@ class AppPalette {
     snackText: Color(0xFFFBEFE3),
     scrim: Color(0x802A1812),
     user: Color(0xFF2F6FDE), // haritada kullanıcı noktası
+    mapInk: Color(0xFF4A2419), // açık harita karosu üstüne doğrudan çizilen pin/çizgi (iki temada espresso)
     disabledBg: Color(0xFFECE1D6),
     disabledFg: Color(0xFFB3A194),
     segmentBg: Color(0xFFEEE0D2),
@@ -164,6 +182,12 @@ class AppPalette {
     checkboxBorder: Color(0xFF9C8576),
     dangerBorder: Color(0xFFE7C3BE),
     sheetHandle: Color(0xFFCDB8A6),
+    highlightBorder: Color(0xFFE6CDB8), // öne çıkan istatistik kartı kenarı
+    track: Color(0xFFEDE0D3), // ilerleme/çubuk grafiği boş izi
+    avatarBg: Color(0xFFFCEDE3),
+    noteDemoBg: Color(0xFFF6E9D9),
+    noteDemoBorder: Color(0xFFD6B896),
+    starOff: Color(0xFFD8C5B4),
     shadow: Color(0x402A1812), // ColorScheme.shadow
     shadowSoft: Color(0x142A1812), // kart/buton altı hafif gölge
     switchTrackOff: Color(0xFFEADCCE),
@@ -175,6 +199,7 @@ class AppPalette {
     // Marka
     primary: Color(0xFF3A2219),
     heading: Color(0xFFF2DCC6),
+    onHeading: Color(0xFF2A1812),
     secondary: Color(0xFFDDA57A),
     accent: Color(0xFFD69A63),
     onPrimary: Color(0xFFFFF6EC),
@@ -215,6 +240,7 @@ class AppPalette {
     snackText: Color(0xFFFBEFE3),
     scrim: Color(0xA60A0604),
     user: Color(0xFF6C9FF2),
+    mapInk: Color(0xFF4A2419),
     disabledBg: Color(0xFF2E221C),
     disabledFg: Color(0xFF7A675D),
     segmentBg: Color(0xFF2F221B),
@@ -224,6 +250,12 @@ class AppPalette {
     checkboxBorder: Color(0xFF937E71),
     dangerBorder: Color(0xFF6B2F2A),
     sheetHandle: Color(0xFF5A463A),
+    highlightBorder: Color(0xFF6B4A33),
+    track: Color(0xFF3A2A22),
+    avatarBg: Color(0xFF4A3324),
+    noteDemoBg: Color(0xFF3A2A1E),
+    noteDemoBorder: Color(0xFF6B4F35),
+    starOff: Color(0xFF5A463A),
     shadow: Color(0x66000000),
     shadowSoft: Color(0x33000000),
     switchTrackOff: Color(0xFF3A2A22),
@@ -255,6 +287,7 @@ abstract final class AppColors {
   // Marka
   static Color get primary => _p.primary;
   static Color get heading => _p.heading;
+  static Color get onHeading => _p.onHeading;
   static Color get secondary => _p.secondary;
   static Color get accent => _p.accent;
   static Color get onPrimary => _p.onPrimary;
@@ -300,6 +333,7 @@ abstract final class AppColors {
   static Color get snackText => _p.snackText;
   static Color get scrim => _p.scrim;
   static Color get user => _p.user;
+  static Color get mapInk => _p.mapInk;
   static Color get disabledBg => _p.disabledBg;
   static Color get disabledFg => _p.disabledFg;
   static Color get segmentBg => _p.segmentBg;
@@ -309,6 +343,12 @@ abstract final class AppColors {
   static Color get checkboxBorder => _p.checkboxBorder;
   static Color get dangerBorder => _p.dangerBorder;
   static Color get sheetHandle => _p.sheetHandle;
+  static Color get highlightBorder => _p.highlightBorder;
+  static Color get track => _p.track;
+  static Color get avatarBg => _p.avatarBg;
+  static Color get noteDemoBg => _p.noteDemoBg;
+  static Color get noteDemoBorder => _p.noteDemoBorder;
+  static Color get starOff => _p.starOff;
   static Color get shadow => _p.shadow;
   static Color get shadowSoft => _p.shadowSoft;
   static Color get switchTrackOff => _p.switchTrackOff;

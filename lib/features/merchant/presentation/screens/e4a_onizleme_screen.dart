@@ -109,7 +109,7 @@ class _PreviewBody extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Icon(icon, size: 20, color: AppColors.heading),
           const SizedBox(width: 10),
           Expanded(child: Text(label, style: AppTextStyles.small)),
           Flexible(

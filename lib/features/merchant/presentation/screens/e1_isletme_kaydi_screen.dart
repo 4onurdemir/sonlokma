@@ -278,7 +278,7 @@ class _StepBar extends StatelessWidget {
                 child: Container(
                   height: 4,
                   decoration: BoxDecoration(
-                    color: i <= step ? AppColors.primary : AppColors.line2,
+                    color: i <= step ? AppColors.heading : AppColors.line2,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -295,7 +295,7 @@ class _StepBar extends StatelessWidget {
                   labels[i],
                   style: AppTextStyles.tiny.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: i == step ? AppColors.primary : AppColors.mute,
+                    color: i == step ? AppColors.heading : AppColors.mute,
                   ),
                 ),
               ),
@@ -389,11 +389,11 @@ class _BusinessStep extends ConsumerWidget {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            color: AppColors.heading,
                             shape: BoxShape.circle,
                             border: Border.all(color: AppColors.background, width: 2),
                           ),
-                          child: const Icon(Icons.edit_rounded, size: 15, color: Colors.white),
+                          child: Icon(Icons.edit_rounded, size: 15, color: AppColors.onHeading),
                         ),
                       ),
                     ],

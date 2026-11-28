@@ -174,7 +174,7 @@ class _Cover extends StatelessWidget {
                   value: 'report',
                   child: Row(
                     children: [
-                      Icon(Icons.flag_outlined, size: 20, color: AppColors.primary),
+                      Icon(Icons.flag_outlined, size: 20, color: AppColors.heading),
                       const SizedBox(width: 10),
                       const Text('Esnafı raporla'),
                     ],
@@ -334,7 +334,7 @@ class _BranchCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.place_rounded, color: AppColors.primary),
+                Icon(Icons.place_rounded, color: AppColors.heading),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -355,7 +355,7 @@ class _BranchCard extends StatelessWidget {
           Row(
             children: [
               if (phone != null && phone.isNotEmpty) ...[
-                Icon(Icons.call_rounded, color: AppColors.primary),
+                Icon(Icons.call_rounded, color: AppColors.heading),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -382,7 +382,7 @@ class _BranchCard extends StatelessWidget {
                 child: IconButton(
                   tooltip: 'Yol tarifi al',
                   onPressed: directions,
-                  icon: Icon(Icons.directions_rounded, color: AppColors.primary, size: 20),
+                  icon: Icon(Icons.directions_rounded, color: AppColors.heading, size: 20),
                   constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                   padding: EdgeInsets.zero,
                 ),
@@ -432,7 +432,7 @@ class _TabItem extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(2, 13, 2, 11),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: on ? AppColors.primary : Colors.transparent, width: 3)),
+            border: Border(bottom: BorderSide(color: on ? AppColors.heading : Colors.transparent, width: 3)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -444,7 +444,7 @@ class _TabItem extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: on ? AppColors.primary : AppColors.mute,
+                    color: on ? AppColors.heading : AppColors.mute,
                   ),
                 ),
               ),
@@ -453,7 +453,7 @@ class _TabItem extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
-                    color: on ? AppColors.primary : AppColors.muteSoft,
+                    color: on ? AppColors.heading : AppColors.muteSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -462,7 +462,7 @@ class _TabItem extends StatelessWidget {
                       fontSize: 10.5,
                       height: 17 / 10.5,
                       fontWeight: FontWeight.w700,
-                      color: on ? Colors.white : AppColors.mute,
+                      color: on ? AppColors.onHeading : AppColors.mute,
                     ),
                   ),
                 ),
@@ -556,7 +556,7 @@ class _PastSaleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = Container(
       color: AppColors.accentSoft,
-      child: Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 22),
+      child: Icon(Icons.restaurant_rounded, color: AppColors.heading, size: 22),
     );
     final url = sale.photoUrl;
     return Padding(
@@ -707,7 +707,7 @@ class ReviewCard extends StatelessWidget {
                 decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
                 child: Text(
                   r.authorInitials,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.heading),
                 ),
               ),
               const SizedBox(width: 10),

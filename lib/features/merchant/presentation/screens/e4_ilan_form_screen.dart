@@ -698,11 +698,11 @@ class _CoverTag extends StatelessWidget {
     return Container(
       height: 18,
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.badge)),
+      decoration: BoxDecoration(color: AppColors.heading, borderRadius: BorderRadius.circular(AppRadius.badge)),
       alignment: Alignment.center,
-      child: const Text(
+      child: Text(
         'Kapak',
-        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+        style: TextStyle(color: AppColors.onHeading, fontSize: 10, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -806,7 +806,7 @@ class _MoreHeader extends StatelessWidget {
           children: [
             Icon(
               expanded ? Icons.remove_circle_outline_rounded : Icons.add_circle_outline_rounded,
-              color: AppColors.primary,
+              color: AppColors.heading,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1221,7 +1221,7 @@ class _Stepper extends StatelessWidget {
         children: [
           IconButton(
             tooltip: 'Azalt',
-            color: AppColors.primary,
+            color: AppColors.heading,
             onPressed: value > min ? () => onChanged(value - 1) : null,
             icon: const Icon(Icons.remove_rounded),
           ),
@@ -1235,7 +1235,7 @@ class _Stepper extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Artır',
-            color: AppColors.primary,
+            color: AppColors.heading,
             onPressed: value < max ? () => onChanged(value + 1) : null,
             icon: const Icon(Icons.add_rounded),
           ),

@@ -117,7 +117,7 @@ class _M1HaritaScreenState extends ConsumerState<M1HaritaScreen> {
                                 radius: circleKm * 1000,
                                 useRadiusInMeter: true,
                                 color: AppColors.accent.withValues(alpha: .08),
-                                borderColor: AppColors.primary.withValues(alpha: .45),
+                                borderColor: AppColors.mapInk.withValues(alpha: .45),
                                 borderStrokeWidth: 1.5,
                               ),
                             ],

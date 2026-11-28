@@ -38,7 +38,7 @@ lib/
   main.dart, app.dart            # ProviderScope, MaterialApp.router, tr yerel ayarı
   core/
     config/env.dart              # MOCK, API_BASE, UPDATE_URL, dış adresler · app_info.dart: ad + build no
-    theme/                       # AppColors, AppTextStyles, AppSpacing, AppRadius, AppTheme
+    theme/                       # AppColors (+AppPalette), AppTextStyles, AppSpacing, AppRadius, AppTheme, theme_controller
     api/                         # ApiClient (dio), ApiException, AuthInterceptor, TokenStorage
     router/                      # routes.dart (yollar), app_router.dart, auth_redirect.dart, shells.dart
     models/                      # domain.dart: Listing, Business, Branch, Order, FoodCategory, LabeledValue, Paginated
@@ -72,8 +72,22 @@ Feature eşlemesi: `auth` O1–O6 · `discover` M1–M3 · `listing` M4, M5, M10
 
 ## Tema kullanımı
 
-- Renk sabiti yazma: `AppColors.primary` (espresso), `secondary` (bakır), `accent` (latte, ana buton),
-  `background`, `surface`, `ink`, `mute`, `line`, `line2`, durum `ok/warn/err` + `*Soft` zeminler.
+- Renk sabiti yazma: `AppColors.heading` (başlık/fiyat/ikon/seçili kenar; açıkta espresso, koyuda krem),
+  `primary` (yalnız koyu üst bar/TabHeader ZEMİNİ + üstünde `onPrimary`), `secondary` (bakır), `accent` (latte, ana
+  buton), `background`, `surface`, `ink`, `mute`, `line`, `line2`, durum `ok/warn/err` + `*Soft` zeminler. Dolgu +
+  üstü metin çift kullanılır: `heading/onHeading`, `control/onControl` (onay kutusu, anahtar), `accent/onAccent`,
+  `secondary/onSecondary`, `ok/onOk`, `err/onErr`; dolgu üstüne `Colors.white` yazma.
+- Koyu tema: tokenlar sabit değil, etkin paletten okuyan **getter** (`core/theme/app_colors.dart`: `AppPalette.light`
+  / `AppPalette.dark`, geçiş `AppColors.apply`). Bu yüzden `AppColors.x` ve renkli `AppTextStyles.x` **`const` ifade
+  içinde ve varsayılan parametre değeri olarak kullanılamaz** (`const Text(..., style: AppTextStyles.h1)` derlenmez;
+  parametre `Color? renk` + gövdede `renk ?? AppColors.x`). Toplu düzeltme: `python3 tool/deconst.py` (argümansız;
+  const hatası kalmayana dek döner, sonra `dart fix` ile const'ı alt ifadelere geri koyar).
+- Yeni token: `AppPalette`'e alan + `light` ve `dark` değerleri + `AppColors`'a getter; koyu değerin kontrastını
+  `test/core/theme_test.dart` listesine ekle. Harita karosu açık kalır: karo üstüne çizilen pin/çizgi `mapInk`.
+- Tema kipi (sistem/açık/koyu): `themeModeProvider` (`theme_controller.dart`), güvenli depoda saklanır, `main` ilk
+  kareden önce okur. Kip ya da sistem parlaklığı değişince `GunSonuApp` paleti değiştirir ve bütün element ağacını
+  yeniden çizdirir (State/kaydırma/rota korunur). Rengi `initState`'te ya da alanda saklama, `build`'de oku;
+  `CustomPainter` rengi parametre alsın ve `shouldRepaint`'te karşılaştırsın. Testte palet her testten sonra açığa döner.
 - Yazı: `AppTextStyles.h1/h2/h3` (Bricolage, başlık), `body`, `bodyMute`, `small`, `caption`, `label`, `overline`,
   `link`, `priceNew/priceOld`. Fontlar `assets/fonts` altında gömülü (internetsiz çalışır).
 - Ölçü: `AppSpacing.page` (16 yan boşluk), `AppRadius.card` (16), `button` (14), `md` (12, input), `sheet` (28).

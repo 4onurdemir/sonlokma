@@ -202,7 +202,7 @@ class StarPicker extends StatelessWidget {
               child: Icon(
                 i <= value ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: 36,
-                color: i <= value ? AppColors.secondary : const Color(0xFFD8C5B4),
+                color: i <= value ? AppColors.secondary : AppColors.starOff,
                 semanticLabel: '$i yıldız',
               ),
             ),

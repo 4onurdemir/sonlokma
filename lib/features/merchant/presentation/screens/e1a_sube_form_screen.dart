@@ -273,7 +273,7 @@ class _E1aSubeFormScreenState extends ConsumerState<E1aSubeFormScreen> {
                                     height: 18,
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
-                                : Icon(Icons.my_location_rounded, size: 18, color: AppColors.primary),
+                                : Icon(Icons.my_location_rounded, size: 18, color: AppColors.heading),
                             const SizedBox(width: 6),
                             Text('Konumumu kullan', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700)),
                           ],

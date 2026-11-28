@@ -15,7 +15,7 @@ class IllustrationIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (variant) {
-      IllustrationVariant.accent => (AppColors.accentSoft, AppColors.primary),
+      IllustrationVariant.accent => (AppColors.accentSoft, AppColors.heading),
       IllustrationVariant.ok => (AppColors.okSoft, AppColors.ok),
       IllustrationVariant.error => (AppColors.errSoft, AppColors.err),
       IllustrationVariant.warn => (AppColors.warnSoft, AppColors.warn),

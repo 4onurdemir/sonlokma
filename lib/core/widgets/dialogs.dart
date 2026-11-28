@@ -25,7 +25,7 @@ Future<bool> showConfirmDialog(
                 color: danger ? AppColors.errSoft : AppColors.accentSoft,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: danger ? AppColors.err : AppColors.primary),
+              child: Icon(icon, color: danger ? AppColors.err : AppColors.heading),
             ),
       title: Text(title, textAlign: TextAlign.center),
       content: message == null ? null : Text(message, textAlign: TextAlign.center),
@@ -33,12 +33,12 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+          style: TextButton.styleFrom(foregroundColor: AppColors.heading),
           child: Text(cancelLabel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(foregroundColor: danger ? AppColors.err : AppColors.primary),
+          style: TextButton.styleFrom(foregroundColor: danger ? AppColors.err : AppColors.heading),
           child: Text(confirmLabel),
         ),
       ],

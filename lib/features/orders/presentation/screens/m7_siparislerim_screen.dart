@@ -302,7 +302,7 @@ class _ActiveOrderCard extends StatelessWidget {
             const SizedBox(height: 8),
             _TimeLine(
               icon: Icons.schedule_rounded,
-              color: AppColors.primary,
+              color: AppColors.heading,
               text:
                   'Teslim ${TrTime.locative(order.pickupStart)} başlıyor · ${TrTime.duration(order.pickupStart.difference(now))}',
             ),

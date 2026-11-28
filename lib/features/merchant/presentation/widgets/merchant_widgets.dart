@@ -154,7 +154,7 @@ class BusinessLogo extends StatelessWidget {
       color: AppColors.accentSoft,
       alignment: Alignment.center,
       child: name.trim().isEmpty
-          ? Icon(Icons.storefront_outlined, size: size * .42, color: AppColors.primary)
+          ? Icon(Icons.storefront_outlined, size: size * .42, color: AppColors.heading)
           : Text(
               initialsOf(name),
               style: AppTextStyles.h3.copyWith(fontSize: size * .36, fontWeight: FontWeight.w800),
@@ -190,7 +190,7 @@ class CustomerAvatar extends StatelessWidget {
       decoration: BoxDecoration(color: background ?? AppColors.accentSoft, shape: BoxShape.circle),
       child: Text(
         initials,
-        style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .34, color: AppColors.primary),
+        style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * .34, color: AppColors.heading),
       ),
     );
   }
@@ -300,7 +300,7 @@ class AppSegment<T> extends StatelessWidget {
   }
 
   Color _fg(bool on) {
-    if (on) return AppColors.primary;
+    if (on) return AppColors.heading;
     return dark ? Colors.white.withValues(alpha: .85) : AppColors.mute;
   }
 }
@@ -329,11 +329,11 @@ class CountTabs extends StatelessWidget {
       final on = i == index;
       final fg = dark
           ? (on ? Colors.white : Colors.white.withValues(alpha: .7))
-          : (on ? AppColors.primary : AppColors.mute);
+          : (on ? AppColors.heading : AppColors.mute);
       final emBg = dark
           ? (on ? AppColors.accent : Colors.white.withValues(alpha: .16))
-          : (on ? AppColors.primary : AppColors.muteSoft);
-      final emFg = dark ? (on ? AppColors.onAccent : Colors.white) : (on ? Colors.white : AppColors.mute);
+          : (on ? AppColors.heading : AppColors.muteSoft);
+      final emFg = dark ? (on ? AppColors.onAccent : Colors.white) : (on ? AppColors.onHeading : AppColors.mute);
       return InkWell(
         onTap: () => onTap(i),
         child: Container(
@@ -341,7 +341,7 @@ class CountTabs extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: on ? (dark ? AppColors.accent : AppColors.primary) : Colors.transparent,
+                color: on ? (dark ? AppColors.accent : AppColors.heading) : Colors.transparent,
                 width: 3,
               ),
             ),
@@ -412,13 +412,13 @@ class AppChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showIcon != null) ...[Icon(showIcon, size: 18, color: AppColors.primary), const SizedBox(width: 6)],
+            if (showIcon != null) ...[Icon(showIcon, size: 18, color: AppColors.heading), const SizedBox(width: 6)],
             Text(
               label,
               style: TextStyle(
                 fontSize: small ? 12.5 : 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.primary : AppColors.ink,
+                color: selected ? AppColors.heading : AppColors.ink,
               ),
             ),
           ],
@@ -729,7 +729,7 @@ class MapCenterPin extends StatelessWidget {
           child: Icon(
             Icons.location_on_rounded,
             size: size,
-            color: AppColors.primary,
+            color: AppColors.mapInk,
             shadows: const [Shadow(color: Color(0x4D000000), blurRadius: 4, offset: Offset(0, 3))],
           ),
         ),

@@ -42,7 +42,7 @@ class OrderThumb extends StatelessWidget {
         child: l == null
             ? Container(
                 color: AppColors.accentSoft,
-                child: Icon(Icons.restaurant_rounded, color: AppColors.primary, size: size * .45),
+                child: Icon(Icons.restaurant_rounded, color: AppColors.heading, size: size * .45),
               )
             : ListingPhoto(listing: l, emojiSize: size * .5),
       ),

@@ -182,7 +182,7 @@ class _Body extends ConsumerWidget {
                         value: '${s.soldCount} / ${s.totalCount}',
                         label: 'Satılan',
                         bg: AppColors.muteSoft,
-                        fg: AppColors.primary,
+                        fg: AppColors.heading,
                         labelColor: AppColors.mute,
                       ),
                     ),
@@ -336,7 +336,7 @@ class _TodayListingCard extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: Fmt.money(l.price),
-                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: AppColors.heading, fontWeight: FontWeight.w700),
                         ),
                         TextSpan(
                           text: ' · $soldCount/$total satıldı',

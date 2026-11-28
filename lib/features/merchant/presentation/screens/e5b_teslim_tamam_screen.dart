@@ -35,7 +35,7 @@ class E5bTeslimTamamScreen extends ConsumerWidget {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 46, color: Colors.white),
+                    child: Icon(Icons.check_rounded, size: 46, color: AppColors.onOk),
                   ),
                 ),
                 const SizedBox(height: 22),

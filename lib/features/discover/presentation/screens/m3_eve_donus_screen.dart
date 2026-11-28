@@ -261,7 +261,7 @@ class _RouteCard extends StatelessWidget {
                   label: 'Nereye',
                   point: endpoints.to,
                   icon: endpoints.to?.kind == RoutePointKind.work ? Icons.work_rounded : Icons.home_rounded,
-                  iconColor: AppColors.primary,
+                  iconColor: AppColors.heading,
                   onTap: onTo,
                 ),
               ],
@@ -270,7 +270,7 @@ class _RouteCard extends StatelessWidget {
           IconButton(
             tooltip: 'Yer değiştir',
             onPressed: onSwap,
-            icon: Icon(Icons.swap_vert_rounded, color: AppColors.primary),
+            icon: Icon(Icons.swap_vert_rounded, color: AppColors.heading),
           ),
         ],
       ),
@@ -417,7 +417,7 @@ class _RouteMap extends ConsumerWidget {
                 Polyline(
                   points: [from, to],
                   strokeWidth: 3,
-                  color: AppColors.primary,
+                  color: AppColors.mapInk,
                   pattern: StrokePattern.dashed(segments: [7, 6]),
                 ),
               ],
@@ -432,7 +432,7 @@ class _RouteMap extends ConsumerWidget {
                   height: 30,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: AppColors.mapInk,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 3),
                     ),

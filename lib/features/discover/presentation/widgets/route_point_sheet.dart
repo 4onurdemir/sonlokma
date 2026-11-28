@@ -180,7 +180,7 @@ class _OptionRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: enabled ? (iconColor ?? AppColors.primary) : AppColors.disabledFg),
+            Icon(icon, color: enabled ? (iconColor ?? AppColors.heading) : AppColors.disabledFg),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -201,7 +201,7 @@ class _OptionRow extends StatelessWidget {
             if (trailing != null)
               trailing!
             else if (selected)
-              Icon(Icons.check_circle_rounded, color: AppColors.primary),
+              Icon(Icons.check_circle_rounded, color: AppColors.heading),
           ],
         ),
       ),
@@ -243,7 +243,7 @@ class _MapPointPickerPageState extends ConsumerState<MapPointPickerPage> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 40),
-                child: Icon(Icons.location_on_rounded, size: 44, color: AppColors.primary),
+                child: Icon(Icons.location_on_rounded, size: 44, color: AppColors.heading),
               ),
             ),
           ),

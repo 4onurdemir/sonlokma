@@ -369,7 +369,7 @@ class LightSegment<T> extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: e.key == value ? AppColors.primary : AppColors.mute,
+                      color: e.key == value ? AppColors.heading : AppColors.mute,
                     ),
                   ),
                 ),
@@ -465,7 +465,7 @@ class _SortRow extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(icon, color: selected ? AppColors.primary : AppColors.mute),
+              Icon(icon, color: selected ? AppColors.heading : AppColors.mute),
             ],
           ),
         ),
@@ -486,14 +486,14 @@ class RadioDot extends StatelessWidget {
       height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: selected ? AppColors.primary : AppColors.checkboxBorder, width: 2),
+        border: Border.all(color: selected ? AppColors.heading : AppColors.checkboxBorder, width: 2),
       ),
       alignment: Alignment.center,
       child: selected
           ? Container(
               width: 10,
               height: 10,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.heading),
             )
           : null,
     );

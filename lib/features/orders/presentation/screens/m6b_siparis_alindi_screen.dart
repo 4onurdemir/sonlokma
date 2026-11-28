@@ -44,7 +44,7 @@ class M6bSiparisAlindiScreen extends ConsumerWidget {
                         width: 76,
                         height: 76,
                         decoration: BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
-                        child: const Icon(Icons.check_rounded, size: 44, color: Colors.white, weight: 700),
+                        child: Icon(Icons.check_rounded, size: 44, color: AppColors.onOk, weight: 700),
                       ),
                     ),
                     const SizedBox(height: 22),

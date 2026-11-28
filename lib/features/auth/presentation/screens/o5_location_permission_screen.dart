@@ -156,7 +156,7 @@ class _MapBadge extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.accent.withValues(alpha: .08),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: .45), width: 1.5),
+                  border: Border.all(color: AppColors.heading.withValues(alpha: .45), width: 1.5),
                 ),
               ),
             ),
@@ -201,7 +201,7 @@ class _Pin extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 3, 4, 3),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            border: Border.all(color: AppColors.primary, width: 1.5),
+            border: Border.all(color: AppColors.heading, width: 1.5),
             borderRadius: BorderRadius.circular(12),
             boxShadow: const [BoxShadow(color: Color(0x382A1812), blurRadius: 8, offset: Offset(0, 3))],
           ),
@@ -210,18 +210,18 @@ class _Pin extends StatelessWidget {
             children: [
               Text(
                 rating,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.heading),
               ),
               const SizedBox(width: 5),
               Container(
                 constraints: const BoxConstraints(minWidth: 20),
                 height: 20,
                 padding: const EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: AppColors.heading, borderRadius: BorderRadius.circular(8)),
                 alignment: Alignment.center,
                 child: Text(
                   '$count',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white),
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.onHeading),
                 ),
               ),
             ],
@@ -237,8 +237,8 @@ class _Pin extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(
-                  right: BorderSide(color: AppColors.primary, width: 1.5),
-                  bottom: BorderSide(color: AppColors.primary, width: 1.5),
+                  right: BorderSide(color: AppColors.heading, width: 1.5),
+                  bottom: BorderSide(color: AppColors.heading, width: 1.5),
                 ),
               ),
             ),

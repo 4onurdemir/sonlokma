@@ -66,7 +66,7 @@ class M7dTeslimEdildiScreen extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
-                        color: Colors.white.withValues(alpha: .85),
+                        color: AppColors.onSecondary.withValues(alpha: .85),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -106,8 +106,8 @@ class _SavedFigure extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(value, style: AppTextStyles.h1.copyWith(color: Colors.white, fontSize: 30)),
-      Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: .85))),
+      Text(value, style: AppTextStyles.h1.copyWith(color: AppColors.onSecondary, fontSize: 30)),
+      Text(label, style: TextStyle(fontSize: 12, color: AppColors.onSecondary.withValues(alpha: .85))),
     ],
   );
 }

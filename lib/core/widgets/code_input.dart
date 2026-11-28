@@ -186,7 +186,7 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = error ? AppColors.err : (focused ? AppColors.primary : AppColors.line2);
+    final borderColor = error ? AppColors.err : (focused ? AppColors.heading : AppColors.line2);
     final borderWidth = (error || focused) ? 2.0 : 1.5;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
@@ -205,10 +205,10 @@ class _Box extends StatelessWidget {
                 fontFamily: AppFonts.display,
                 fontWeight: FontWeight.w800,
                 fontSize: fontSize,
-                color: error ? AppColors.err : AppColors.primary,
+                color: error ? AppColors.err : AppColors.heading,
               ),
             )
-          : (focused ? Container(width: 2, height: fontSize, color: AppColors.primary) : null),
+          : (focused ? Container(width: 2, height: fontSize, color: AppColors.heading) : null),
     );
   }
 }

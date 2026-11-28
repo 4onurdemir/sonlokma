@@ -54,7 +54,7 @@ class DiscountTag extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.secondary, borderRadius: BorderRadius.circular(AppRadius.xs)),
       child: Text(
         Fmt.percent(percent),
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11),
+        style: TextStyle(color: AppColors.onSecondary, fontWeight: FontWeight.w800, fontSize: 11),
       ),
     );
   }

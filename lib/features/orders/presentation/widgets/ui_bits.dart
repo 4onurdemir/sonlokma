@@ -82,10 +82,10 @@ class CheckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = value || locked;
-    final bg = locked ? AppColors.disabledFg : (on ? AppColors.primary : AppColors.surface);
+    final bg = locked ? AppColors.disabledFg : (on ? AppColors.control : AppColors.surface);
     final border = error && !on
         ? AppColors.err
-        : (locked ? AppColors.disabledFg : (on ? AppColors.primary : AppColors.checkboxBorder));
+        : (locked ? AppColors.disabledFg : (on ? AppColors.control : AppColors.checkboxBorder));
     return Semantics(
       checked: on,
       child: InkWell(
@@ -106,7 +106,7 @@ class CheckRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: border, width: 2),
                 ),
-                child: on ? const Icon(Icons.check_rounded, size: 17, color: Colors.white) : null,
+                child: on ? Icon(Icons.check_rounded, size: 17, color: AppColors.onControl) : null,
               ),
               const SizedBox(width: 12),
               Expanded(child: Text(text, style: textStyle ?? AppTextStyles.small)),
@@ -135,9 +135,9 @@ class AppToggle extends StatelessWidget {
           width: 52,
           height: 32,
           decoration: BoxDecoration(
-            color: value ? AppColors.primary : const Color(0xFFEADCCE),
+            color: value ? AppColors.control : AppColors.switchTrackOff,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: value ? AppColors.primary : AppColors.placeholder, width: 2),
+            border: Border.all(color: value ? AppColors.control : AppColors.placeholder, width: 2),
           ),
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 150),
@@ -146,7 +146,7 @@ class AppToggle extends StatelessWidget {
               margin: EdgeInsets.symmetric(horizontal: value ? 2 : 6),
               width: value ? 24 : 16,
               height: value ? 24 : 16,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: value ? Colors.white : const Color(0xFF8F7A6C)),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: value ? AppColors.onControl : AppColors.switchThumbOff),
             ),
           ),
         ),
@@ -215,7 +215,7 @@ class _StepButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onTap,
       icon: Icon(icon, size: 22),
-      color: AppColors.primary,
+      color: AppColors.heading,
       disabledColor: AppColors.disabledFg,
     ),
   );
@@ -262,7 +262,7 @@ class _AccordionCardState extends State<AccordionCard> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  Icon(widget.icon, color: widget.iconColor ?? AppColors.primary, size: 22),
+                  Icon(widget.icon, color: widget.iconColor ?? AppColors.heading, size: 22),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(widget.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -342,7 +342,7 @@ class BusinessLogo extends StatelessWidget {
     final fallback = Center(
       child: Text(
         initials(name),
-        style: AppTextStyles.h3.copyWith(fontSize: size * .34, color: AppColors.primary, fontWeight: FontWeight.w800),
+        style: AppTextStyles.h3.copyWith(fontSize: size * .34, color: AppColors.heading, fontWeight: FontWeight.w800),
       ),
     );
     return Container(
@@ -350,7 +350,7 @@ class BusinessLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFFFCEDE3),
+        color: AppColors.avatarBg,
         border: Border.all(color: borderColor ?? AppColors.line, width: borderColor == null ? 1 : 4),
       ),
       clipBehavior: Clip.antiAlias,

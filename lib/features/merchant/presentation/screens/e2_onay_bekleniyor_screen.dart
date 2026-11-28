@@ -180,7 +180,7 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, border, fg) = switch (state) {
-      _StepState.done => (AppColors.ok, AppColors.ok, Colors.white),
+      _StepState.done => (AppColors.ok, AppColors.ok, AppColors.onOk),
       _StepState.current => (AppColors.surface, AppColors.secondary, AppColors.secondary),
       _StepState.todo => (AppColors.surface, AppColors.line2, AppColors.mute),
     };
@@ -266,7 +266,7 @@ class _SummaryCardState extends ConsumerState<_SummaryCard> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  Icon(Icons.description_outlined, color: AppColors.primary),
+                  Icon(Icons.description_outlined, color: AppColors.heading),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text('Başvuru özeti', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -331,7 +331,7 @@ class _Approved extends StatelessWidget {
                   width: 82,
                   height: 82,
                   decoration: BoxDecoration(color: AppColors.ok, shape: BoxShape.circle),
-                  child: const Icon(Icons.verified_rounded, size: 44, color: Colors.white),
+                  child: Icon(Icons.verified_rounded, size: 44, color: AppColors.onOk),
                 ),
               ),
               const SizedBox(height: 24),

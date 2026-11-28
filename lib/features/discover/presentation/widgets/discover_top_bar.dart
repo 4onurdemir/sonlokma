@@ -383,13 +383,13 @@ class DiscoverChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[Icon(icon, size: 18, color: AppColors.primary), const SizedBox(width: 6)],
+                if (icon != null) ...[Icon(icon, size: 18, color: AppColors.heading), const SizedBox(width: 6)],
                 Text(
                   label,
                   style: TextStyle(
                     fontSize: small ? 12.5 : 13,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.primary : AppColors.ink,
+                    color: selected ? AppColors.heading : AppColors.ink,
                   ),
                 ),
                 if (count > 0) ...[
@@ -399,10 +399,10 @@ class DiscoverChip extends StatelessWidget {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(9)),
+                    decoration: BoxDecoration(color: AppColors.heading, borderRadius: BorderRadius.circular(9)),
                     child: Text(
                       '$count',
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: AppColors.onHeading, fontSize: 11, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
