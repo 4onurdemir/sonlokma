@@ -145,6 +145,32 @@ class ApiMerchantRepository implements MerchantRepository {
     return OwnBusiness.fromJson(asJsonOrNull(body['data']) ?? body);
   }
 
+  @override
+  Future<OwnBusiness> updateBusinessInfo(BusinessInfoUpdate update) async {
+    final name = update.displayName?.trim();
+    final description = update.description?.trim();
+    final Json body;
+    if (update.hasFiles) {
+      // Multipart'ta boş metin sunucuda null'a çevrilir (açıklamayı siler).
+      final form = FormData()
+        ..fields.addAll([
+          const MapEntry('_method', 'PATCH'),
+          if (name != null) MapEntry('display_name', name),
+          if (description != null) MapEntry('description', description),
+        ]);
+      for (final (key, path) in [('logo', update.logoPath), ('cover', update.coverPath)]) {
+        if (path != null) form.files.add(MapEntry(key, await MultipartFile.fromFile(path, filename: _name(path))));
+      }
+      body = await _api.postMultipart('/merchant/business', form);
+    } else {
+      body = await _api.patchJson(
+        '/merchant/business',
+        body: {'display_name': ?name, if (description != null) 'description': description.isEmpty ? null : description},
+      );
+    }
+    return OwnBusiness.fromJson(asJsonOrNull(body['data']) ?? body);
+  }
+
   Future<void> _addBusinessFiles(FormData form, BusinessRegistration reg) async {
     for (final (key, path) in [('tax_plate', reg.taxPlatePath), ('logo', reg.logoPath), ('cover', reg.coverPath)]) {
       if (path != null) form.files.add(MapEntry(key, await MultipartFile.fromFile(path, filename: _name(path))));
@@ -159,7 +185,12 @@ class ApiMerchantRepository implements MerchantRepository {
 
   @override
   Future<Branch> updateBranch(String id, BranchInput input) async {
-    final body = await _api.patchJson('/merchant/branches/$id', body: input.fields());
+    // Boş bırakılan çalışma saati null gider (silinir); `fields()` boşu hiç göndermez.
+    final hours = input.workingHours?.trim();
+    final body = await _api.patchJson(
+      '/merchant/branches/$id',
+      body: {...input.fields(), 'working_hours': hours == null || hours.isEmpty ? null : hours},
+    );
     return Branch.fromJson(asJsonOrNull(body['data']) ?? body);
   }
 

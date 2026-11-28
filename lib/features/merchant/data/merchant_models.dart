@@ -347,6 +347,7 @@ class BranchInput {
     required this.address,
     this.district,
     this.phone,
+    this.workingHours,
     required this.lat,
     required this.lng,
   });
@@ -357,6 +358,7 @@ class BranchInput {
   final String address;
   final String? district;
   final String? phone;
+  final String? workingHours;
   final double lat;
   final double lng;
 
@@ -365,6 +367,7 @@ class BranchInput {
     'address': address.trim(),
     if (district != null && district!.trim().isNotEmpty) 'district': district!.trim(),
     if (phone != null && phone!.trim().isNotEmpty) 'phone': phone!.trim(),
+    if (workingHours != null && workingHours!.trim().isNotEmpty) 'working_hours': workingHours!.trim(),
     'lat': lat,
     'lng': lng,
   };
@@ -376,9 +379,24 @@ class BranchInput {
     address: b.address,
     district: b.district,
     phone: b.phone,
+    workingHours: b.workingHours,
     lat: b.lat,
     lng: b.lng,
   );
+}
+
+/// E9.a "İşletme bilgileri": onaylı işletmede değişebilen alanlar. `null` = dokunma (gönderilmez);
+/// [description] boş metin = açıklamayı sil.
+class BusinessInfoUpdate {
+  const BusinessInfoUpdate({this.displayName, this.description, this.logoPath, this.coverPath});
+
+  final String? displayName;
+  final String? description;
+  final String? logoPath; // yeni seçilen dosya
+  final String? coverPath;
+
+  bool get isEmpty => displayName == null && description == null && logoPath == null && coverPath == null;
+  bool get hasFiles => logoPath != null || coverPath != null;
 }
 
 /// E1 başvuru verisi (`POST /merchant/business` / düzeltmede `PATCH`).

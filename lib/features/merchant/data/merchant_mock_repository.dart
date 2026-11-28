@@ -606,6 +606,7 @@ class MockMerchantRepository implements MerchantRepository {
     business: Business(
       id: MockData.lale.id,
       displayName: MockData.lale.displayName,
+      description: MockData.lale.description,
       status: MockData.lale.status,
       rating: MockData.lale.rating,
       branches: const [MockData.laleBranch],
@@ -631,10 +632,13 @@ class MockMerchantRepository implements MerchantRepository {
         address: b.address,
         district: b.district,
         phone: b.phone,
+        workingHours: _blankToNull(b.workingHours),
         lat: b.lat,
         lng: b.lng,
       ),
   ];
+
+  static String? _blankToNull(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
 
   @override
   Future<OwnBusiness> registerBusiness(BusinessRegistration reg) async {
@@ -670,6 +674,9 @@ class MockMerchantRepository implements MerchantRepository {
       business: Business(
         id: b.id,
         displayName: reg.displayName.trim(),
+        logoUrl: reg.logoPath ?? b.business.logoUrl,
+        coverUrl: reg.coverPath ?? b.business.coverUrl,
+        description: b.business.description,
         status: b.business.status.value == 'rejected'
             ? const LabeledValue('pending', 'Onay bekliyor')
             : b.business.status,
@@ -685,22 +692,60 @@ class MockMerchantRepository implements MerchantRepository {
     return _businessState!;
   }
 
-  void _setBranches(List<Branch> branches) {
+  @override
+  Future<OwnBusiness> updateBusinessInfo(BusinessInfoUpdate update) async {
+    await _wait();
+    final b = _business.business;
+    final name = update.displayName?.trim();
+    if (name != null && (name.length < 2 || name.length > 120)) {
+      throw const ApiException(
+        message: 'Müşterilerin göreceği işletme adını yaz.',
+        code: ApiErrorCode.validationFailed,
+        statusCode: 422,
+        fieldErrors: {'display_name': 'Müşterilerin göreceği işletme adını yaz.'},
+      );
+    }
+    _setBusiness(
+      Business(
+        id: b.id,
+        displayName: name ?? b.displayName,
+        logoUrl: update.logoPath ?? b.logoUrl,
+        coverUrl: update.coverPath ?? b.coverUrl,
+        description: update.description == null ? b.description : _blankToNull(update.description),
+        status: b.status,
+        rating: b.rating,
+        branches: b.branches,
+      ),
+    );
+    return _businessState!;
+  }
+
+  void _setBusiness(Business business) {
     final b = _business;
     _businessState = OwnBusiness(
-      business: Business(
-        id: b.id,
-        displayName: b.displayName,
-        status: b.business.status,
-        rating: b.business.rating,
-        branches: branches,
-      ),
+      business: business,
       legalName: b.legalName,
       vkn: b.vkn,
       iban: b.iban,
       rejectionReason: b.rejectionReason,
       createdAt: b.createdAt,
       approvedAt: b.approvedAt,
+    );
+  }
+
+  void _setBranches(List<Branch> branches) {
+    final b = _business.business;
+    _setBusiness(
+      Business(
+        id: b.id,
+        displayName: b.displayName,
+        logoUrl: b.logoUrl,
+        coverUrl: b.coverUrl,
+        description: b.description,
+        status: b.status,
+        rating: b.rating,
+        branches: branches,
+      ),
     );
   }
 
@@ -721,6 +766,7 @@ class MockMerchantRepository implements MerchantRepository {
       address: input.address,
       district: input.district,
       phone: input.phone,
+      workingHours: _blankToNull(input.workingHours),
       lat: input.lat,
       lng: input.lng,
     );
@@ -733,6 +779,14 @@ class MockMerchantRepository implements MerchantRepository {
     await _wait();
     if (_business.branches.length <= 1) {
       throw const ApiException(message: 'En az bir şube kalmalı.', code: 'last_branch', statusCode: 409);
+    }
+    // Demo: ilk (Cihangir) şubenin ilanları ve siparişleri var.
+    if (id == MockData.laleBranch.id) {
+      throw const ApiException(
+        message: 'Bu şubenin ilanı ya da siparişi var; silinemez.',
+        code: 'branch_in_use',
+        statusCode: 409,
+      );
     }
     _setBranches(_business.branches.where((b) => b.id != id).toList());
   }

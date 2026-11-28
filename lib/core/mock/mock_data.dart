@@ -38,6 +38,7 @@ abstract final class MockData {
   static const lale = Business(
     id: MockIds.business,
     displayName: 'Lale Pastanesi',
+    description: 'Her sabah taze çıkan börek, poğaça ve pastalar. Gün sonunda kalanları indirimle paylaşıyoruz.',
     status: _approved,
     rating: Rating(average: 4.8, count: 23),
   );
@@ -66,6 +67,7 @@ abstract final class MockData {
     address: 'Cihangir Mah. Şehit Halil İbrahim Cad. No:14, Avcılar/İstanbul',
     district: 'Avcılar',
     phone: '0212 555 01 14',
+    workingHours: 'Hafta içi 08:00–20:00, Cmt 09:00–18:00',
     lat: 41.0062,
     lng: 28.7301,
   );
@@ -209,6 +211,7 @@ abstract final class MockData {
     displayName: b.displayName,
     logoUrl: b.logoUrl,
     coverUrl: b.coverUrl,
+    description: b.description,
     status: b.status,
     rating: b.rating,
     branches: branches,

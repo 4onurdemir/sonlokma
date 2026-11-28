@@ -59,6 +59,10 @@ abstract interface class MerchantRepository {
   /// POST /merchant/business + `_method=PATCH` (şubesiz; reddedilen başvuruyu düzelt)
   Future<OwnBusiness> updateBusiness(BusinessRegistration reg);
 
+  /// PATCH /merchant/business (E9.a; dosya varsa multipart POST + `_method=PATCH`). Yalnız değişen alanlar:
+  /// `display_name`, `description`, `logo`, `cover`. Unvan/VKN/IBAN onaylı işletmede kilitli, burada yok.
+  Future<OwnBusiness> updateBusinessInfo(BusinessInfoUpdate update);
+
   /// POST /merchant/branches
   Future<Branch> createBranch(BranchInput input);
 
